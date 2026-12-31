@@ -31,24 +31,20 @@ def _ids(prefix, n):
 
 
 CATS = {
-    # ---- content ----
+    # ---- content (clean recordings only) ----
     "hook": ["h%02d" % i for i in range(1, 21)],
     "story": ["m%02d" % i for i in range(1, 161)],          # voiced mystery set
     "story_old": ["s%02d" % i for i in range(1, 41)] + ["n%02d" % i for i in range(1, 5)],
     "famous": ["fa%02d" % i for i in range(1, 41)],         # voiced famous set
     "question": ["q%02d" % i for i in range(1, 61)],
     "neutral": ["fl%02d" % i for i in range(1, 33)] + ["f%02d" % i for i in range(1, 13)],
-    "cta": ['cta01', 'cta02', 'cta03', 'cta04', 'cta05', 'cta06', 'cta07', 'cta12', 'cta13', 'cta14', 'cta15', 'cta16', 'cta18', 'cta19', 'cta22', 'cta23', 'cta24'],                                          # like/follow/share only, no gift asks
-    # ---- only played by a real event (join / comment / gift / like) ----
-    "greet": ["g%02d" % i for i in range(1, 31)],
-    "ask": ["as%02d" % i for i in range(1, 9)],
-    "compl": ["co%02d" % i for i in range(1, 9)],
-    "joke": ["jo%02d" % i for i in range(1, 8)],
-    "game": ["ga%02d" % i for i in range(1, 8)],
-    "who": ["wh%02d" % i for i in range(1, 7)],
-    "generic": ["ge%02d" % i for i in range(1, 7)],
+    "cta": ["l01", "l03", "l05"],
+    # event-only categories are empty: every recorded greeting/reply line said a made-up name
 }
 
+# hook -> full story -> neutral line -> interactive question -> story
+CYCLE = ["hook", "story", "neutral", "question", "famous"]
+CTA_EVERY = 240.0
 # hook -> full story -> neutral line -> interactive question -> story
 CYCLE = ["hook", "story", "neutral", "question", "famous"]
 CTA_EVERY = 240.0
