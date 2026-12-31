@@ -31,29 +31,18 @@ def _ids(prefix, n):
 
 
 CATS = {
-    "greet": _ids("g", 30),
-    "ask": _ids("as", 8),
-    "compl": _ids("co", 8),
-    "joke": _ids("jo", 7),
-    "game": _ids("ga", 7),
-    "who": _ids("wh", 6),
-    "generic": _ids("ge", 6),
-    "cta": _ids("cta", 26),
-    "filler": _ids("fl", 32),
-    "welcome": ["w01", "w02", "w03", "w04", "w05"],
-    "thanks": ["t01", "t02", "t03", "t04", "t05"],
-    "promo": ["l01", "l03", "l04", "l05"],
-    "free": ["f01", "f02", "f03", "f04", "f05", "f06", "f07", "f08", "f09", "f10", "f11", "f12"],
-    "reply": ["r01", "r02", "r03", "r04", "r05"],
-    "challenge": ["c01", "c02", "c03", "c04", "c05"],
-    "male": ["m01", "m02", "m03", "m04", "m05", "m06"],
-    "female": ["m07", "m08", "m09"],
-    "neutral": ["m10"],
-    "crowd": ["m11"],
-    "giftlink": ["m12"],
-    "story": _ids("s", 18) + _ids("n", 4) + ["s19", "s20", "s21", "s22", "s23", "s24", "s25", "s26", "s27", "s28", "s29", "s30", "s31", "s32", "s33", "s34", "s35", "s36", "s37", "s38", "s39", "s40"],
+    # ---- only categories whose audio makes no claim and names nobody ----
+    "hook": ["h%02d" % i for i in range(1, 21)],
+    "story": ["m%02d" % i for i in range(1, 161)],          # new voiced mystery set
+    "story_old": ["s%02d" % i for i in range(1, 41)] + ["n%02d" % i for i in range(1, 5)],
+    "question": ["q%02d" % i for i in range(1, 61)],
+    "neutral": ["fl%02d" % i for i in range(1, 33)] + ["f%02d" % i for i in range(1, 13)],
+    "cta": ["cta06", "cta07", "cta19", "l01", "l03", "l04", "l05"],
 }
 
+# hook -> full story -> neutral line -> interactive question -> story
+CYCLE = ["hook", "story", "neutral", "question", "story"]
+CTA_EVERY = 240.0
 REPLY_FALLBACK = ("reply", "generic", "compl", "filler")
 
 # clips whose spoken line came out as "يا يا ..." (double vocative) - never play these
@@ -161,6 +150,7 @@ class Bank:
                         self.clips[cat].append((cid, load_pcm(p)))
                     except Exception as e:
                         print("clip load fail", cid, e, flush=True)
+        self.seq = {}
         self.last_played = {}
         self.recent = {}
         self.last10 = []
@@ -206,6 +196,14 @@ class Bank:
         while len(self.last10) > 10:
             self.last10.pop(0)
         return x
+
+    def pick_seq(self, cat):
+        lst = self.clips.get(cat) or []
+        if not lst:
+            return None
+        i = self.seq.get(cat, 0) % len(lst)
+        self.seq[cat] = i + 1
+        return lst[i]
 
     def pick(self, cat, now):
         allc = self.clips.get(cat, [])
@@ -408,6 +406,7 @@ def main():
     last_filler = -900.0
     last_cta = -900.0
     last_was_story = False
+    cyc_i = 0
     last_story = -3600.0
     bot_at = None
     seen = {}
@@ -459,7 +458,7 @@ def main():
                     seen[user] = now
                     sc.add(now, "join", user)
                     if not mixer.busy() and now - last_clip_end > 5:
-                        for c in ("greet", greet_cat(user), "neutral"):
+                        for c in ("neutral",):
                             if play_clip(mixer, bank, c, now, "join:" + user, stats):
                                 last_clip_end = now
                                 break
@@ -469,11 +468,11 @@ def main():
                 log("gifts.log", "%s | gift=%s | clip_pending" % (user, ev.get("giftId") or ""))
                 sc.add(now, "join", user)
                 if not mixer.busy() and now - last_clip_end > 5:
-                    if play_clip(mixer, bank, "thanks", now, "gift:" + user, stats):
+                    if play_clip(mixer, bank, "neutral", now, "gift:" + user, stats):
                         last_clip_end = now
             elif kind == "like":
                 if not mixer.busy() and now - last_clip_end > 5 and random.random() < 0.35:
-                    if play_clip(mixer, bank, "thanks", now, "like", stats):
+                    if play_clip(mixer, bank, "neutral", now, "like", stats):
                         last_clip_end = now
             elif kind == "chat":
                 txt = (ev.get("comment") or "").strip()
@@ -492,16 +491,14 @@ def main():
                     else:
                         bot_at = None
                     if rep and not mixer.busy() and now - last_clip_end > 3:
-                        for c in (rep[0],) + REPLY_FALLBACK:
-                            if play_clip(mixer, bank, c, now, "reply:" + user, stats):
-                                last_clip_end = now
-                                break
+                        if play_clip(mixer, bank, "neutral", now, "reply:" + user, stats):
+                            last_clip_end = now
         if bot_at is not None and now >= bot_at:
             sc.xo.bot_move(now)
             bot_at = None
             if sc.xo.winner:
                 if not mixer.busy():
-                    c = bank.pick("free", now)
+                    c = bank.pick("neutral", now)
                     if c:
                         bank.recent[c[0]] = now
                         mixer.play(c[1])
@@ -521,24 +518,37 @@ def main():
             top += 1
             nw = time.time() - t0
             played = None
-            # only lines that reference no viewer action and no baked-in name: nothing fake about viewers
-            short_cats = ["filler", "free"]
-            if (not last_was_story) and bank.clips.get("story"):
-                played = play_clip(mixer, bank, "story", nw, "story", stats)
+            if nw - last_cta > CTA_EVERY and bank.clips.get("cta"):
+                played = play_any(mixer, bank, ["cta"], nw, "cta", stats)
                 if played:
-                    last_was_story = True
-            else:
-                if nw - last_cta > 210:
-                    played = play_any(mixer, bank, ["cta", "promo"], nw, "cta", stats)
-                    if played:
-                        last_cta = nw
-                if not played:
-                    played = play_any(mixer, bank, short_cats, nw, "line", stats)
-                last_was_story = False
+                    last_cta = nw
             if not played:
-                played = play_any(mixer, bank, short_cats + ["cta", "promo", "story"],
-                                  nw, "fallback", stats)
-                last_was_story = False
+                step = CYCLE[cyc_i % len(CYCLE)]
+                cyc_i += 1
+                c = None
+                if step == "story":
+                    c = bank.pick_seq("story") or bank.pick_seq("story_old")
+                elif step == "hook":
+                    c = bank.pick_seq("hook")
+                elif step == "question":
+                    c = bank.pick_seq("question")
+                if c is None:
+                    c = bank.pick_seq("neutral")
+                    step = "neutral"
+                if c is not None:
+                    mixer.push(c[1])
+                    bank.recent[c[0]] = nw
+                    stats["clips"] += 1
+                    log("clips.log", "%s | %s | cycle" % (c[0], step))
+                    played = c[0]
+            if not played:
+                c = bank.pick_any(["neutral", "story_old", "story"], nw)
+                if c:
+                    mixer.push(c[1])
+                    bank.recent[c[0]] = nw
+                    stats["clips"] += 1
+                    log("clips.log", "%s | fallback" % c[0])
+                    played = c[0]
             if not played:
                 break
             last_activity = nw
