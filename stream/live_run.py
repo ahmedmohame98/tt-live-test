@@ -51,7 +51,7 @@ CATS = {
     "neutral": ["m10"],
     "crowd": ["m11"],
     "giftlink": ["m12"],
-    "story": _ids("s", 40),
+    "story": _ids("s", 18) + _ids("n", 4) + ["s19", "s20", "s21", "s22", "s23", "s24", "s25", "s26", "s27", "s28", "s29", "s30", "s31", "s32", "s33", "s34", "s35", "s36", "s37", "s38", "s39", "s40"],
 }
 
 REPLY_FALLBACK = ("reply", "generic", "compl", "filler")
