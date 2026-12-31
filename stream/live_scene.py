@@ -394,7 +394,7 @@ class Scene:
         elif g.winner == "draw":
             msg = "تعادل، نلعب تاني"
         else:
-            msg = "اكتب رقم الخانة (١-٩) في الشات"
+            msg = "اكتب رقم الخانة من ١ لـ ٩ في الشات"
         blit_c(s, ar(msg), self.f_small, (120, 255, 160) if g.winner else WH, 275, 726)
 
     def draw_goal(self, t):
