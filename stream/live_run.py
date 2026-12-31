@@ -137,6 +137,7 @@ class Bank:
                         print("clip load fail", cid, e, flush=True)
         self.last_played = {}
         self.recent = {}
+        self.last10 = []
         self.mtimes = {}
         self.scan()
 
@@ -164,11 +165,17 @@ class Bank:
         self.scan()
 
     def pick(self, cat, now):
-        opts = [c for c in self.clips.get(cat, []) if now - self.recent.get(c[0], -999) > 300]
+        allc = self.clips.get(cat, [])
+        opts = [c for c in allc if c[0] not in self.last10]
+        if not opts:
+            opts = list(allc)
         if not opts:
             return None
-        opts.sort(key=lambda c: self.recent.get(c[0], -999))
-        return opts[0]
+        c = random.choice(opts)
+        self.last10.append(c[0])
+        while len(self.last10) > 10:
+            self.last10.pop(0)
+        return c
 
 
 class Mixer:
