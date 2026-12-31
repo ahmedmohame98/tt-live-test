@@ -397,24 +397,12 @@ class Scene:
             msg = "اكتب رقم الخانة من ١ لـ ٩ في الشات"
         blit_c(s, ar(msg), self.f_small, (120, 255, 160) if g.winner else WH, 275, 726)
 
-    def draw_goal(self, t):
-        s = self.surf
-        box = panel((430, 96), (6, 10, 20, 190), (244, 114, 182), 22)
-        s.blit(box, (36, 1690))
-        blit_r(s, ar("هدف الهدايا"), self.f_small, MG, 440, 1700)
-        pct = min(1.0, self.gifts / max(1, self.goal))
-        bar = pygame.Rect(58, 1742, 386, 24)
-        pygame.draw.rect(s, (28, 22, 34), bar, border_radius=12)
-        pygame.draw.rect(s, MG, pygame.Rect(bar.x, bar.y, int(bar.w * pct), bar.h), border_radius=12)
-        blit_c(s, ar("%d من %d" % (self.gifts, self.goal)), self.f_small, WH, 250, 1744)
-
     def frame(self, t):
         self.maybe_reload_bg()
         self.draw_bg(t)
         self.draw_motion(t)
         self.draw_top(t)
         self.draw_xo(t)
-        self.draw_goal(t)
         self.draw_chat(t)
         self.draw_reply(t)
         return self.surf
