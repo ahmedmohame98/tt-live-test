@@ -56,6 +56,9 @@ CATS = {
 
 REPLY_FALLBACK = ("reply", "generic", "compl", "filler")
 
+# clips whose spoken line came out as "يا يا ..." (double vocative) - never play these
+BAD_IDS = set(['g02', 'g04', 'g06', 'g08', 'g11', 'g13', 'g15', 'g17', 'g19', 'g21', 'g23', 'g25', 'g29', 'as02', 'as06', 'as08', 'co02', 'co04', 'co06', 'co08', 'jo02', 'jo04', 'jo06', 'ga02', 'ga04', 'ga06', 'wh02', 'wh05', 'ge03', 'ge06', 'cta01', 'cta02', 'cta03', 'cta04', 'cta05', 'cta08', 'cta09', 'cta10', 'cta11', 'cta12', 'cta13', 'cta14', 'cta15', 'cta16', 'cta17', 'cta18', 'cta20', 'cta21', 'cta22', 'cta23', 'cta24', 'cta25', 'cta26'])
+
 
 SPAM_WORDS = ("http", "www.", "t.me", "telegram", "whatsapp", "واتس", "خصم", "كود", "برومو",
               "سيل", "follow", "متابعين", "اشترك", "ربح", "كسب", "لينك")
@@ -150,6 +153,8 @@ class Bank:
         for cat, ids in CATS.items():
             self.clips[cat] = []
             for cid in ids:
+                if cid in BAD_IDS:
+                    continue
                 p = os.path.join(folder, cid + ".wav")
                 if os.path.exists(p):
                     try:
@@ -165,6 +170,8 @@ class Bank:
     def scan(self):
         for cat, ids in CATS.items():
             for cid in ids:
+                if cid in BAD_IDS:
+                    continue
                 p = os.path.join(BANK, cid + ".wav")
                 try:
                     m = os.path.getmtime(p)
@@ -221,6 +228,8 @@ class Mixer:
         self.clip = None
         self.cpos = 0
         self.queue = []
+        self.gap_left = 0
+        self.gain = 1.0
         self.lock = threading.Lock()
 
     def busy(self):
@@ -250,15 +259,22 @@ class Mixer:
                 if self.clip is None:
                     if not self.queue:
                         break
+                    if self.gap_left > 0:
+                        k = min(n - i, self.gap_left)
+                        i += k
+                        self.gap_left -= k
+                        continue
                     self.clip = self.queue.pop(0)
                     self.cpos = 0
+                    self.gain = random.uniform(0.86, 1.05)
                 k = min(n - i, len(self.clip) - self.cpos)
-                out[i:i + k] += 0.95 * self.clip[self.cpos:self.cpos + k]
+                out[i:i + k] += self.gain * 0.95 * self.clip[self.cpos:self.cpos + k]
                 self.cpos += k
                 i += k
                 if self.cpos >= len(self.clip):
                     self.clip = None
                     self.cpos = 0
+                    self.gap_left = int(random.uniform(0.30, 0.50) * SR)
         return (np.clip(out, -1, 1) * 30000).astype(np.int16).tobytes()
 
 
@@ -390,6 +406,8 @@ def main():
     last_promo = 0.0
     last_free = -900.0
     last_filler = -900.0
+    last_cta = -900.0
+    last_was_story = False
     last_story = -3600.0
     bot_at = None
     seen = {}
@@ -499,21 +517,27 @@ def main():
         if mixer.busy():
             last_clip_end = now
         top = 0
-        while mixer.queued() < 1 and top < 3:
+        while mixer.queued() < 1 and top < 2:
             top += 1
             nw = time.time() - t0
             played = None
-            if nw - last_chat > 900 and nw - last_story > 3600 and bank.clips.get("story"):
-                played = play_clip(mixer, bank, "story", nw, "idle:story", stats)
+            short_cats = ["filler", "free", "generic", "ask", "thanks", "welcome", "reply", "compl"]
+            if (not last_was_story) and bank.clips.get("story"):
+                played = play_clip(mixer, bank, "story", nw, "story", stats)
                 if played:
-                    last_story = nw
-            if not played and nw - last_promo > 180:
-                played = play_any(mixer, bank, ["cta", "promo", "challenge"], nw, "promo", stats)
-                if played:
-                    last_promo = nw
+                    last_was_story = True
+            else:
+                if nw - last_cta > 210:
+                    played = play_any(mixer, bank, ["cta", "promo", "challenge"], nw, "cta", stats)
+                    if played:
+                        last_cta = nw
+                if not played:
+                    played = play_any(mixer, bank, short_cats, nw, "line", stats)
+                last_was_story = False
             if not played:
-                played = play_any(mixer, bank, ["filler", "free", "generic", "ask", "thanks", "welcome",
-                                                "reply", "compl", "cta", "promo", "challenge"], nw, "fill", stats)
+                played = play_any(mixer, bank, short_cats + ["cta", "promo", "challenge", "story"],
+                                  nw, "fallback", stats)
+                last_was_story = False
             if not played:
                 break
             last_activity = nw
