@@ -18,12 +18,20 @@ def lines(name):
         return 0
 
 
-def tail(name, n=3):
+def tail(name, n=12):
     try:
         with open(os.path.join(LOGS, name), encoding="utf-8") as f:
             return [l.strip()[:160] for l in f.readlines()[-n:]]
     except Exception:
         return []
+
+
+def count(name, needle):
+    try:
+        with open(os.path.join(LOGS, name), encoding="utf-8") as f:
+            return sum(1 for l in f if needle in l)
+    except Exception:
+        return 0
 
 
 def room():
@@ -43,6 +51,7 @@ def push():
         "gifts": lines("gifts.log"),
         "clips": lines("clips.log"),
         "replies": lines("replies.log"),
+        "restarts": count("supervisor.log", "runner exited"),
         "supervisor_tail": tail("supervisor.log"),
         "chat_tail": tail("chat.log"),
     }
