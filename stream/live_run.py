@@ -31,22 +31,34 @@ def _ids(prefix, n):
 
 
 CATS = {
-    # ---- only categories whose audio makes no claim and names nobody ----
+    # ---- content ----
     "hook": ["h%02d" % i for i in range(1, 21)],
-    "story": ["m%02d" % i for i in range(1, 161)],          # new voiced mystery set
+    "story": ["m%02d" % i for i in range(1, 161)],          # voiced mystery set
     "story_old": ["s%02d" % i for i in range(1, 41)] + ["n%02d" % i for i in range(1, 5)],
+    "famous": ["fa%02d" % i for i in range(1, 41)],         # voiced famous set
     "question": ["q%02d" % i for i in range(1, 61)],
     "neutral": ["fl%02d" % i for i in range(1, 33)] + ["f%02d" % i for i in range(1, 13)],
-    "cta": ["cta06", "cta07", "cta19", "l01", "l03", "l04", "l05"],
+    "cta": ['cta01', 'cta02', 'cta03', 'cta04', 'cta05', 'cta06', 'cta07', 'cta12', 'cta13', 'cta14', 'cta15', 'cta16', 'cta18', 'cta19', 'cta22', 'cta23', 'cta24'],                                          # like/follow/share only, no gift asks
+    # ---- only played by a real event (join / comment / gift / like) ----
+    "greet": ["g%02d" % i for i in range(1, 31)],
+    "ask": ["as%02d" % i for i in range(1, 9)],
+    "compl": ["co%02d" % i for i in range(1, 9)],
+    "joke": ["jo%02d" % i for i in range(1, 8)],
+    "game": ["ga%02d" % i for i in range(1, 8)],
+    "who": ["wh%02d" % i for i in range(1, 7)],
+    "generic": ["ge%02d" % i for i in range(1, 7)],
 }
 
+# hook -> full story -> neutral line -> interactive question -> story
+CYCLE = ["hook", "story", "neutral", "question", "famous"]
+CTA_EVERY = 240.0
 # hook -> full story -> neutral line -> interactive question -> story
 CYCLE = ["hook", "story", "neutral", "question", "story"]
 CTA_EVERY = 240.0
 REPLY_FALLBACK = ("reply", "generic", "compl", "filler")
 
 # clips whose spoken line came out as "يا يا ..." (double vocative) - never play these
-BAD_IDS = set(['g02', 'g04', 'g06', 'g08', 'g11', 'g13', 'g15', 'g17', 'g19', 'g21', 'g23', 'g25', 'g29', 'as02', 'as06', 'as08', 'co02', 'co04', 'co06', 'co08', 'jo02', 'jo04', 'jo06', 'ga02', 'ga04', 'ga06', 'wh02', 'wh05', 'ge03', 'ge06', 'cta01', 'cta02', 'cta03', 'cta04', 'cta05', 'cta08', 'cta09', 'cta10', 'cta11', 'cta12', 'cta13', 'cta14', 'cta15', 'cta16', 'cta17', 'cta18', 'cta20', 'cta21', 'cta22', 'cta23', 'cta24', 'cta25', 'cta26'])
+BAD_IDS = set()  # old 'يا يا' takes are gone; every clip is the new clean recording
 
 
 SPAM_WORDS = ("http", "www.", "t.me", "telegram", "whatsapp", "واتس", "خصم", "كود", "برومو",
@@ -404,7 +416,7 @@ def main():
     last_promo = 0.0
     last_free = -900.0
     last_filler = -900.0
-    last_cta = -900.0
+    last_cta = 0.0
     last_was_story = False
     cyc_i = 0
     last_story = -3600.0
@@ -458,7 +470,7 @@ def main():
                     seen[user] = now
                     sc.add(now, "join", user)
                     if not mixer.busy() and now - last_clip_end > 5:
-                        for c in ("neutral",):
+                        for c in ("greet", "generic", "neutral"):
                             if play_clip(mixer, bank, c, now, "join:" + user, stats):
                                 last_clip_end = now
                                 break
@@ -468,11 +480,13 @@ def main():
                 log("gifts.log", "%s | gift=%s | clip_pending" % (user, ev.get("giftId") or ""))
                 sc.add(now, "join", user)
                 if not mixer.busy() and now - last_clip_end > 5:
-                    if play_clip(mixer, bank, "neutral", now, "gift:" + user, stats):
-                        last_clip_end = now
+                    for c in ("compl", "generic", "neutral"):
+                        if play_clip(mixer, bank, c, now, "gift:" + user, stats):
+                            last_clip_end = now
+                            break
             elif kind == "like":
                 if not mixer.busy() and now - last_clip_end > 5 and random.random() < 0.35:
-                    if play_clip(mixer, bank, "neutral", now, "like", stats):
+                    if play_clip(mixer, bank, "compl", now, "like", stats):
                         last_clip_end = now
             elif kind == "chat":
                 txt = (ev.get("comment") or "").strip()
@@ -491,8 +505,10 @@ def main():
                     else:
                         bot_at = None
                     if rep and not mixer.busy() and now - last_clip_end > 3:
-                        if play_clip(mixer, bank, "neutral", now, "reply:" + user, stats):
-                            last_clip_end = now
+                        for c in (rep[0], "generic", "neutral"):
+                            if play_clip(mixer, bank, c, now, "reply:" + user, stats):
+                                last_clip_end = now
+                                break
         if bot_at is not None and now >= bot_at:
             sc.xo.bot_move(now)
             bot_at = None
@@ -528,6 +544,8 @@ def main():
                 c = None
                 if step == "story":
                     c = bank.pick_seq("story") or bank.pick_seq("story_old")
+                elif step == "famous":
+                    c = bank.pick_seq("famous") or bank.pick_seq("story") or bank.pick_seq("story_old")
                 elif step == "hook":
                     c = bank.pick_seq("hook")
                 elif step == "question":
