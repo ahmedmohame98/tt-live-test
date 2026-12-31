@@ -34,6 +34,37 @@ def count(name, needle):
         return 0
 
 
+def last(name, key="count="):
+    try:
+        with open(os.path.join(LOGS, name), encoding="utf-8") as f:
+            ls = [l.strip() for l in f if l.strip()]
+        if not ls:
+            return ""
+        v = ls[-1]
+        return v.split(key, 1)[1].strip() if key in v else v
+    except Exception:
+        return ""
+
+
+def tiktok_stats():
+    """Public profile API via curl (urllib gets an empty 200 from it). It can lag behind the
+    room we are publishing to, so it is reported separately and never mixed with our counters."""
+    url = ("https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=ahmed_m_rg")
+    try:
+        raw = subprocess.run(["curl", "-s", "--max-time", "15", "-A", "Mozilla/5.0",
+                              "-H", "Referer: https://www.tiktok.com/@ahmed_m_rg/live", url],
+                             capture_output=True, text=True, timeout=25).stdout
+        if not raw.strip():
+            return {"error": "empty response (blocked or rate limited)"}
+        d = json.loads(raw).get("data") or {}
+        lr = d.get("liveRoom") or {}
+        st = lr.get("liveRoomStats") or {}
+        return {"room_id": (d.get("user") or {}).get("roomId", ""), "status": lr.get("status"),
+                "enter_count": st.get("enterCount"), "user_count": st.get("userCount")}
+    except Exception as e:
+        return {"error": str(e)[:80]}
+
+
 def room():
     try:
         return open(os.path.join(LOGS, "current_room")).read().strip()
@@ -54,6 +85,9 @@ def push():
         "restarts": count("supervisor.log", "runner exited"),
         "supervisor_tail": tail("supervisor.log"),
         "chat_tail": tail("chat.log"),
+        "viewers": last("viewers.log"),
+        "likes": lines("likes.log"),
+        "tiktok": tiktok_stats(),
     }
     data = json.dumps(body, ensure_ascii=False, indent=1).encode()
     req = urllib.request.Request(API, headers=H)

@@ -419,6 +419,7 @@ def main():
     last_cta = 0.0
     last_was_story = False
     cyc_i = 0
+    last_viewers_log = -999.0
     last_story = -3600.0
     bot_at = None
     seen = {}
@@ -457,6 +458,9 @@ def main():
                     sc.real_viewers = int(ev.get("count") or 0)
                 except Exception:
                     pass
+                if now - last_viewers_log >= 60:
+                    last_viewers_log = now
+                    log("viewers.log", "count=%s" % sc.real_viewers)
                 continue
             if kind == "status":
                 print("CHAT", ev.get("msg"), ev.get("roomId"), flush=True)
@@ -485,6 +489,8 @@ def main():
                             last_clip_end = now
                             break
             elif kind == "like":
+                stats["likes"] = stats.get("likes", 0) + 1
+                log("likes.log", "count=%s" % (ev.get("count") or ""))
                 if not mixer.busy() and now - last_clip_end > 5 and random.random() < 0.35:
                     if play_clip(mixer, bank, "compl", now, "like", stats):
                         last_clip_end = now
