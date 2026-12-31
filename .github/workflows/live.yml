@@ -21,6 +21,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # deps are installed BEFORE the guard so a warm successor is fully ready and
+      # only has to wait for the old job to finish (handoff gap drops to seconds)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: stream/requirements.txt
+
+      - name: install deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --quiet -r stream/requirements.txt
+          cd stream && npm install --no-audit --no-fund --loglevel=error
+          python3 -c "import pygame, numpy, arabic_reshaper, bidi; print('deps ok', pygame.version.ver)"
+
       - name: guard
         id: guard
         env:
@@ -32,22 +48,6 @@ jobs:
           R=$(python3 stream/wait_turn.py | tail -1)
           echo "guard says: $R"
           echo "ready=$R" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-python@v5
-        if: steps.guard.outputs.ready == 'yes'
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: stream/requirements.txt
-
-      - name: install deps
-        if: steps.guard.outputs.ready == 'yes'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          python3 -m pip install --quiet -r stream/requirements.txt
-          cd stream && npm install --no-audit --no-fund --loglevel=error
-          python3 -c "import pygame, numpy, arabic_reshaper, bidi; print('deps ok', pygame.version.ver)"
 
       - name: stream
         if: steps.guard.outputs.ready == 'yes'
