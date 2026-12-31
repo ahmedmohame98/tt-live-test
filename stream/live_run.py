@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Realtime live runner: scene + real chat (roomId) + voice clip bank -> ffmpeg -> RTMP.
+
+Safety: hard max duration, clean shutdown on any error, single clip at a time,
+no clip repeats within 5 minutes, and the room end call is reported by the caller.
+"""
+import argparse, json, os, queue, random, signal, subprocess, sys, threading, time, wave
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+import pygame
+from live_scene import Scene, W, H, FPS, SR, parse_cell
+
+BANK = os.path.join(HERE, "clips")
+LOGDIR = os.path.join(HERE, "logs")
+os.makedirs(LOGDIR, exist_ok=True)
+
+
+def log(name, line):
+    try:
+        with open(os.path.join(LOGDIR, name), "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%dT%H:%M:%S") + " | " + line + "\n")
+    except Exception:
+        pass
+
+CATS = {
+    "welcome": ["w01", "w02", "w03", "w04", "w05"],
+    "thanks": ["t01", "t02", "t03", "t04", "t05"],
+    "ask": ["l01", "l03", "l04", "l05"],
+    "free": ["f01", "f02", "f03", "f04", "f05", "f06", "f07", "f08", "f09", "f10", "f11", "f12"],
+    "reply": ["r01", "r02", "r03", "r04", "r05"],
+    "challenge": ["c01", "c02", "c03", "c04", "c05"],
+    "male": ["m01", "m02", "m03", "m04", "m05", "m06"],
+    "female": ["m07", "m08", "m09"],
+    "neutral": ["m10"],
+    "crowd": ["m11"],
+    "giftlink": ["m12"],
+    "story": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18"],
+}
+
+FEMALE_NAMES = {"مريم", "نور", "سلمى", "ياسمين", "هبة", "دينا", "رنا", "سما", "مروة", "إيمان",
+                "أمنة", "حنان", "رشا", "نادية", "فاطمة", "عايدة", "سعاد", "ليلى", "منال",
+                "شيماء", "أسماء", "صفاء", "وفاء", "دعاء", "ندى", "رودينا", "ميرا", "جميلة"}
+MALE_NAMES = {"محمد", "أحمد", "محمود", "مصطفى", "عمر", "علي", "حسن", "حسين", "خالد", "يوسف",
+              "إبراهيم", "كريم", "طارق", "سامي", "رمضان", "عبدالله", "زياد", "مروان", "أيمن",
+              "شريف", "هشام", "وليد", "سيد", "يحيى", "أنس", "ياسين", "آدم", "مازن", "نادر"}
+
+
+def greet_cat(name):
+    n = (name or "").strip()
+    if not n:
+        return "neutral"
+    if n in MALE_NAMES:
+        return "male"
+    if n in FEMALE_NAMES:
+        return "female"
+    if n[-1] in "ةهى":
+        return "female"
+    if n[-1] in "اوي":
+        return "male"
+    return "neutral"
+
+
+def load_pcm(path):
+    w = wave.open(path)
+    d = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    w.close()
+    return d
+
+
+class Bank:
+    def __init__(self, folder=BANK):
+        self.clips = {c: [] for c in CATS}
+        self.mtimes = {}
+        for cat, ids in CATS.items():
+            self.clips[cat] = []
+            for cid in ids:
+                p = os.path.join(folder, cid + ".wav")
+                if os.path.exists(p):
+                    try:
+                        self.clips[cat].append((cid, load_pcm(p)))
+                    except Exception as e:
+                        print("clip load fail", cid, e, flush=True)
+        self.last_played = {}
+        self.recent = {}
+        self.mtimes = {}
+        self.scan()
+
+    def scan(self):
+        for cat, ids in CATS.items():
+            for cid in ids:
+                p = os.path.join(BANK, cid + ".wav")
+                try:
+                    m = os.path.getmtime(p)
+                except OSError:
+                    continue
+                if self.mtimes.get(cid) != m:
+                    try:
+                        data = load_pcm(p)
+                        if cid not in [c[0] for c in self.clips[cat]]:
+                            self.clips[cat].append((cid, data))
+                        else:
+                            self.clips[cat] = [(c[0], data if c[0] == cid else c[1]) for c in self.clips[cat]]
+                        self.mtimes[cid] = m
+                        print("clip loaded", cid, flush=True)
+                    except Exception as e:
+                        print("clip fail", cid, e, flush=True)
+
+    def refresh(self):
+        self.scan()
+
+    def pick(self, cat, now):
+        opts = [c for c in self.clips.get(cat, []) if now - self.recent.get(c[0], -999) > 300]
+        if not opts:
+            return None
+        opts.sort(key=lambda c: self.recent.get(c[0], -999))
+        return opts[0]
+
+
+class Mixer:
+    def __init__(self):
+        n = SR * 4
+        t = np.arange(n) / SR
+        self.bed = ((0.013 * np.sin(2 * np.pi * 92 * t) + 0.009 * np.sin(2 * np.pi * 138 * t))
+                    * (0.7 + 0.3 * np.sin(2 * np.pi * 0.07 * t))).astype(np.float32)
+        self.pos = 0
+        self.clip = None
+        self.cpos = 0
+        self.lock = threading.Lock()
+
+    def busy(self):
+        with self.lock:
+            return self.clip is not None
+
+    def play(self, pcm):
+        with self.lock:
+            if self.clip is not None:
+                return False
+            self.clip = pcm
+            self.cpos = 0
+            return True
+
+    def read(self, n):
+        out = np.zeros(n, dtype=np.float32)
+        i = 0
+        while i < n:
+            k = min(n - i, len(self.bed) - self.pos)
+            out[i:i + k] += self.bed[self.pos:self.pos + k]
+            self.pos = (self.pos + k) % len(self.bed)
+            i += k
+        with self.lock:
+            if self.clip is not None:
+                k = min(n, len(self.clip) - self.cpos)
+                out[:k] += 0.95 * self.clip[self.cpos:self.cpos + k]
+                self.cpos += k
+                if self.cpos >= len(self.clip):
+                    self.clip = None
+        return (np.clip(out, -1, 1) * 30000).astype(np.int16).tobytes()
+
+
+def play_clip(mixer, bank, cat, now, reason, stats):
+    c = bank.pick(cat, now)
+    if not c:
+        return None
+    if mixer.play(c[1]):
+        bank.recent[c[0]] = now
+        stats["clips"] += 1
+        log("clips.log", "%s | %s | %s" % (c[0], cat, reason))
+        return c[0]
+    return None
+
+
+def chat_thread(room_id, q, stop):
+    delay = 30
+    while not stop.is_set():
+        p = subprocess.Popen(["node", os.path.join(HERE, "chat.js"), str(room_id)],
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        got = False
+        for line in p.stdout:
+            if stop.is_set():
+                break
+            try:
+                ev = json.loads(line)
+            except Exception:
+                continue
+            if ev.get("kind") == "error":
+                log("chat.log", "error: %s" % ev.get("msg"))
+                break
+            if ev.get("kind") == "status":
+                got = True
+                delay = 30
+            q.put(ev)
+        try:
+            p.terminate()
+        except Exception:
+            pass
+        if stop.is_set():
+            return
+        log("chat.log", "reconnect in %ds (connected_before=%s)" % (delay, got))
+        stop.wait(delay)
+        delay = min(delay * 2, 300)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rtmp", default="")
+    ap.add_argument("--key", default="")
+    ap.add_argument("--room-id", default="")
+    ap.add_argument("--seconds", type=int, default=900)
+    ap.add_argument("--out-file", default="", help="local FLV instead of RTMP (test)")
+    ap.add_argument("--light", action="store_true", help="low-CPU profile for phones")
+    ap.add_argument("--demo", action="store_true", help="inject fake events for a pipeline test")
+    ap.add_argument("--fifo", default="/tmp/live_audio.fifo")
+    a = ap.parse_args()
+
+    sc = Scene()
+    bank = Bank()
+    mixer = Mixer()
+    for cat in CATS:
+        print(f"bank {cat}: {len(bank.clips.get(cat, []))} clips", flush=True)
+
+    ar, aw = os.pipe()
+    target = a.out_file if a.out_file else f"{a.rtmp}/{a.key}"
+    cmd = ["ffmpeg", "-y", "-loglevel", "error",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "pipe:0",
+           "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", f"pipe:{ar}",
+           "-vf", ("scale=720:1280:flags=fast_bilinear" if a.light else "null"),
+           "-c:v", "libx264", "-preset", ("ultrafast" if a.light else "veryfast"), "-tune", "zerolatency",
+           "-b:v", ("1500k" if a.light else "3200k"), "-maxrate", ("1500k" if a.light else "3200k"),
+           "-bufsize", ("3000k" if a.light else "6400k"), "-g", str(FPS * 2), "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-f", "flv", target]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, pass_fds=(ar,))
+    os.close(ar)
+    audio_fh = os.fdopen(aw, "wb", buffering=0)
+
+    stop = threading.Event()
+
+    def audio_loop():
+        n = SR // FPS
+        t_next = time.time()
+        while not stop.is_set():
+            try:
+                audio_fh.write(mixer.read(n))
+            except Exception:
+                return
+            t_next += n / SR
+            d = t_next - time.time()
+            if d > 0:
+                time.sleep(d)
+
+    threading.Thread(target=audio_loop, daemon=True).start()
+
+    q = queue.Queue()
+    if a.room_id and not a.demo:
+        threading.Thread(target=chat_thread, args=(a.room_id, q, stop), daemon=True).start()
+
+    def shutdown(*_):
+        stop.set()
+        for f in (lambda: proc.stdin.close(), lambda: proc.terminate(), lambda: audio_fh.close()):
+            try:
+                f()
+            except Exception:
+                pass
+        print("STOPPED cleanly", flush=True)
+        os._exit(0)
+
+    signal.signal(signal.SIGINT, shutdown)
+    signal.signal(signal.SIGTERM, shutdown)
+
+    t0 = time.time()
+    frames = 0
+    per_frame = SR // FPS
+    last_clip_end = 0.0
+    last_activity = 0.0
+    last_promo = 0.0
+    last_free = -900.0
+    last_story = -3600.0
+    bot_at = None
+    seen = {}
+    stats = {"joins": 0, "comments": 0, "gifts": 0, "clips": 0}
+    last_stats = 0.0
+    demo_events = [(3, "join", "محمد", ""), (9, "chat", "سارة", "إيه الأخبار يا معلم"), (15, "gift", "يوسف", "gift")]
+    demo_i = 0
+    print("RUNNING", flush=True)
+
+    while True:
+        now = time.time() - t0
+        if now > a.seconds:
+            shutdown()
+        if a.demo:
+            while demo_i < len(demo_events) and demo_events[demo_i][0] <= now:
+                _, kind, user, text = demo_events[demo_i]
+                demo_i += 1
+                if kind == "join":
+                    q.put({"kind": "join", "user": user})
+                elif kind == "chat":
+                    q.put({"kind": "chat", "user": user, "comment": text})
+                else:
+                    q.put({"kind": "gift", "user": user})
+        while True:
+            try:
+                ev = q.get_nowait()
+            except queue.Empty:
+                break
+            kind = ev.get("kind")
+            user = (ev.get("user") or "").strip() or "صاحبنا"
+            if kind == "error":
+                print("CHAT ERROR", ev.get("msg"), flush=True)
+                continue
+            if kind == "viewers":
+                try:
+                    sc.real_viewers = int(ev.get("count") or 0)
+                except Exception:
+                    pass
+                continue
+            if kind == "status":
+                print("CHAT", ev.get("msg"), ev.get("roomId"), flush=True)
+                continue
+            last_activity = now
+            if kind == "join":
+                stats["joins"] += 1
+                log("joins.log", "%s | %s" % (user, ev.get("uid") or ""))
+                if now - seen.get(user, -999) > 300:
+                    seen[user] = now
+                    sc.add(now, "join", user)
+                    if not mixer.busy() and now - last_clip_end > 5:
+                        if play_clip(mixer, bank, greet_cat(user), now, "join:" + user, stats):
+                            last_clip_end = now
+            elif kind == "gift":
+                stats["gifts"] += 1
+                sc.gifts += 1
+                log("gifts.log", "%s | gift=%s | clip_pending" % (user, ev.get("giftId") or ""))
+                sc.add(now, "join", user)
+                if not mixer.busy() and now - last_clip_end > 5:
+                    if play_clip(mixer, bank, "thanks", now, "gift:" + user, stats):
+                        last_clip_end = now
+            elif kind == "like":
+                if not mixer.busy() and now - last_clip_end > 5 and random.random() < 0.35:
+                    if play_clip(mixer, bank, "thanks", now, "like", stats):
+                        last_clip_end = now
+            elif kind == "chat":
+                txt = (ev.get("comment") or "").strip()
+                if txt:
+                    stats["comments"] += 1
+                    log("comments.log", "%s | %s" % (user, txt))
+                    sc.add(now, "chat", user, txt, (167, 139, 250))
+                    cell = parse_cell(txt)
+                    if cell is not None and sc.xo.viewer_move(cell, now):
+                        if not mixer.busy() and now - last_clip_end > 4:
+                            if play_clip(mixer, bank, "reply", now, "xo:" + user, stats):
+                                last_clip_end = now
+                        bot_at = now + 1.6
+                    else:
+                        bot_at = None
+                    if not mixer.busy() and now - last_clip_end > 3:
+                        if play_clip(mixer, bank, "reply", now, "comment:" + user, stats):
+                            last_clip_end = now
+        if bot_at is not None and now >= bot_at:
+            sc.xo.bot_move(now)
+            bot_at = None
+            if sc.xo.winner:
+                if not mixer.busy():
+                    c = bank.pick("reply", now)
+                    if c:
+                        bank.recent[c[0]] = now
+                        mixer.play(c[1])
+                        last_clip_end = now
+        if sc.xo.winner and now - sc.xo.last_move > 8:
+            sc.xo.reset(now)
+        if sc.gifts >= sc.goal:
+            log("challenges.log", "goal reached gifts=%d goal=%d" % (sc.gifts, sc.goal))
+            sc.goal = sc.gifts + 10
+            if not mixer.busy():
+                if play_clip(mixer, bank, "challenge", now, "goal_reached", stats):
+                    last_clip_end = now
+        if mixer.busy():
+            last_clip_end = now
+        if not mixer.busy() and now - last_clip_end > 8:
+            cat = None
+            if now - last_promo > 180:
+                cat = "ask" if random.random() < 0.6 else "challenge"
+            elif now - last_activity > 60 and now - last_story > 3600 and bank.clips.get("story"):
+                cat = "story"
+            elif now - last_activity > 75 and now - last_free > 900:
+                cat = "free"
+            if cat:
+                if play_clip(mixer, bank, cat, now, "idle:" + cat, stats):
+                    last_clip_end = now
+                    last_promo = now
+                    last_activity = now
+                    if cat == "free":
+                        last_free = now
+                    if cat == "story":
+                        last_story = now
+        if now - last_stats >= 3600:
+            last_stats = now
+            log("stats.log", "hour=%d viewers=%s joins=%d comments=%d gifts=%d clips=%d" % (
+                int(now // 3600) + 1, sc.real_viewers, stats["joins"], stats["comments"], stats["gifts"], stats["clips"]))
+        if frames % 60 == 0:
+            bank.refresh()
+        frame = sc.frame(now)
+        try:
+            proc.stdin.write(pygame.image.tobytes(frame, "RGB"))
+        except (BrokenPipeError, OSError):
+            print("PIPE CLOSED - stopping", flush=True)
+            shutdown()
+        frames += 1
+        dt = t0 + frames / FPS - time.time()
+        if dt > 0:
+            time.sleep(dt)
+
+
+if __name__ == "__main__":
+    main()

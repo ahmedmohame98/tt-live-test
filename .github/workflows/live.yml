@@ -1,0 +1,55 @@
+name: tiktok-live
+
+on:
+  repository_dispatch:
+    types: [chain]
+  schedule:
+    - cron: '5 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: tiktok-live
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install deps
+        run: |
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --quiet -r stream/requirements.txt
+          cd stream && npm install --no-audit --no-fund --loglevel=error
+
+      - name: queue next run
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+        run: |
+          curl -sS -X POST -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/dispatches" \
+            -d '{"event_type":"chain","client_payload":{"seconds":"19800"}}' \
+            -o /dev/null -w "dispatch http=%{http_code}\n"
+
+      - name: stream
+        env:
+          SLOBS_TOKEN: ${{ secrets.SLOBS_TOKEN }}
+        run: |
+          SECS="${{ github.event.client_payload.seconds }}"
+          if [ -z "$SECS" ]; then SECS=19800; fi
+          bash stream/run.sh "$SECS"
+
+      - name: logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ github.run_id }}
+          path: stream/logs/
+          retention-days: 3
+          if-no-files-found: ignore

@@ -1,0 +1,8 @@
+{
+  "name": "tt-live-chat",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "tiktok-live-connector": "2.6.0"
+  }
+}

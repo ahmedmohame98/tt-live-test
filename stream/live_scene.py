@@ -1,0 +1,452 @@
+#!/usr/bin/env python3
+"""Live scene over the user's neon-room background: chat + greeting + subtle motion."""
+import os, sys, math, wave, subprocess, random, argparse, json, asyncio, re
+
+os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+import numpy as np
+import pygame
+import arabic_reshaper
+from bidi.algorithm import get_display
+
+W, H, FPS, SR = 1080, 1920, 30, 44100
+HERE = os.path.dirname(os.path.abspath(__file__))
+IMG = os.path.join(HERE, "bg.jpg")
+
+CY = (34, 211, 238)
+MG = (244, 114, 182)
+VI = (167, 139, 250)
+WH = (238, 244, 255)
+DIM = (150, 164, 194)
+RED = (255, 48, 86)
+
+FD = os.path.join(HERE, "fonts") + "/"
+
+
+def _pick(*paths):
+    for p in paths:
+        if os.path.exists(p):
+            return p
+    return paths[-1]
+
+
+F_AR = _pick(FD + "NotoSansArabic-Regular.ttf", "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf")
+F_ARB = _pick(FD + "NotoSansArabic-Bold.ttf", "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf")
+F_LAT = _pick(FD + "LiberationSans-Bold.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf")
+
+_ac, _tc = {}, {}
+
+
+def ar(s):
+    if s not in _ac:
+        _ac[s] = get_display(arabic_reshaper.reshape(s))
+    return _ac[s]
+
+
+def text_surf(s, font, color):
+    k = (s, id(font), color)
+    su = _tc.get(k)
+    if su is None:
+        su = font.render(s, True, color)
+        _tc[k] = su
+    return su
+
+
+def blit_r(surf, s, font, color, right_x, y, alpha=255):
+    su = text_surf(s, font, color)
+    if alpha < 255:
+        su = su.copy()
+        su.set_alpha(alpha)
+    surf.blit(su, (right_x - su.get_width(), y))
+    return su.get_width()
+
+
+def blit_c(surf, s, font, color, cx, y, alpha=255):
+    su = text_surf(s, font, color)
+    if alpha < 255:
+        su = su.copy()
+        su.set_alpha(alpha)
+    surf.blit(su, (cx - su.get_width() // 2, y))
+    return su.get_width()
+
+
+def make_glow(color, radius, peak=0.5, power=2.2):
+    n = radius * 2
+    yy, xx = np.mgrid[0:n, 0:n]
+    d = np.sqrt((xx - radius) ** 2 + (yy - radius) ** 2) / radius
+    a = np.clip(1.0 - d, 0, 1) ** power * peak
+    arr = np.zeros((n, n, 4), dtype=np.uint8)
+    for i in range(3):
+        arr[..., i] = (color[i] * a).astype(np.uint8)
+    arr[..., 3] = 255
+    return pygame.image.frombuffer(np.ascontiguousarray(arr.transpose(1, 0, 2)).tobytes(), (n, n), "RGBA")
+
+
+def panel(size, fill, border, radius, bw=3):
+    s = pygame.Surface(size, pygame.SRCALPHA)
+    r = pygame.Rect(0, 0, size[0], size[1])
+    pygame.draw.rect(s, fill, r, border_radius=radius)
+    if border:
+        pygame.draw.rect(s, border, r, width=bw, border_radius=radius)
+    return s
+
+
+class XO:
+    """Real tic-tac-toe board: viewers move by typing a cell number in chat."""
+
+    WINS = [(0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),(2,5,8),(0,4,8),(2,4,6)]
+
+    def __init__(self):
+        self.reset(0.0)
+        self.last_move = 0.0
+        self.winner = None
+        self.win_line = None
+
+    def reset(self, t):
+        self.cells = [None] * 9
+        self.turn = "X"
+        self.winner = None
+        self.win_line = None
+        self.last_move = t
+
+    def empty(self):
+        return [i for i, c in enumerate(self.cells) if c is None]
+
+    def check(self):
+        for line in self.WINS:
+            a, b, c = line
+            if self.cells[a] and self.cells[a] == self.cells[b] == self.cells[c]:
+                self.winner = self.cells[a]
+                self.win_line = line
+                return self.winner
+        if not self.empty():
+            self.winner = "draw"
+        return self.winner
+
+    def viewer_move(self, idx, t):
+        if self.winner or not (0 <= idx <= 8) or self.cells[idx]:
+            return False
+        self.cells[idx] = "X"
+        self.turn = "O"
+        self.last_move = t
+        self.check()
+        return True
+
+    def bot_move(self, t):
+        if self.winner:
+            return None
+        for who in ("O", "X"):
+            for line in self.WINS:
+                vals = [self.cells[i] for i in line]
+                if vals.count(who) == 2 and vals.count(None) == 1:
+                    i = line[vals.index(None)]
+                    if who == "O":
+                        self.cells[i] = "O"; self.turn = "X"; self.last_move = t; self.check(); return i
+        if self.cells[4] is None:
+            self.cells[4] = "O"; self.turn = "X"; self.last_move = t; self.check(); return 4
+        for i in (0, 2, 6, 8, 1, 3, 5, 7):
+            if self.cells[i] is None:
+                self.cells[i] = "O"; self.turn = "X"; self.last_move = t; self.check(); return i
+        return None
+
+
+def parse_cell(text):
+    t = (text or "").strip().translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+    if not t:
+        return None
+    m = re.search(r"[1-9]", t)
+    if m:
+        return int(m.group()) - 1
+    m = re.search(r"([a-cA-C])\s*([1-3])", t)
+    if m:
+        col = "abc".index(m.group(1).lower()); row = int(m.group(2)) - 1
+        return row * 3 + col
+    return None
+
+
+class Scene:
+    def __init__(self, image=IMG, zoom=1.02):
+        pygame.init()
+        pygame.display.set_mode((1, 1))
+        self.img_path = image
+        self.zoom = zoom
+        self._mtime = 0
+        self.load_bg()
+        self._tick = 0
+        self.surf = pygame.Surface((W, H))
+        self.f_live = pygame.font.Font(F_LAT, 38)
+        self.f_num = pygame.font.Font(F_LAT, 32)
+        self.f_handle = pygame.font.Font(F_LAT, 32)
+        self.f_name = pygame.font.Font(F_ARB, 36)
+        self.f_chat = pygame.font.Font(F_AR, 38)
+        self.f_head = pygame.font.Font(F_ARB, 34)
+        self.f_small = pygame.font.Font(F_AR, 30)
+        self.f_greet = pygame.font.Font(F_ARB, 54)
+        self.f_greet_s = pygame.font.Font(F_AR, 30)
+        self.chat_panel = panel((500, 500), (3, 5, 10, 205), (34, 211, 238), 28, 4)
+        self.banner = panel((964, 186), (8, 18, 30, 196), CY, 30)
+        self.glow_mag = make_glow(MG, 420, 0.22, 2.6)
+        self.glow_cyan = make_glow(CY, 300, 0.20, 2.6)
+        self.led = make_glow((255, 120, 160), 70, 0.9, 2.0)
+        rng = np.random.RandomState(3)
+        self.noise = []
+        for _ in range(4):
+            n = (rng.randn(H // 2, W // 2, 1) * 2 + 128).clip(0, 255).astype(np.uint8)
+            n = np.repeat(n, 3, axis=2)
+            self.noise.append(pygame.transform.smoothscale(
+                pygame.image.frombuffer(n.tobytes(), (W // 2, H // 2), "RGB").convert(), (W, H)))
+        self.msgs = []
+        self.joins = []
+        self.xo = XO()
+        self.xo_panel = panel((470, 520), (3, 5, 10, 200), (34, 211, 238), 26, 4)
+        self.xo_win_panel = panel((470, 520), (10, 30, 20, 210), (120, 255, 160), 26, 4)
+        self.viewers = 0
+        self.real_viewers = None
+        self.gifts = 0
+        self.goal = 10
+
+    def load_bg(self):
+        img = pygame.image.load(self.img_path)
+        iw, ih = img.get_size()
+        sc = max(W / iw, H / ih) * self.zoom
+        self.bg = pygame.transform.smoothscale(img, (int(iw * sc), int(ih * sc)))
+        self.bw, self.bh = self.bg.get_size()
+        self.ox = (self.bw - W) // 2
+        self.oy = (self.bh - H) // 2
+        try:
+            self._mtime = os.path.getmtime(self.img_path)
+        except OSError:
+            self._mtime = 0
+
+    def maybe_reload_bg(self):
+        self._tick += 1
+        if self._tick % 30:
+            return
+        try:
+            m = os.path.getmtime(self.img_path)
+        except OSError:
+            return
+        if m != self._mtime:
+            try:
+                self.load_bg()
+                print("BG RELOADED", flush=True)
+            except Exception as e:
+                print("BG RELOAD FAIL", e, flush=True)
+
+    def add(self, t, kind, name, text=None, color=WH):
+        if kind == "join":
+            self.viewers += 1
+            self.joins.append((t, name))
+            self.msgs.append({"t": t, "name": name, "text": "انضم للبث", "color": CY, "kind": "join"})
+        else:
+            self.msgs.append({"t": t, "name": name, "text": text, "color": color, "kind": "chat"})
+
+    def active_greet(self, t):
+        c = [j for j in self.joins if j[0] <= t and t - j[0] <= 4.0]
+        return c[-1] if c else None
+
+    def draw_bg(self, t):
+        dx = int(10 * math.sin(t * 0.23))
+        dy = int(7 * math.sin(t * 0.17 + 1.1))
+        self.surf.blit(self.bg, (-self.ox + dx, -self.oy + dy))
+
+    def draw_motion(self, t):
+        s = self.surf
+        # mic LED pulse only - no colour wash on the photo
+        p = 0.6 + 0.4 * math.sin(t * 3.4)
+        led = self.led.copy()
+        led.set_alpha(int(110 + 80 * p))
+        s.blit(led, (838 - 70, 1552 - 70), special_flags=pygame.BLEND_ADD)
+        pygame.draw.circle(s, (255, 190, 210), (838, 1552), int(3 + 2 * p))
+
+    def draw_top(self, t):
+        s = self.surf
+        s.blit(panel((168, 62), (230, 30, 60, 235), RED, 31), (36, 40))
+        pygame.draw.circle(s, (255, 255, 255), (68, 71), 8 + int(2 * math.sin(t * 4)))
+        s.blit(text_surf("LIVE", self.f_live, (255, 255, 255)), (88, 52))
+        if self.real_viewers is not None:
+            ex, ey = 244, 71
+            pygame.draw.ellipse(s, DIM, (ex, ey - 11, 32, 22), 3)
+            pygame.draw.circle(s, DIM, (ex + 16, ey), 5)
+            s.blit(text_surf(str(self.real_viewers), self.f_num, WH), (ex + 42, ey - 18))
+
+    def draw_chat(self, t):
+        vis_all = [m for m in self.msgs if m["t"] <= t]
+        if not vis_all:
+            return
+        s = self.surf
+        s.blit(self.chat_panel, (544, 168))
+        blit_r(s, ar("الشات"), self.f_head, CY, 1022, 182)
+        vis = vis_all[-5:]
+        y = 588
+        for m in reversed(vis):
+            age = t - m["t"]
+            a = int(255 * min(1.0, age / 0.28))
+            dy = int(14 * max(0.0, 1.0 - age / 0.3))
+            if m["kind"] == "join":
+                blit_r(s, ar(m["name"] + " انضم للبث"), self.f_chat, CY, 1022, y + dy, a)
+            else:
+                nw = blit_r(s, ar(m["name"]), self.f_name, m["color"], 1022, y + dy - 3, a)
+                tx = text_surf(ar(m["text"]), self.f_chat, WH)
+                if tx.get_width() > 446 - nw - 16:
+                    while tx.get_width() > 446 - nw - 16 and len(m["text"]) > 6:
+                        m["text"] = m["text"][:-1]
+                        tx = text_surf(ar(m["text"] + "…"), self.f_chat, WH)
+                if a < 255:
+                    tx = tx.copy()
+                    tx.set_alpha(a)
+                s.blit(tx, (1022 - nw - 16 - tx.get_width(), y + dy))
+            y -= 74
+
+    def draw_banner(self, t):
+        g = self.active_greet(t)
+        if not g:
+            return
+        jt, name = g
+        age = t - jt
+        s = self.surf
+        slide = max(0.0, 1.0 - age / 0.35)
+        y = int(672 + 34 * slide)
+        fade = min(1.0, age / 0.3) * (1.0 if age < 3.4 else max(0.0, (4.0 - age) / 0.6))
+        b = self.banner.copy()
+        b.set_alpha(int(255 * fade))
+        s.blit(b, (58, y))
+        a = int(255 * fade)
+        nw = blit_r(s, ar(name), self.f_greet, CY, 986, y + 26, a)
+        blit_r(s, ar("أهلاً وسهلاً"), self.f_greet, WH, 986 - nw - 16, y + 26, a)
+        blit_r(s, ar("نوّرت البث، اكتب تعليقك وأنا معاك"), self.f_greet_s, DIM, 986, y + 116, a)
+
+    def draw_xo(self, t):
+        s = self.surf
+        g = self.xo
+        if t - g.last_move > 90 and not g.winner:
+            g.reset(t)
+        s.blit(self.xo_panel, (40, 190))
+        blit_r(s, ar("لعبة إكس أو"), self.f_head, CY, 486, 206)
+        x0, y0, cell, gap = 66, 262, 126, 12
+        for i in range(9):
+            r = i // 3
+            c = i % 3
+            rect = pygame.Rect(x0 + c * (cell + gap), y0 + r * (cell + gap), cell, cell)
+            hot = (g.win_line and i in g.win_line)
+            pygame.draw.rect(s, (18, 26, 44), rect, border_radius=18)
+            pygame.draw.rect(s, (120, 255, 160) if hot else (40, 56, 84), rect, width=4, border_radius=18)
+            v = g.cells[i]
+            if v == "X":
+                d = 30
+                pygame.draw.line(s, CY, (rect.x + d, rect.y + d), (rect.right - d, rect.bottom - d), 12)
+                pygame.draw.line(s, CY, (rect.right - d, rect.y + d), (rect.x + d, rect.bottom - d), 12)
+            elif v == "O":
+                pygame.draw.circle(s, MG, rect.center, cell // 2 - 26, 12)
+            else:
+                blit_c(s, str(i + 1), self.f_num, (78, 94, 126), rect.centerx, rect.centery - 20)
+        if g.winner == "X":
+            msg = "كسبت يا معلم!"
+        elif g.winner == "O":
+            msg = "أنا كسبت، خد بالك المرة الجاية"
+        elif g.winner == "draw":
+            msg = "تعادل، نلعب تاني"
+        else:
+            msg = "اكتب رقم الخانة (١-٩) في الشات"
+        blit_c(s, ar(msg), self.f_small, (120, 255, 160) if g.winner else WH, 275, 726)
+
+    def draw_goal(self, t):
+        s = self.surf
+        box = panel((430, 96), (6, 10, 20, 190), (244, 114, 182), 22)
+        s.blit(box, (36, 1690))
+        blit_r(s, ar("هدف الهدايا"), self.f_small, MG, 440, 1700)
+        pct = min(1.0, self.gifts / max(1, self.goal))
+        bar = pygame.Rect(58, 1742, 386, 24)
+        pygame.draw.rect(s, (28, 22, 34), bar, border_radius=12)
+        pygame.draw.rect(s, MG, pygame.Rect(bar.x, bar.y, int(bar.w * pct), bar.h), border_radius=12)
+        blit_c(s, ar("%d من %d" % (self.gifts, self.goal)), self.f_small, WH, 250, 1744)
+
+    def frame(self, t):
+        self.maybe_reload_bg()
+        self.draw_bg(t)
+        self.draw_motion(t)
+        self.draw_top(t)
+        self.draw_xo(t)
+        self.draw_goal(t)
+        self.draw_chat(t)
+        return self.surf
+
+
+def tts_pcm(text, out_wav, voice="ar-EG-ShakirNeural"):
+    import edge_tts
+    mp3 = out_wav.replace(".wav", ".mp3")
+    asyncio.run(edge_tts.Communicate(text, voice).save(mp3))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ar", str(SR), "-ac", "1", out_wav], check=True)
+    w = wave.open(out_wav)
+    d = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    w.close()
+    return d
+
+
+def build_audio(path, seconds, greet_t, greet_pcm):
+    n = int(SR * seconds)
+    t = np.arange(n) / SR
+    out = (0.018 * np.sin(2 * np.pi * 92 * t) + 0.012 * np.sin(2 * np.pi * 138 * t)) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.07 * t))
+    out += np.random.RandomState(5).randn(n) * 0.004
+    if greet_pcm is not None:
+        s0 = int(greet_t * SR)
+        d = greet_pcm
+        e = min(n, s0 + len(d))
+        out[s0:e] += 0.9 * d[:e - s0]
+    pcm = (np.clip(out, -1, 1) * 30000).astype(np.int16)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+TIMELINE = [
+    (3.0, "join", "محمد", None, None),
+    (7.0, "chat", "سارة", "منين بتبث يا أحمد؟", VI),
+    (11.0, "chat", "يوسف", "الصوت واضح جداً", CY),
+    (15.0, "join", "نور", None, None),
+    (19.0, "chat", "مريم", "بتلعب إيه النهاردة؟", MG),
+    (23.0, "join", "خالد", None, None),
+    (27.0, "chat", "محمد", "متابعك من امبارح", VI),
+]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seconds", type=float, default=30)
+    ap.add_argument("--out", default="/workspace/tiktoklive/scene.mp4")
+    ap.add_argument("--audio", default="/workspace/tiktoklive/scene.wav")
+    ap.add_argument("--no-voice", action="store_true")
+    a = ap.parse_args()
+
+    sc = Scene()
+    for (ts, kind, name, text, color) in TIMELINE:
+        if ts <= a.seconds:
+            sc.add(ts, kind, name, text, color if color else WH)
+
+    greet_t = 4.2
+    pcm = None
+    if not a.no_voice:
+        try:
+            pcm = tts_pcm("أهلاً بيك يا محمد، نورت البث", "/tmp/greet.wav")
+            greet_t = 4.2
+        except Exception as e:
+            print("TTS FAIL", e)
+    build_audio(a.audio, a.seconds, greet_t, pcm)
+
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-an",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", a.out]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    total = int(a.seconds * FPS)
+    for i in range(total):
+        r = sc.frame(i / FPS)
+        proc.stdin.write(pygame.image.tobytes(r, "RGB"))
+    proc.stdin.close()
+    proc.wait()
+    print(f"DONE frames={total}")
+
+
+if __name__ == "__main__":
+    main()
