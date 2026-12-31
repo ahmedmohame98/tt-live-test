@@ -14,7 +14,7 @@ if not tok:
     sys.exit(1)
 
 boundary = "----" + uuid.uuid4().hex
-fields = {"title": "بث مباشر", "device_platform": "win32", "category": "", "audience_type": "0"}
+fields = {"title": "قصص غموض وحوادث حقيقية | طول اليوم", "device_platform": "win32", "category": "", "audience_type": "0"}
 body = b""
 for k, v in fields.items():
     body += ("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (boundary, k, v)).encode()
