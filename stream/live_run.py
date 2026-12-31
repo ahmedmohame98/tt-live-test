@@ -185,6 +185,21 @@ class Bank:
     def refresh(self):
         self.scan()
 
+    def pick_any(self, cats, now):
+        pool = []
+        for c in cats:
+            pool += [x for x in self.clips.get(c, []) if x[0] not in self.last10]
+        if not pool:
+            for c in cats:
+                pool += list(self.clips.get(c, []))
+        if not pool:
+            return None
+        x = random.choice(pool)
+        self.last10.append(x[0])
+        while len(self.last10) > 10:
+            self.last10.pop(0)
+        return x
+
     def pick(self, cat, now):
         allc = self.clips.get(cat, [])
         opts = [c for c in allc if c[0] not in self.last10]
@@ -354,6 +369,7 @@ def main():
     per_frame = SR // FPS
     last_clip_end = 0.0
     last_activity = 0.0
+    last_chat = 0.0
     last_promo = 0.0
     last_free = -900.0
     last_filler = -900.0
@@ -400,6 +416,7 @@ def main():
                 print("CHAT", ev.get("msg"), ev.get("roomId"), flush=True)
                 continue
             last_activity = now
+            last_chat = now
             if kind == "join":
                 stats["joins"] += 1
                 log("joins.log", "%s | %s" % (user, ev.get("uid") or ""))
@@ -432,8 +449,9 @@ def main():
                     cell = parse_cell(txt)
                     rep = reply_for(user, txt, cell)
                     if rep and (sc.reply is None or now - sc.reply["t"] > 2.0):
-                        sc.say_reply(now, user, rep)
-                        log("replies.log", "%s | %s | %s" % (user, txt[:60], rep))
+                        rcat, rtext = rep
+                        sc.say_reply(now, user, rtext)
+                        log("replies.log", "%s | %s | %s" % (user, txt[:60], rtext))
                     if cell is not None and sc.xo.viewer_move(cell, now):
                         bot_at = now + 1.6
                     else:
@@ -463,33 +481,32 @@ def main():
                     last_clip_end = now
         if mixer.busy():
             last_clip_end = now
-        if not mixer.busy() and now - last_clip_end > 6:
-            gap = now - last_activity
-            order = []
-            if gap > 900 and now - last_story > 3600 and bank.clips.get("story"):
-                order.append("story")
-            if now - last_promo > 180:
-                r = random.random()
-                order.append("cta" if r < 0.5 else ("promo" if r < 0.8 else "challenge"))
-            if gap > 38:
-                order.append("filler")
-            if gap > 60:
-                order.append("free")
-            if gap > 120:
-                order += ["cta", "promo", "challenge", "reply", "welcome", "thanks"]
-            for c in order:
-                if play_clip(mixer, bank, c, now, "idle:" + c, stats):
-                    last_clip_end = now
-                    last_activity = now
-                    if c == "free":
-                        last_free = now
-                    if c == "filler":
-                        last_filler = now
-                    if c == "story":
-                        last_story = now
-                    if c in ("cta", "promo", "challenge"):
-                        last_promo = now
-                    break
+        if not mixer.busy() and now - last_clip_end > 3:
+            quiet = now - last_chat
+            played = None
+            if quiet > 900 and now - last_story > 3600 and bank.clips.get("story"):
+                played = play_clip(mixer, bank, "story", now, "idle:story", stats)
+                if played:
+                    last_story = now
+            if not played and now - last_promo > 180:
+                c = bank.pick_any(["cta", "promo", "challenge"], now)
+                if c and mixer.play(c[1]):
+                    bank.recent[c[0]] = now
+                    stats["clips"] += 1
+                    log("clips.log", "%s | promo | idle" % c[0])
+                    played = c[0]
+                    last_promo = now
+            if not played:
+                c = bank.pick_any(["filler", "free", "generic", "ask", "thanks", "welcome",
+                                   "reply", "compl", "cta", "promo", "challenge"], now)
+                if c and mixer.play(c[1]):
+                    bank.recent[c[0]] = now
+                    stats["clips"] += 1
+                    log("clips.log", "%s | fill | idle" % c[0])
+                    played = c[0]
+            if played:
+                last_clip_end = now
+                last_activity = now
         if now - last_stats >= 3600:
             last_stats = now
             log("stats.log", "hour=%d viewers=%s joins=%d comments=%d gifts=%d clips=%d" % (
