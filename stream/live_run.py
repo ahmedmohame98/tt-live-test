@@ -38,8 +38,14 @@ CATS = {
     "famous": ["fa%02d" % i for i in range(1, 41)],         # voiced famous set
     "question": ["q%02d" % i for i in range(1, 61)],
     "neutral": ["fl%02d" % i for i in range(1, 33)] + ["f%02d" % i for i in range(1, 13)],
-    "cta": ["l01", "l03", "l05"],
-    # event-only categories are empty: every recorded greeting/reply line said a made-up name
+    "cta": ["cta%02d" % i for i in range(1, 27)] + ["l01", "l03", "l05"],
+    # ---- only played by a real event (join / comment / gift / like) ----
+    "greet": ["g%02d" % i for i in range(1, 31)],
+    "ask": ["as%02d" % i for i in range(1, 9)],
+    "compl": ["co%02d" % i for i in range(1, 9)],
+    "joke": ["jo%02d" % i for i in range(1, 8)],
+    "who": ["wh%02d" % i for i in range(1, 7)],
+    "generic": ["ge%02d" % i for i in range(1, 7)],
 }
 
 # hook -> full story -> neutral line -> interactive question -> story
