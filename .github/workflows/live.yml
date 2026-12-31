@@ -54,6 +54,7 @@ jobs:
         env:
           SLOBS_TOKEN: ${{ secrets.SLOBS_TOKEN }}
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+          XO_BOARD: "0"
         run: |
           SECS="${{ github.event.client_payload.seconds }}"
           if [ -z "$SECS" ]; then SECS=19500; fi
