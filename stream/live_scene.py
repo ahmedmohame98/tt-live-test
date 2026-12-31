@@ -402,7 +402,8 @@ class Scene:
         self.draw_bg(t)
         self.draw_motion(t)
         self.draw_top(t)
-        self.draw_xo(t)
+        if os.environ.get("XO_BOARD", "1") == "1":
+            self.draw_xo(t)
         self.draw_chat(t)
         self.draw_reply(t)
         return self.surf
