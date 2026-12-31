@@ -9,7 +9,7 @@ with the same name. Prints a manifest and flags bad files.
 """
 import os, shutil, subprocess, sys, tempfile, wave
 
-ALLOWED = ("h", "m", "q", "s", "n", "fl", "f", "cta", "l")
+ALLOWED = ("h", "m", "q", "fa", "s", "n", "fl", "f", "cta", "l")
 
 def cid_of(fn):
     b = os.path.splitext(os.path.basename(fn))[0].lower()
@@ -66,7 +66,7 @@ def main(folders):
         print("REJECTED %d:" % len(bad))
         for fn, why in bad:
             print("  %s -> %s" % (fn, why))
-    for pre in ("h", "m", "q"):
+    for pre in ("h", "m", "q", "fa"):
         n = len([1 for c, _ in seen if c.startswith(pre) and c[len(pre):].isdigit()])
         have = len([f for f in os.listdir(dest) if f.startswith(pre) and f.endswith(".wav")])
         print("%s*: installed %d, now on disk %d" % (pre, n, have))
