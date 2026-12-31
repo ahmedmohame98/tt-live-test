@@ -463,28 +463,33 @@ def main():
                     last_clip_end = now
         if mixer.busy():
             last_clip_end = now
-        if not mixer.busy() and now - last_clip_end > 8:
-            cat = None
+        if not mixer.busy() and now - last_clip_end > 6:
+            gap = now - last_activity
+            order = []
+            if gap > 900 and now - last_story > 3600 and bank.clips.get("story"):
+                order.append("story")
             if now - last_promo > 180:
                 r = random.random()
-                cat = "cta" if r < 0.6 else ("promo" if r < 0.8 else "challenge")
-            elif now - last_activity > 60 and now - last_story > 3600 and bank.clips.get("story"):
-                cat = "story"
-            elif now - last_activity > 45 and now - last_filler > 40:
-                cat = "filler"
-            elif now - last_activity > 75 and now - last_free > 900:
-                cat = "free"
-            if cat:
-                if play_clip(mixer, bank, cat, now, "idle:" + cat, stats):
+                order.append("cta" if r < 0.5 else ("promo" if r < 0.8 else "challenge"))
+            if gap > 38:
+                order.append("filler")
+            if gap > 60:
+                order.append("free")
+            if gap > 120:
+                order += ["cta", "promo", "challenge", "reply", "welcome", "thanks"]
+            for c in order:
+                if play_clip(mixer, bank, c, now, "idle:" + c, stats):
                     last_clip_end = now
-                    last_promo = now
                     last_activity = now
-                    if cat == "free":
+                    if c == "free":
                         last_free = now
-                    if cat == "filler":
+                    if c == "filler":
                         last_filler = now
-                    if cat == "story":
+                    if c == "story":
                         last_story = now
+                    if c in ("cta", "promo", "challenge"):
+                        last_promo = now
+                    break
         if now - last_stats >= 3600:
             last_stats = now
             log("stats.log", "hour=%d viewers=%s joins=%d comments=%d gifts=%d clips=%d" % (
