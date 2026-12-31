@@ -4,11 +4,11 @@ on:
   repository_dispatch:
     types: [chain]
   schedule:
-    - cron: '5 */6 * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 concurrency:
-  group: tiktok-live
+  group: ${{ (github.event.client_payload.warm == '1') && format('warm-{0}', github.run_id) || 'live' }}
   cancel-in-progress: false
 
 permissions:
@@ -21,38 +21,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: guard
+        id: guard
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+          SELF_RUN_ID: ${{ github.run_id }}
+          WAIT_FOR: ${{ github.event.client_payload.wait_for }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          R=$(python3 stream/wait_turn.py | tail -1)
+          echo "guard says: $R"
+          echo "ready=$R" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.ready == 'yes'
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: stream/requirements.txt
 
       - name: install deps
+        if: steps.guard.outputs.ready == 'yes'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
           python3 -m pip install --quiet -r stream/requirements.txt
           cd stream && npm install --no-audit --no-fund --loglevel=error
           python3 -c "import pygame, numpy, arabic_reshaper, bidi; print('deps ok', pygame.version.ver)"
-          ffmpeg -version | head -1
-
-      - name: queue next run
-        env:
-          GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
-        run: |
-          curl -sS -X POST -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/dispatches" \
-            -d '{"event_type":"chain","client_payload":{"seconds":"19800"}}' \
-            -o /dev/null -w "dispatch http=%{http_code}\n"
 
       - name: stream
+        if: steps.guard.outputs.ready == 'yes'
         env:
           SLOBS_TOKEN: ${{ secrets.SLOBS_TOKEN }}
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
         run: |
           SECS="${{ github.event.client_payload.seconds }}"
-          if [ -z "$SECS" ]; then SECS=19800; fi
+          if [ -z "$SECS" ]; then SECS=19500; fi
           echo "streaming for ${SECS}s"
           bash stream/run.sh "$SECS"
 

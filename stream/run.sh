@@ -11,6 +11,7 @@ ROOM_ID=""
 echo "$(date -Is) JOB START max=${MAX}s host=$(hostname)" >> $LOG
 echo "$ROOM_ID" > logs/current_room
 python3 ./heartbeat.py >> $LOG 2>&1 &
+SECS=$MAX python3 ./nextrun.py >> $LOG 2>&1 &
 while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   eval "$(python3 ./newroom.py 2>>$LOG)"
   if [ -z "$ROOM_ID" ]; then
