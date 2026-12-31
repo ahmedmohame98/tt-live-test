@@ -76,7 +76,7 @@ def main():
             if errs >= 5:
                 print("no", flush=True)
                 return
-        time.sleep(5)
+        time.sleep(2)
     print("no", flush=True)
 
 

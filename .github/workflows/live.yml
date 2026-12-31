@@ -37,6 +37,10 @@ jobs:
           cd stream && npm install --no-audit --no-fund --loglevel=error
           python3 -c "import pygame, numpy, arabic_reshaper, bidi; print('deps ok', pygame.version.ver)"
 
+      - name: prewarm
+        run: |
+          cd stream && SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy python3 prewarm.py
+
       - name: guard
         id: guard
         env:
