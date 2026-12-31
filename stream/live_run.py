@@ -41,6 +41,57 @@ CATS = {
     "story": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18"],
 }
 
+SPAM_WORDS = ("http", "www.", "t.me", "telegram", "whatsapp", "واتس", "خصم", "كود", "برومو",
+              "سيل", "follow", "متابعين", "اشترك", "ربح", "كسب", "لينك")
+GREET_WORDS = ("سلام", "السلام", "هاي", "هلا", "أهلا", "اهلا", "ازيك", "إزيك", "صباح", "مساء", "نورت")
+ASK_WORDS = ("فين", "امتى", "إمتى", "ليه", "ازاي", "إزاي", "ايه", "إيه", "مين", "كام", "هل",
+             "بتلعب", "بتبث", "اسمك", "امته")
+COMPL_WORDS = ("حلو", "جامد", "تحفة", "نايس", "بجد", "عظيم", "روعة", "شاطر", "ماشاء", "ينور", "تمام")
+
+REPLIES = {
+    "greet": ["أهلاً {n}، نورت البث", "يا {n} إزيك، خليك معانا", "{n} حبيبي، سعيد بوجودك",
+              "أهلاً بيك يا {n}", "{n} نورت، اتفضل"],
+    "ask": ["{n} سؤالك حلو، جاوبك حالاً", "استنى يا {n}، بجاوبك", "{n} هجاوبك على طول",
+            "سؤال {n} في محله", "{n} ثانية وبرد عليك"],
+    "compl": ["{n} ربنا يخليك", "تسلم يا {n}، ده زوقك", "{n} ربنا يكرمك", "كلامك حلو يا {n}"],
+    "xo": ["{n} نقلتك وصلت", "خدت الخانة يا {n}، دوري", "{n} حركة حلوة"],
+    "generic": ["{n} شكراً على تعليقك", "{n} معاك على طول", "تسلم يا {n}", "{n} قولي وأنا برد عليك"],
+}
+_rused = {}
+
+
+def is_spam(txt):
+    low = txt.lower()
+    if len(txt) > 160:
+        return True
+    if any(w in low for w in SPAM_WORDS):
+        return True
+    if len(txt) > 8 and len(set(txt)) <= 3:
+        return True
+    return False
+
+
+def reply_for(name, txt, cell):
+    if not txt or is_spam(txt):
+        return None
+    n = (name or "").strip()[:14] or "صاحبي"
+    low = txt.lower()
+    if cell is not None:
+        cat = "xo"
+    elif any(w in low for w in GREET_WORDS):
+        cat = "greet"
+    elif ("?" in txt or "؟" in txt) or any(w in low for w in ASK_WORDS):
+        cat = "ask"
+    elif any(w in low for w in COMPL_WORDS):
+        cat = "compl"
+    else:
+        cat = "generic"
+    opts = REPLIES[cat]
+    tpl = min(opts, key=lambda x: _rused.get(x, -999))
+    _rused[tpl] = time.time()
+    return tpl.format(n=n)
+
+
 FEMALE_NAMES = {"مريم", "نور", "سلمى", "ياسمين", "هبة", "دينا", "رنا", "سما", "مروة", "إيمان",
                 "أمنة", "حنان", "رشا", "نادية", "فاطمة", "عايدة", "سعاد", "ليلى", "منال",
                 "شيماء", "أسماء", "صفاء", "وفاء", "دعاء", "ندى", "رودينا", "ميرا", "جميلة"}
@@ -348,6 +399,10 @@ def main():
                     log("comments.log", "%s | %s" % (user, txt))
                     sc.add(now, "chat", user, txt, (167, 139, 250))
                     cell = parse_cell(txt)
+                    rep = reply_for(user, txt, cell)
+                    if rep and (sc.reply is None or now - sc.reply["t"] > 2.0):
+                        sc.say_reply(now, user, rep)
+                        log("replies.log", "%s | %s | %s" % (user, txt[:60], rep))
                     if cell is not None and sc.xo.viewer_move(cell, now):
                         if not mixer.busy() and now - last_clip_end > 4:
                             if play_clip(mixer, bank, "reply", now, "xo:" + user, stats):

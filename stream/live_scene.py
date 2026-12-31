@@ -82,6 +82,24 @@ def make_glow(color, radius, peak=0.5, power=2.2):
     return pygame.image.frombuffer(np.ascontiguousarray(arr.transpose(1, 0, 2)).tobytes(), (n, n), "RGBA")
 
 
+REPLY_Y = 700
+
+
+def wrap_text(text, font, maxw):
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if not cur or font.size(ar(t))[0] <= maxw:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
 def panel(size, fill, border, radius, bw=3):
     s = pygame.Surface(size, pygame.SRCALPHA)
     r = pygame.Rect(0, 0, size[0], size[1])
@@ -204,6 +222,7 @@ class Scene:
         self.real_viewers = None
         self.gifts = 0
         self.goal = 10
+        self.reply = None
 
     def load_bg(self):
         img = pygame.image.load(self.img_path)
@@ -240,6 +259,34 @@ class Scene:
             self.msgs.append({"t": t, "name": name, "text": "انضم للبث", "color": CY, "kind": "join"})
         else:
             self.msgs.append({"t": t, "name": name, "text": text, "color": color, "kind": "chat"})
+
+    def say_reply(self, t, name, text):
+        self.reply = {"t": t, "name": name, "text": text,
+                      "lines": wrap_text(text, self.f_chat, 444)[:3]}
+
+    def draw_reply(self, t):
+        r = self.reply
+        if r is None:
+            return
+        age = t - r["t"]
+        life = 5.0
+        if age >= life:
+            self.reply = None
+            return
+        a = int(255 * min(1.0, age / 0.28, (life - age) / 0.45))
+        lines = r["lines"]
+        h = 76 + 46 * len(lines)
+        p = panel((500, h), (8, 16, 26, 218), (244, 114, 182), 24, 4)
+        if a < 255:
+            p = p.copy()
+            p.set_alpha(a)
+        s = self.surf
+        s.blit(p, (544, REPLY_Y))
+        blit_r(s, ar("رد"), self.f_small, MG, 1022, REPLY_Y + 14, a)
+        y = REPLY_Y + 54
+        for ln in lines:
+            blit_r(s, ar(ln), self.f_chat, WH, 1022, y, a)
+            y += 46
 
     def active_greet(self, t):
         c = [j for j in self.joins if j[0] <= t and t - j[0] <= 4.0]
@@ -369,6 +416,7 @@ class Scene:
         self.draw_xo(t)
         self.draw_goal(t)
         self.draw_chat(t)
+        self.draw_reply(t)
         return self.surf
 
 
