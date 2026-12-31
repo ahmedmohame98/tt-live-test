@@ -1,14 +1,16 @@
 {
  "run_id": "52901527193",
- "updated": "2026-12-31T04:29:20Z",
- "room": "",
+ "updated": "2026-12-31T04:59:21Z",
+ "room": "2138320766720802920",
  "joins": 0,
  "comments": 0,
  "gifts": 0,
- "clips": 0,
+ "clips": 725,
  "replies": 0,
  "supervisor_tail": [
-  "2026-12-31T04:29:20+00:00 JOB START max=19800s host=runnervmdxvd2"
+  "bank story: 18 clips",
+  "RUNNING",
+  "CHAT connected 2138320766720802920"
  ],
  "chat_tail": []
 }
