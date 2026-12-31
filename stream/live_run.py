@@ -215,43 +215,50 @@ class Bank:
 
 
 class Mixer:
+    """Sample-accurate gapless clip player: the next clip starts the instant the current one ends."""
+
     def __init__(self):
-        n = SR * 4
-        t = np.arange(n) / SR
-        self.bed = ((0.013 * np.sin(2 * np.pi * 92 * t) + 0.009 * np.sin(2 * np.pi * 138 * t))
-                    * (0.7 + 0.3 * np.sin(2 * np.pi * 0.07 * t))).astype(np.float32)
-        self.pos = 0
         self.clip = None
         self.cpos = 0
+        self.queue = []
         self.lock = threading.Lock()
 
     def busy(self):
         with self.lock:
-            return self.clip is not None
+            return self.clip is not None or len(self.queue) > 0
+
+    def queued(self):
+        with self.lock:
+            return len(self.queue) + (1 if self.clip is not None else 0)
+
+    def push(self, pcm):
+        with self.lock:
+            self.queue.append(pcm)
+            if self.clip is None:
+                self.clip = self.queue.pop(0)
+                self.cpos = 0
+        return True
 
     def play(self, pcm):
-        with self.lock:
-            if self.clip is not None:
-                return False
-            self.clip = pcm
-            self.cpos = 0
-            return True
+        return self.push(pcm)
 
     def read(self, n):
         out = np.zeros(n, dtype=np.float32)
         i = 0
-        while i < n:
-            k = min(n - i, len(self.bed) - self.pos)
-            out[i:i + k] += self.bed[self.pos:self.pos + k]
-            self.pos = (self.pos + k) % len(self.bed)
-            i += k
         with self.lock:
-            if self.clip is not None:
-                k = min(n, len(self.clip) - self.cpos)
-                out[:k] += 0.95 * self.clip[self.cpos:self.cpos + k]
+            while i < n:
+                if self.clip is None:
+                    if not self.queue:
+                        break
+                    self.clip = self.queue.pop(0)
+                    self.cpos = 0
+                k = min(n - i, len(self.clip) - self.cpos)
+                out[i:i + k] += 0.95 * self.clip[self.cpos:self.cpos + k]
                 self.cpos += k
+                i += k
                 if self.cpos >= len(self.clip):
                     self.clip = None
+                    self.cpos = 0
         return (np.clip(out, -1, 1) * 30000).astype(np.int16).tobytes()
 
 
@@ -259,12 +266,22 @@ def play_clip(mixer, bank, cat, now, reason, stats):
     c = bank.pick(cat, now)
     if not c:
         return None
-    if mixer.play(c[1]):
-        bank.recent[c[0]] = now
-        stats["clips"] += 1
-        log("clips.log", "%s | %s | %s" % (c[0], cat, reason))
-        return c[0]
-    return None
+    mixer.push(c[1])
+    bank.recent[c[0]] = now
+    stats["clips"] += 1
+    log("clips.log", "%s | %s | %s" % (c[0], cat, reason))
+    return c[0]
+
+
+def play_any(mixer, bank, cats, now, reason, stats):
+    c = bank.pick_any(cats, now)
+    if not c:
+        return None
+    mixer.push(c[1])
+    bank.recent[c[0]] = now
+    stats["clips"] += 1
+    log("clips.log", "%s | any | %s" % (c[0], reason))
+    return c[0]
 
 
 def chat_thread(room_id, q, stop):
@@ -481,32 +498,26 @@ def main():
                     last_clip_end = now
         if mixer.busy():
             last_clip_end = now
-        if not mixer.busy() and now - last_clip_end > 3:
-            quiet = now - last_chat
+        top = 0
+        while mixer.queued() < 1 and top < 3:
+            top += 1
+            nw = time.time() - t0
             played = None
-            if quiet > 900 and now - last_story > 3600 and bank.clips.get("story"):
-                played = play_clip(mixer, bank, "story", now, "idle:story", stats)
+            if nw - last_chat > 900 and nw - last_story > 3600 and bank.clips.get("story"):
+                played = play_clip(mixer, bank, "story", nw, "idle:story", stats)
                 if played:
-                    last_story = now
-            if not played and now - last_promo > 180:
-                c = bank.pick_any(["cta", "promo", "challenge"], now)
-                if c and mixer.play(c[1]):
-                    bank.recent[c[0]] = now
-                    stats["clips"] += 1
-                    log("clips.log", "%s | promo | idle" % c[0])
-                    played = c[0]
-                    last_promo = now
+                    last_story = nw
+            if not played and nw - last_promo > 180:
+                played = play_any(mixer, bank, ["cta", "promo", "challenge"], nw, "promo", stats)
+                if played:
+                    last_promo = nw
             if not played:
-                c = bank.pick_any(["filler", "free", "generic", "ask", "thanks", "welcome",
-                                   "reply", "compl", "cta", "promo", "challenge"], now)
-                if c and mixer.play(c[1]):
-                    bank.recent[c[0]] = now
-                    stats["clips"] += 1
-                    log("clips.log", "%s | fill | idle" % c[0])
-                    played = c[0]
-            if played:
-                last_clip_end = now
-                last_activity = now
+                played = play_any(mixer, bank, ["filler", "free", "generic", "ask", "thanks", "welcome",
+                                                "reply", "compl", "cta", "promo", "challenge"], nw, "fill", stats)
+            if not played:
+                break
+            last_activity = nw
+            last_clip_end = nw
         if now - last_stats >= 3600:
             last_stats = now
             log("stats.log", "hour=%d viewers=%s joins=%d comments=%d gifts=%d clips=%d" % (
