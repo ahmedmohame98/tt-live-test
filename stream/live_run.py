@@ -26,10 +26,23 @@ def log(name, line):
     except Exception:
         pass
 
+def _ids(prefix, n):
+    return ["%s%02d" % (prefix, i) for i in range(1, n + 1)]
+
+
 CATS = {
+    "greet": _ids("g", 30),
+    "ask": _ids("as", 8),
+    "compl": _ids("co", 8),
+    "joke": _ids("jo", 7),
+    "game": _ids("ga", 7),
+    "who": _ids("wh", 6),
+    "generic": _ids("ge", 6),
+    "cta": _ids("cta", 26),
+    "filler": _ids("fl", 32),
     "welcome": ["w01", "w02", "w03", "w04", "w05"],
     "thanks": ["t01", "t02", "t03", "t04", "t05"],
-    "ask": ["l01", "l03", "l04", "l05"],
+    "promo": ["l01", "l03", "l04", "l05"],
     "free": ["f01", "f02", "f03", "f04", "f05", "f06", "f07", "f08", "f09", "f10", "f11", "f12"],
     "reply": ["r01", "r02", "r03", "r04", "r05"],
     "challenge": ["c01", "c02", "c03", "c04", "c05"],
@@ -38,8 +51,11 @@ CATS = {
     "neutral": ["m10"],
     "crowd": ["m11"],
     "giftlink": ["m12"],
-    "story": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "s13", "s14", "s15", "s16", "s17", "s18"],
+    "story": _ids("s", 40),
 }
+
+REPLY_FALLBACK = ("reply", "generic", "compl", "filler")
+
 
 SPAM_WORDS = ("http", "www.", "t.me", "telegram", "whatsapp", "واتس", "خصم", "كود", "برومو",
               "سيل", "follow", "متابعين", "اشترك", "ربح", "كسب", "لينك")
@@ -54,6 +70,9 @@ REPLIES = {
     "ask": ["{n} سؤالك حلو، جاوبك حالاً", "استنى يا {n}، بجاوبك", "{n} هجاوبك على طول",
             "سؤال {n} في محله", "{n} ثانية وبرد عليك"],
     "compl": ["{n} ربنا يخليك", "تسلم يا {n}، ده زوقك", "{n} ربنا يكرمك", "كلامك حلو يا {n}"],
+    "joke": ["{n} دمك خفيف", "يا {n} ضحكتني", "{n} هزارك حلو"],
+    "game": ["{n} اكتب رقم الخانة", "يا {n} دورك في اللعبة", "{n} خد دورك"],
+    "who": ["أنا {n} صاحب البث", "يا {n} أنا اللي ببث هنا", "{n} اسمي على الشاشة"],
     "xo": ["{n} نقلتك وصلت", "خدت الخانة يا {n}، دوري", "{n} حركة حلوة"],
     "generic": ["{n} شكراً على تعليقك", "{n} معاك على طول", "تسلم يا {n}", "{n} قولي وأنا برد عليك"],
 }
@@ -86,10 +105,12 @@ def reply_for(name, txt, cell):
         cat = "compl"
     else:
         cat = "generic"
+    catmap = {"ask": "ask", "compl": "compl", "joke": "joke", "game": "game",
+              "who": "who", "generic": "generic", "greet": "greet", "xo": "game"}
     opts = REPLIES[cat]
     tpl = min(opts, key=lambda x: _rused.get(x, -999))
     _rused[tpl] = time.time()
-    return tpl.format(n=n)
+    return catmap.get(cat, "generic"), tpl.format(n=n)
 
 
 FEMALE_NAMES = {"مريم", "نور", "سلمى", "ياسمين", "هبة", "دينا", "رنا", "سما", "مروة", "إيمان",
@@ -335,6 +356,7 @@ def main():
     last_activity = 0.0
     last_promo = 0.0
     last_free = -900.0
+    last_filler = -900.0
     last_story = -3600.0
     bot_at = None
     seen = {}
@@ -385,8 +407,10 @@ def main():
                     seen[user] = now
                     sc.add(now, "join", user)
                     if not mixer.busy() and now - last_clip_end > 5:
-                        if play_clip(mixer, bank, greet_cat(user), now, "join:" + user, stats):
-                            last_clip_end = now
+                        for c in ("greet", greet_cat(user), "neutral"):
+                            if play_clip(mixer, bank, c, now, "join:" + user, stats):
+                                last_clip_end = now
+                                break
             elif kind == "gift":
                 stats["gifts"] += 1
                 sc.gifts += 1
@@ -411,15 +435,14 @@ def main():
                         sc.say_reply(now, user, rep)
                         log("replies.log", "%s | %s | %s" % (user, txt[:60], rep))
                     if cell is not None and sc.xo.viewer_move(cell, now):
-                        if not mixer.busy() and now - last_clip_end > 4:
-                            if play_clip(mixer, bank, "reply", now, "xo:" + user, stats):
-                                last_clip_end = now
                         bot_at = now + 1.6
                     else:
                         bot_at = None
-                    if not mixer.busy() and now - last_clip_end > 3:
-                        if play_clip(mixer, bank, "reply", now, "comment:" + user, stats):
-                            last_clip_end = now
+                    if rep and not mixer.busy() and now - last_clip_end > 3:
+                        for c in (rep[0],) + REPLY_FALLBACK:
+                            if play_clip(mixer, bank, c, now, "reply:" + user, stats):
+                                last_clip_end = now
+                                break
         if bot_at is not None and now >= bot_at:
             sc.xo.bot_move(now)
             bot_at = None
@@ -443,9 +466,12 @@ def main():
         if not mixer.busy() and now - last_clip_end > 8:
             cat = None
             if now - last_promo > 180:
-                cat = "ask" if random.random() < 0.6 else "challenge"
+                r = random.random()
+                cat = "cta" if r < 0.6 else ("promo" if r < 0.8 else "challenge")
             elif now - last_activity > 60 and now - last_story > 3600 and bank.clips.get("story"):
                 cat = "story"
+            elif now - last_activity > 45 and now - last_filler > 40:
+                cat = "filler"
             elif now - last_activity > 75 and now - last_free > 900:
                 cat = "free"
             if cat:
@@ -455,6 +481,8 @@ def main():
                     last_activity = now
                     if cat == "free":
                         last_free = now
+                    if cat == "filler":
+                        last_filler = now
                     if cat == "story":
                         last_story = now
         if now - last_stats >= 3600:
