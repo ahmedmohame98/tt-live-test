@@ -30,10 +30,22 @@ def _ids(prefix, n):
     return ["%s%02d" % (prefix, i) for i in range(1, n + 1)]
 
 
+# play order for the mystery set: no two stories from the same family back to back
+# village, plane, person, ship, children, road, ship, mountain, ship, planes, ship, mountain
+STORY_ORDER = ["m01", "m03", "m06", "m09", "m05", "m12",
+               "m02", "m04", "m10", "m08", "m07", "m11"]
+
+
+def story_ids(n):
+    ids = ["m%02d" % i for i in range(1, n + 1)]
+    head = [i for i in STORY_ORDER if i in ids]
+    return head + [i for i in ids if i not in head]
+
+
 CATS = {
     # ---- content (clean recordings only) ----
     "hook": ["h%02d" % i for i in range(1, 21)],
-    "story": ["m%02d" % i for i in range(1, 161)],          # voiced mystery set
+    "story": story_ids(160),                                 # voiced mystery set
     "story_old": ["s%02d" % i for i in range(1, 41)] + ["n%02d" % i for i in range(1, 5)],
     "famous": ["fa%02d" % i for i in range(1, 41)],         # voiced famous set
     "question": ["q%02d" % i for i in range(1, 61)],
@@ -48,15 +60,12 @@ CATS = {
     "generic": ["ge%02d" % i for i in range(1, 7)],
 }
 
-# hook -> full story -> neutral line -> interactive question -> story
-CYCLE = ["hook", "story", "neutral", "question", "famous"]
+# hook -> full story -> short neutral line -> question -> story -> short neutral line
+# (every story is followed by a breather line, so two long stories never butt up together)
+CYCLE = ["hook", "story", "neutral", "question", "story", "neutral"]
 CTA_EVERY = 240.0
-# hook -> full story -> neutral line -> interactive question -> story
-CYCLE = ["hook", "story", "neutral", "question", "famous"]
-CTA_EVERY = 240.0
-# hook -> full story -> neutral line -> interactive question -> story
-CYCLE = ["hook", "story", "neutral", "question", "story"]
-CTA_EVERY = 240.0
+# every 4th story slot plays the older stories, so the new 12 never loop back to back
+STORY_OLD_EVERY = 4
 REPLY_FALLBACK = ("reply", "generic", "compl", "filler")
 
 # clips whose spoken line came out as "يا يا ..." (double vocative) - never play these
@@ -421,6 +430,7 @@ def main():
     last_cta = 0.0
     last_was_story = False
     cyc_i = 0
+    story_slot = [0]
     last_viewers_log = -999.0
     last_story = -3600.0
     bot_at = None
@@ -551,7 +561,11 @@ def main():
                 cyc_i += 1
                 c = None
                 if step == "story":
-                    c = bank.pick_seq("story") or bank.pick_seq("story_old")
+                    story_slot[0] += 1
+                    if story_slot[0] % STORY_OLD_EVERY == 0:
+                        c = bank.pick_seq("story_old") or bank.pick_seq("story")
+                    else:
+                        c = bank.pick_seq("story") or bank.pick_seq("story_old")
                 elif step == "famous":
                     c = bank.pick_seq("famous") or bank.pick_seq("story") or bank.pick_seq("story_old")
                 elif step == "hook":
