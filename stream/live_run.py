@@ -501,7 +501,7 @@ def main():
             bot_at = None
             if sc.xo.winner:
                 if not mixer.busy():
-                    c = bank.pick("reply", now)
+                    c = bank.pick("free", now)
                     if c:
                         bank.recent[c[0]] = now
                         mixer.play(c[1])
@@ -521,21 +521,22 @@ def main():
             top += 1
             nw = time.time() - t0
             played = None
-            short_cats = ["filler", "free", "generic", "ask", "thanks", "welcome", "reply", "compl"]
+            # only lines that reference no viewer action and no baked-in name: nothing fake about viewers
+            short_cats = ["filler", "free"]
             if (not last_was_story) and bank.clips.get("story"):
                 played = play_clip(mixer, bank, "story", nw, "story", stats)
                 if played:
                     last_was_story = True
             else:
                 if nw - last_cta > 210:
-                    played = play_any(mixer, bank, ["cta", "promo", "challenge"], nw, "cta", stats)
+                    played = play_any(mixer, bank, ["cta", "promo"], nw, "cta", stats)
                     if played:
                         last_cta = nw
                 if not played:
                     played = play_any(mixer, bank, short_cats, nw, "line", stats)
                 last_was_story = False
             if not played:
-                played = play_any(mixer, bank, short_cats + ["cta", "promo", "challenge", "story"],
+                played = play_any(mixer, bank, short_cats + ["cta", "promo", "story"],
                                   nw, "fallback", stats)
                 last_was_story = False
             if not played:
