@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Push a small status.json to the repo every 30 min so the chain is observable while a job runs."""
+import base64, json, os, subprocess, time, urllib.request
+
+TOK = (os.environ.get("DISPATCH_TOKEN") or "").strip()
+REPO = os.environ.get("GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOGS = os.path.join(HERE, "logs")
+API = "https://api.github.com/repos/%s/contents/status.json" % REPO
+H = {"Authorization": "Bearer " + TOK, "Accept": "application/vnd.github+json", "User-Agent": "heartbeat"}
+
+
+def lines(name):
+    try:
+        with open(os.path.join(LOGS, name), encoding="utf-8") as f:
+            return sum(1 for _ in f)
+    except Exception:
+        return 0
+
+
+def tail(name, n=3):
+    try:
+        with open(os.path.join(LOGS, name), encoding="utf-8") as f:
+            return [l.strip()[:160] for l in f.readlines()[-n:]]
+    except Exception:
+        return []
+
+
+def room():
+    try:
+        return open(os.path.join(LOGS, "current_room")).read().strip()
+    except Exception:
+        return ""
+
+
+def push():
+    body = {
+        "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "room": room(),
+        "joins": lines("joins.log"),
+        "comments": lines("comments.log"),
+        "gifts": lines("gifts.log"),
+        "clips": lines("clips.log"),
+        "replies": lines("replies.log"),
+        "supervisor_tail": tail("supervisor.log"),
+        "chat_tail": tail("chat.log"),
+    }
+    data = json.dumps(body, ensure_ascii=False, indent=1).encode()
+    req = urllib.request.Request(API, headers=H)
+    sha = None
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            sha = json.loads(r.read().decode()).get("sha")
+    except Exception:
+        pass
+    payload = {"message": "status", "content": base64.b64encode(data).decode(), "branch": "main"}
+    if sha:
+        payload["sha"] = sha
+    req = urllib.request.Request(API, data=json.dumps(payload).encode(), method="PUT", headers=H)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            print("heartbeat", r.status, flush=True)
+    except Exception as e:
+        print("heartbeat fail", e, flush=True)
+
+
+if TOK:
+    while True:
+        push()
+        time.sleep(1800)

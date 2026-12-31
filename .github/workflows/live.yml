@@ -49,6 +49,7 @@ jobs:
       - name: stream
         env:
           SLOBS_TOKEN: ${{ secrets.SLOBS_TOKEN }}
+          DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
         run: |
           SECS="${{ github.event.client_payload.seconds }}"
           if [ -z "$SECS" ]; then SECS=19800; fi

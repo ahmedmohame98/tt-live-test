@@ -9,6 +9,8 @@ DEADLINE=$(( $(date +%s) + MAX ))
 last_ok=$(date +%s)
 ROOM_ID=""
 echo "$(date -Is) JOB START max=${MAX}s host=$(hostname)" >> $LOG
+echo "$ROOM_ID" > logs/current_room
+python3 ./heartbeat.py >> $LOG 2>&1 &
 while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   eval "$(python3 ./newroom.py 2>>$LOG)"
   if [ -z "$ROOM_ID" ]; then
@@ -18,6 +20,7 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   fi
   start=$(date +%s)
   down=$(( start - last_ok ))
+  echo "$ROOM_ID" > logs/current_room
   echo "$(date -Is) room=$ROOM_ID start (downtime_before=${down}s)" >> $LOG
   remain=$(( DEADLINE - start ))
   [ "$remain" -lt 20 ] && remain=20
