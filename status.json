@@ -1,35 +1,102 @@
 {
  "run_id": "53161420420",
- "updated": "2027-01-01T15:51:19Z",
- "room": "",
- "chat_room": "",
- "joins": 0,
- "comments": 0,
- "gifts": 0,
- "clips": 0,
- "replies": 0,
+ "updated": "2027-01-01T16:21:20Z",
+ "room": "2138329311090573885",
+ "chat_room": "7725867268501474066",
+ "joins": 1612,
+ "comments": 10,
+ "gifts": 1,
+ "clips": 231,
+ "replies": 12,
  "restarts": 0,
  "supervisor_tail": [
-  "2027-01-01T15:51:19+00:00 JOB START max=20520s host=runnervmdxvd2"
+  "bank question: 60 clips",
+  "bank neutral: 43 clips",
+  "bank cta: 21 clips",
+  "bank greet: 30 clips",
+  "bank ask: 8 clips",
+  "bank compl: 8 clips",
+  "bank joke: 7 clips",
+  "bank who: 6 clips",
+  "bank generic: 6 clips",
+  "RUNNING",
+  "CHAT ROOM 7725867268501474066",
+  "CHAT connected 7725867268501474066"
  ],
- "chat_tail": [],
- "events_tail": [],
- "joins_tail": [],
- "clips_tail": [],
- "viewers": "",
- "likes": 0,
- "events": 0,
- "chat_lines": 0,
- "metrics": {},
+ "chat_tail": [
+  "2027-01-01T15:52:27 | chat room 7725867268501474066 (stream id 2138329311090573885)",
+  "2027-01-01T15:52:30 | status: connected 7725867268501474066"
+ ],
+ "events_tail": [
+  "2027-01-01T16:21:07 | join | user=صافيه همداني | uid=7589502930156389387 |",
+  "2027-01-01T16:21:10 | join | user=Zahariah | uid=7479837620278985736 |",
+  "2027-01-01T16:21:13 | join | user=besnikkasaj | uid=7281336966367904801 |",
+  "2027-01-01T16:21:13 | join | user=نور ♥️ | uid=6624892046133362694 |",
+  "2027-01-01T16:21:14 | join | user=Oddiz_-_ | uid=7675437205006959649 |",
+  "2027-01-01T16:21:14 | join | user=أبو نجمة 2 | uid=7634564861599319058 |",
+  "2027-01-01T16:21:16 | join | user=ElPupas | uid=7195250775571629061 |",
+  "2027-01-01T16:21:16 | join | user=สุขใจ  ใจมีสุข | uid=6985769966076314626 |",
+  "2027-01-01T16:21:18 | join | user=Patty | uid=7149759855313912837 |",
+  "2027-01-01T16:21:19 | join | user=dyr947axpeim | uid=6929175590675235842 |"
+ ],
+ "joins_tail": [
+  "2027-01-01T16:21:07 | صافيه همداني | 7589502930156389387",
+  "2027-01-01T16:21:10 | Zahariah | 7479837620278985736",
+  "2027-01-01T16:21:13 | besnikkasaj | 7281336966367904801",
+  "2027-01-01T16:21:13 | نور ♥️ | 6624892046133362694",
+  "2027-01-01T16:21:14 | Oddiz_-_ | 7675437205006959649",
+  "2027-01-01T16:21:14 | أبو نجمة 2 | 7634564861599319058",
+  "2027-01-01T16:21:16 | ElPupas | 7195250775571629061",
+  "2027-01-01T16:21:16 | สุขใจ  ใจมีสุข | 6985769966076314626",
+  "2027-01-01T16:21:18 | Patty | 7149759855313912837",
+  "2027-01-01T16:21:19 | dyr947axpeim | 6929175590675235842"
+ ],
+ "clips_tail": [
+  "2027-01-01T16:20:11 | g30 | greet | join:️",
+  "2027-01-01T16:20:18 | g23 | greet | join:Yerly Acevedo",
+  "2027-01-01T16:20:24 | g22 | greet | join:Alibek",
+  "2027-01-01T16:20:32 | g01 | greet | join:Melchor Torres",
+  "2027-01-01T16:20:39 | g03 | greet | join:user54321",
+  "2027-01-01T16:20:47 | g08 | greet | join:منيف 🇸🇦",
+  "2027-01-01T16:20:55 | g19 | greet | join:rachidcaltayob",
+  "2027-01-01T16:21:01 | g04 | greet | join:Rinto",
+  "2027-01-01T16:21:10 | g06 | greet | join:Zahariah",
+  "2027-01-01T16:21:16 | g05 | greet | join:ElPupas"
+ ],
+ "viewers": "198 total=4770 anon=32",
+ "likes": 31,
+ "events": 1660,
+ "chat_lines": 2,
+ "metrics": {
+  "room": "2138329311090573885",
+  "game": "tetris",
+  "started": "2027-01-01T15:51:23",
+  "entries": 4754,
+  "peak": 372,
+  "comments": 10,
+  "gifts": 0,
+  "likes": 31,
+  "follows": 3,
+  "updated": "2027-01-01T16:21:10Z"
+ },
  "gift_state": {},
- "audio": {},
+ "audio": {
+  "ts": 1798820475.7139382,
+  "rms_db": -27.6,
+  "peak_db": -21.8,
+  "silent_s": 0.0,
+  "last_loud": 1798820475.7139387,
+  "recoveries": 0,
+  "fatal": 0,
+  "updated": "2027-01-01T16:21:15Z"
+ },
  "audio_broadcast": {
-  "skipped": "no room yet"
+  "error": "no stream url: o download JSON metadata: HTTP Error 400: Bad Request\nERROR: [tiktok:live] ahmed_m_rg: The channel is not currently live"
  },
  "tiktok": {
-  "room_id": "7725865035586603784",
+  "room_id": "7725867268501474066",
   "status": 2,
-  "enter_count": 805,
-  "user_count": 199
+  "enter_count": 4505,
+  "user_count": 194
  }
 }
