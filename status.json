@@ -1,16 +1,15 @@
 {
  "run_id": "53209317602",
- "updated": "2027-01-01T23:28:27Z",
+ "updated": "2027-01-01T23:58:37Z",
  "room": "1561870161492312156",
  "chat_room": "7725969700663855892",
- "joins": 153,
+ "joins": 171,
  "comments": 0,
  "gifts": 2,
- "clips": 48,
+ "clips": 58,
  "replies": 0,
  "restarts": 1,
  "supervisor_tail": [
-  "bank neutral: 43 clips",
   "bank cta: 21 clips",
   "bank greet: 30 clips",
   "bank ask: 8 clips",
@@ -21,6 +20,7 @@
   "RUNNING",
   "CHAT ROOM 7725969700663855892",
   "CHAT connected 7725969700663855892",
+  "heartbeat 200",
   "heartbeat 200"
  ],
  "chat_tail": [
@@ -32,62 +32,62 @@
   "2027-01-01T22:30:01 | status: connected 7725969700663855892"
  ],
  "events_tail": [
-  "2027-01-01T23:22:07 | join | user=さわちゃん | uid=7314999983219917825 |",
-  "2027-01-01T23:22:29 | join | user=A31 | uid=7355170759553123333 |",
-  "2027-01-01T23:23:42 | join | user=Bartolo Vega627 | uid=7079334098251367429 |",
-  "2027-01-01T23:24:26 | join | user=Waffa Ragab | uid=7638373758660019208 |",
-  "2027-01-01T23:24:38 | join | user=aaa | uid=7529634266302956561 |",
-  "2027-01-01T23:25:32 | join | user=alexito | uid=7286896806830326816 |",
-  "2027-01-01T23:25:51 | join | user=badidou | uid=7548450644823393300 |",
-  "2027-01-01T23:26:05 | join | user=СЕРГІЙ ФЕДОРУК | uid=7204902874584138757 |",
-  "2027-01-01T23:27:05 | join | user=⚜️Dragon⚜️🌪️🐉 | uid=7226870451149308934 |",
-  "2027-01-01T23:27:43 | join | user=MOHAMED | uid=7177718364512470021 |"
+  "2027-01-01T23:45:46 | join | user=marco | uid=6640780769910915078 |",
+  "2027-01-01T23:46:18 | join | user=صمت الرجولة🫡 | uid=7669986918063506439 |",
+  "2027-01-01T23:46:35 | join | user=Chinoisdeni | uid=7052433841856070662 |",
+  "2027-01-01T23:46:39 | join | user=هيا هيا | uid=7670721724618736658 |",
+  "2027-01-01T23:46:43 | join | user=Stephane | uid=7212325908584383493 |",
+  "2027-01-01T23:51:54 | join | user=장재규 | uid=7520405846438921234 |",
+  "2027-01-01T23:52:57 | join | user=Accessoire top line oran hamri | uid=7456374043576566806 |",
+  "2027-01-01T23:54:41 | join | user=Angy&Tony 💎🌹 | uid=6777148917831713798 |",
+  "2027-01-01T23:56:45 | join | user=ڪــيــمــو🥇🇹🇷 | uid=6908079924297516037 |",
+  "2027-01-01T23:58:29 | join | user=d.dalma79 | uid=7708548517706351636 |"
  ],
  "joins_tail": [
-  "2027-01-01T23:22:07 | さわちゃん | 7314999983219917825",
-  "2027-01-01T23:22:29 | A31 | 7355170759553123333",
-  "2027-01-01T23:23:42 | Bartolo Vega627 | 7079334098251367429",
-  "2027-01-01T23:24:26 | Waffa Ragab | 7638373758660019208",
-  "2027-01-01T23:24:38 | aaa | 7529634266302956561",
-  "2027-01-01T23:25:32 | alexito | 7286896806830326816",
-  "2027-01-01T23:25:51 | badidou | 7548450644823393300",
-  "2027-01-01T23:26:05 | СЕРГІЙ ФЕДОРУК | 7204902874584138757",
-  "2027-01-01T23:27:05 | ⚜️Dragon⚜️🌪️🐉 | 7226870451149308934",
-  "2027-01-01T23:27:43 | MOHAMED | 7177718364512470021"
+  "2027-01-01T23:45:46 | marco | 6640780769910915078",
+  "2027-01-01T23:46:18 | صمت الرجولة🫡 | 7669986918063506439",
+  "2027-01-01T23:46:35 | Chinoisdeni | 7052433841856070662",
+  "2027-01-01T23:46:39 | هيا هيا | 7670721724618736658",
+  "2027-01-01T23:46:43 | Stephane | 7212325908584383493",
+  "2027-01-01T23:51:54 | 장재규 | 7520405846438921234",
+  "2027-01-01T23:52:57 | Accessoire top line oran hamri | 7456374043576566806",
+  "2027-01-01T23:54:41 | Angy&Tony 💎🌹 | 6777148917831713798",
+  "2027-01-01T23:56:45 | ڪــيــمــو🥇🇹🇷 | 6908079924297516037",
+  "2027-01-01T23:58:29 | d.dalma79 | 7708548517706351636"
  ],
  "clips_tail": [
-  "2027-01-01T23:14:03 | g02 | greet | join:Sarah 1gy",
-  "2027-01-01T23:15:19 | g01 | greet | join:3moraa😍",
-  "2027-01-01T23:16:50 | g03 | greet | join:Balla Sall",
-  "2027-01-01T23:17:44 | g07 | greet | join:unknown♥️",
-  "2027-01-01T23:20:20 | g08 | greet | join:Aloune Gueye",
-  "2027-01-01T23:22:07 | g09 | greet | join:さわちゃん",
-  "2027-01-01T23:23:42 | g06 | greet | join:Bartolo Vega627",
-  "2027-01-01T23:24:38 | g16 | greet | join:aaa",
-  "2027-01-01T23:25:51 | g19 | greet | join:badidou",
-  "2027-01-01T23:27:05 | g15 | greet | join:⚜️Dragon⚜️🌪️🐉"
+  "2027-01-01T23:33:46 | g17 | greet | join:Hằng Huơng",
+  "2027-01-01T23:36:52 | g24 | greet | join:TiTo",
+  "2027-01-01T23:39:48 | g27 | greet | join:Jose Manuel",
+  "2027-01-01T23:41:05 | g26 | greet | join:HaVanDinh",
+  "2027-01-01T23:43:56 | g11 | greet | join:jamaly",
+  "2027-01-01T23:46:35 | g08 | greet | join:Chinoisdeni",
+  "2027-01-01T23:51:54 | g05 | greet | join:장재규",
+  "2027-01-01T23:52:57 | g21 | greet | join:Accessoire top line oran hamri",
+  "2027-01-01T23:54:41 | g29 | greet | join:Angy&Tony 💎🌹",
+  "2027-01-01T23:56:45 | g14 | greet | join:ڪــيــمــو🥇🇹🇷"
  ],
- "viewers": "1 total=153 anon=0",
+ "viewers": "1 total=171 anon=0",
  "likes": 0,
- "events": 155,
+ "events": 173,
  "chat_lines": 6,
  "metrics": {
   "room": "1561870161492312156",
   "game": "dinohack",
   "started": "2027-01-01T22:29:26",
-  "entries": 153,
+  "entries": 171,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-01T23:28:16Z"
+  "updated": "2027-01-01T23:58:33Z"
  },
  "gift_state": {},
  "best_score": 5130,
  "game": "dinohack",
  "viewers_marks": {
-  "minutes": 235,
+  "minutes": 270,
   "at_3min": 1,
   "at_10min": 1,
   "peak": 4,
@@ -99,18 +99,18 @@
   "ends_expected": 1798862296
  },
  "audio": {
-  "ts": 1798846103.8172789,
-  "rms_db": -29.2,
-  "peak_db": -22.0,
+  "ts": 1798847916.8424551,
+  "rms_db": -30.7,
+  "peak_db": -22.5,
   "silent_s": 0.0,
-  "last_loud": 1798846103.8172798,
+  "last_loud": 1798847916.8424559,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-01T23:28:23Z"
+  "updated": "2027-01-01T23:58:36Z"
  },
  "audio_broadcast": {
-  "lufs": -17.7,
-  "updated": "2027-01-01T23:28:36Z"
+  "lufs": -18.2,
+  "updated": "2027-01-01T23:58:46Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
