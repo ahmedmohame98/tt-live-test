@@ -464,7 +464,7 @@ class Scene:
         if g is not None and (t - g["t"]) < 9.0:
             head = "شكراً " + g["user"][:18]
             what = g["name"] if g["count"] <= 1 else "%s ×%d" % (g["name"], g["count"])
-            line = head + "  " + what
+            line = head + ("  " + what if what else "")
             while self.line_w(line, self.f_med, self.f_med_lat) > 462 and len(what) > 4:
                 what = what[:-1]
                 line = head + "  " + what

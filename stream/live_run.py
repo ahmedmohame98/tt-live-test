@@ -182,7 +182,7 @@ def gift_info(ev):
             diamonds = int(cat.get("diamonds") or 0)
         except Exception:
             diamonds = 0
-    return name or ("هدية " + gid if gid else "هدية"), diamonds
+    return name, diamonds
 
 
 def load_pcm(path):
