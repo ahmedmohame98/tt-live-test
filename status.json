@@ -1,102 +1,32 @@
 {
- "run_id": "53161420420",
- "updated": "2027-01-01T21:21:55Z",
- "room": "2138329311090573885",
- "chat_room": "7725867268501474066",
- "joins": 5209,
- "comments": 13,
- "gifts": 1,
- "clips": 1502,
- "replies": 15,
+ "run_id": "53201133717",
+ "updated": "2027-01-01T21:33:30Z",
+ "room": "",
+ "chat_room": "",
+ "joins": 0,
+ "comments": 0,
+ "gifts": 0,
+ "clips": 0,
+ "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "CHAT connected 7725867268501474066",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "nextrun dispatched http=204 (wait_for=53161420420)"
+  "2027-01-01T21:33:30+00:00 JOB START max=20520s host=runnervmdxvd2"
  ],
- "chat_tail": [
-  "2027-01-01T15:52:27 | chat room 7725867268501474066 (stream id 2138329311090573885)",
-  "2027-01-01T15:52:30 | status: connected 7725867268501474066"
- ],
- "events_tail": [
-  "2027-01-01T21:16:20 | join | user=sascha boos | uid=6992588047737586693 |",
-  "2027-01-01T21:17:22 | join | user=ziyad abdulmanan | uid=6837334482875483141 |",
-  "2027-01-01T21:17:40 | join | user=Bilel Mersani | uid=7635755317355643922 |",
-  "2027-01-01T21:18:01 | join | user=الملك | uid=7011651666181358597 |",
-  "2027-01-01T21:18:01 | join | user=ابو جابر | uid=6973944441577276421 |",
-  "2027-01-01T21:18:58 | join | user=. | uid=6681365300006814726 |",
-  "2027-01-01T21:19:41 | join | user=Siavash @@ | uid=7419262317974291489 |",
-  "2027-01-01T21:19:57 | join | user=جـسـوࢪ↫𓆩𝐂𝐞𝐬𝐮𝐫𓆪 | uid=7409749976470815745 |",
-  "2027-01-01T21:20:07 | join | user=Abd Lkrim Dalboha | uid=7577894062171145223 |",
-  "2027-01-01T21:21:46 | join | user=hind | uid=7401620309293433873 |"
- ],
- "joins_tail": [
-  "2027-01-01T21:16:20 | sascha boos | 6992588047737586693",
-  "2027-01-01T21:17:22 | ziyad abdulmanan | 6837334482875483141",
-  "2027-01-01T21:17:40 | Bilel Mersani | 7635755317355643922",
-  "2027-01-01T21:18:01 | الملك | 7011651666181358597",
-  "2027-01-01T21:18:01 | ابو جابر | 6973944441577276421",
-  "2027-01-01T21:18:58 | . | 6681365300006814726",
-  "2027-01-01T21:19:41 | Siavash @@ | 7419262317974291489",
-  "2027-01-01T21:19:57 | جـسـوࢪ↫𓆩𝐂𝐞𝐬𝐮𝐫𓆪 | 7409749976470815745",
-  "2027-01-01T21:20:07 | Abd Lkrim Dalboha | 7577894062171145223",
-  "2027-01-01T21:21:46 | hind | 7401620309293433873"
- ],
- "clips_tail": [
-  "2027-01-01T21:16:12 | g05 | greet | join:Carmen Losada",
-  "2027-01-01T21:16:20 | g27 | greet | join:sascha boos",
-  "2027-01-01T21:17:22 | g13 | greet | join:ziyad abdulmanan",
-  "2027-01-01T21:17:40 | g08 | greet | join:Bilel Mersani",
-  "2027-01-01T21:18:01 | g02 | greet | join:الملك",
-  "2027-01-01T21:18:58 | g21 | greet | join:.",
-  "2027-01-01T21:19:41 | g01 | greet | join:Siavash @@",
-  "2027-01-01T21:19:57 | g09 | greet | join:جـسـوࢪ↫𓆩𝐂𝐞𝐬𝐮𝐫𓆪",
-  "2027-01-01T21:20:07 | g12 | greet | join:Abd Lkrim Dalboha",
-  "2027-01-01T21:21:46 | g29 | greet | join:hind"
- ],
- "viewers": "1 total=9592 anon=0",
- "likes": 173,
- "events": 5408,
- "chat_lines": 2,
- "metrics": {
-  "room": "2138329311090573885",
-  "game": "tetris",
-  "started": "2027-01-01T15:51:23",
-  "entries": 9591,
-  "peak": 372,
-  "comments": 13,
-  "gifts": 0,
-  "likes": 173,
-  "follows": 5,
-  "updated": "2027-01-01T21:21:47Z"
- },
+ "chat_tail": [],
+ "events_tail": [],
+ "joins_tail": [],
+ "clips_tail": [],
+ "viewers": "",
+ "likes": 0,
+ "events": 0,
+ "chat_lines": 0,
+ "metrics": {},
  "gift_state": {},
- "audio": {
-  "ts": 1798838512.4013717,
-  "rms_db": -24.4,
-  "peak_db": -14.8,
-  "silent_s": 0.0,
-  "last_loud": 1798838512.4013722,
-  "recoveries": 0,
-  "fatal": 0,
-  "updated": "2027-01-01T21:21:52Z"
- },
+ "audio": {},
  "audio_broadcast": {
-  "error": "no stream url: o download JSON metadata: HTTP Error 400: Bad Request\nERROR: [tiktok:live] ahmed_m_rg: The channel is not currently live"
+  "skipped": "no room yet"
  },
  "tiktok": {
-  "room_id": "7725867268501474066",
-  "status": 2,
-  "enter_count": 8833,
-  "user_count": 1
+  "error": "empty response (blocked or rate limited)"
  }
 }
