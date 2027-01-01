@@ -29,6 +29,30 @@ def best_score():
         return 0
 
 
+def viewers_marks():
+    """The room's own viewer counter, written about once a minute: what the audience did
+    in the first three and first ten minutes, and the best number the room reached.
+    Real counts only - the file is empty when the room reported nothing."""
+    try:
+        with open(os.path.join(LOGS, "viewers.log"), encoding="utf-8") as f:
+            lines = [l.strip() for l in f if "count=" in l]
+    except Exception:
+        return {}
+    vals = []
+    for l in lines:
+        try:
+            vals.append(int(l.split("count=", 1)[1].split()[0]))
+        except Exception:
+            pass
+    if not vals:
+        return {}
+    return {"minutes": len(vals),
+            "at_3min": vals[min(2, len(vals) - 1)],
+            "at_10min": vals[min(9, len(vals) - 1)],
+            "peak": max(vals),
+            "last": vals[-1]}
+
+
 def current_game():
     """Which game this room is running, so the next room can pick the next one in the
     rotation even though stream/logs never leaves the job."""
@@ -189,6 +213,7 @@ def push():
         "gift_state": gift_state(),
         "best_score": best_score(),
         "game": current_game(),
+        "viewers_marks": viewers_marks(),
         "audio": audio(),
         "audio_broadcast": broadcast_audio(),
         "tiktok": tiktok_stats(),
