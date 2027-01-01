@@ -1,22 +1,22 @@
 {
  "run_id": "53161420420",
- "updated": "2027-01-01T18:51:37Z",
+ "updated": "2027-01-01T19:21:40Z",
  "room": "2138329311090573885",
  "chat_room": "7725867268501474066",
- "joins": 4512,
+ "joins": 4673,
  "comments": 13,
  "gifts": 1,
- "clips": 1036,
+ "clips": 1141,
  "replies": 15,
  "restarts": 0,
  "supervisor_tail": [
-  "bank compl: 8 clips",
   "bank joke: 7 clips",
   "bank who: 6 clips",
   "bank generic: 6 clips",
   "RUNNING",
   "CHAT ROOM 7725867268501474066",
   "CHAT connected 7725867268501474066",
+  "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
@@ -28,67 +28,67 @@
   "2027-01-01T15:52:30 | status: connected 7725867268501474066"
  ],
  "events_tail": [
-  "2027-01-01T18:50:06 | join | user=Easin 🇰🇼 | uid=7078044167692305413 |",
-  "2027-01-01T18:50:16 | join | user=Momchil Dobrev | uid=7272014630976013345 |",
-  "2027-01-01T18:50:43 | join | user=Niko Brawn | uid=7212565188041966597 |",
-  "2027-01-01T18:50:50 | join | user=alnd | uid=6878685183135040517 |",
-  "2027-01-01T18:50:51 | join | user=Louafi Hassouna | uid=7641538503093240852 |",
-  "2027-01-01T18:50:54 | join | user=genadigavrilov | uid=6814429466069517317 |",
-  "2027-01-01T18:50:56 | join | user=Edna Rodrigues | uid=7600883309983695893 |",
-  "2027-01-01T18:51:03 | join | user=Perparim Selimi | uid=7074320873503851526 |",
-  "2027-01-01T18:51:07 | join | user=Chahin Bouzid | uid=7718452460586894356 |",
-  "2027-01-01T18:51:27 | join | user=cristobal | uid=7524879461050500104 |"
+  "2027-01-01T19:19:18 | join | user=user5620555773320 | uid=6912367574065251329 |",
+  "2027-01-01T19:19:23 | join | user=pupi | uid=7457589380182459425 |",
+  "2027-01-01T19:19:43 | join | user=papa.de.dos.mundos | uid=7473495879823967265 |",
+  "2027-01-01T19:19:58 | join | user=Eliseu Pereira | uid=7526628442680837127 |",
+  "2027-01-01T19:20:11 | join | user=Alfredo | uid=7360407312013624325 |",
+  "2027-01-01T19:20:22 | join | user=Soofi Akharaze | uid=6976239015424230406 |",
+  "2027-01-01T19:20:43 | join | user=Pär Gunnar Olof Kroon ( Pelle) | uid=6940911588153345029 |",
+  "2027-01-01T19:20:50 | join | user=1 | uid=7602931179143250952 |",
+  "2027-01-01T19:21:04 | join | user=user5062404572347 | uid=7113617503850431494 |",
+  "2027-01-01T19:21:16 | join | user=Drenicaki🇺🇸 | uid=7006021856344802309 |"
  ],
  "joins_tail": [
-  "2027-01-01T18:50:06 | Easin 🇰🇼 | 7078044167692305413",
-  "2027-01-01T18:50:16 | Momchil Dobrev | 7272014630976013345",
-  "2027-01-01T18:50:43 | Niko Brawn | 7212565188041966597",
-  "2027-01-01T18:50:50 | alnd | 6878685183135040517",
-  "2027-01-01T18:50:51 | Louafi Hassouna | 7641538503093240852",
-  "2027-01-01T18:50:54 | genadigavrilov | 6814429466069517317",
-  "2027-01-01T18:50:56 | Edna Rodrigues | 7600883309983695893",
-  "2027-01-01T18:51:03 | Perparim Selimi | 7074320873503851526",
-  "2027-01-01T18:51:07 | Chahin Bouzid | 7718452460586894356",
-  "2027-01-01T18:51:27 | cristobal | 7524879461050500104"
+  "2027-01-01T19:19:18 | user5620555773320 | 6912367574065251329",
+  "2027-01-01T19:19:23 | pupi | 7457589380182459425",
+  "2027-01-01T19:19:43 | papa.de.dos.mundos | 7473495879823967265",
+  "2027-01-01T19:19:58 | Eliseu Pereira | 7526628442680837127",
+  "2027-01-01T19:20:11 | Alfredo | 7360407312013624325",
+  "2027-01-01T19:20:22 | Soofi Akharaze | 6976239015424230406",
+  "2027-01-01T19:20:43 | Pär Gunnar Olof Kroon ( Pelle) | 6940911588153345029",
+  "2027-01-01T19:20:50 | 1 | 7602931179143250952",
+  "2027-01-01T19:21:04 | user5062404572347 | 7113617503850431494",
+  "2027-01-01T19:21:16 | Drenicaki🇺🇸 | 7006021856344802309"
  ],
  "clips_tail": [
-  "2027-01-01T18:47:42 | g05 | greet | join:TBone12",
-  "2027-01-01T18:47:57 | g27 | greet | join:Nabil l7ouma",
-  "2027-01-01T18:48:32 | g08 | greet | join:huner_81",
-  "2027-01-01T18:48:44 | g26 | greet | join:Juanpe Bizarro",
-  "2027-01-01T18:50:01 | g24 | greet | join:lupo poco",
-  "2027-01-01T18:50:16 | g14 | greet | join:Momchil Dobrev",
-  "2027-01-01T18:50:43 | g16 | greet | join:Niko Brawn",
-  "2027-01-01T18:50:50 | g09 | greet | join:alnd",
-  "2027-01-01T18:51:03 | g11 | greet | join:Perparim Selimi",
-  "2027-01-01T18:51:27 | g18 | greet | join:cristobal"
+  "2027-01-01T19:19:17 | g13 | greet | join:[π] ramzi touali [π]",
+  "2027-01-01T19:19:23 | g19 | greet | join:pupi",
+  "2027-01-01T19:19:43 | g20 | greet | join:papa.de.dos.mundos",
+  "2027-01-01T19:19:58 | g27 | greet | join:Eliseu Pereira",
+  "2027-01-01T19:20:11 | g05 | greet | join:Alfredo",
+  "2027-01-01T19:20:22 | g16 | greet | join:Soofi Akharaze",
+  "2027-01-01T19:20:43 | g23 | greet | join:Pär Gunnar Olof Kroon ( Pelle)",
+  "2027-01-01T19:20:50 | g15 | greet | join:1",
+  "2027-01-01T19:21:04 | g29 | greet | join:user5062404572347",
+  "2027-01-01T19:21:16 | g10 | greet | join:Drenicaki🇺🇸"
  ],
- "viewers": "4 total=8859 anon=1",
+ "viewers": "3 total=9029 anon=0",
  "likes": 60,
- "events": 4597,
+ "events": 4758,
  "chat_lines": 2,
  "metrics": {
   "room": "2138329311090573885",
   "game": "tetris",
   "started": "2027-01-01T15:51:23",
-  "entries": 8859,
+  "entries": 9029,
   "peak": 372,
   "comments": 13,
   "gifts": 0,
   "likes": 60,
   "follows": 5,
-  "updated": "2027-01-01T18:51:36Z"
+  "updated": "2027-01-01T19:21:38Z"
  },
  "gift_state": {},
  "audio": {
-  "ts": 1798829496.6029704,
-  "rms_db": -30.2,
-  "peak_db": -23.8,
+  "ts": 1798831297.7338927,
+  "rms_db": -29.2,
+  "peak_db": -21.9,
   "silent_s": 0.0,
-  "last_loud": 1798829496.6029708,
+  "last_loud": 1798831297.7338932,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-01T18:51:36Z"
+  "updated": "2027-01-01T19:21:37Z"
  },
  "audio_broadcast": {
   "error": "no stream url: o download JSON metadata: HTTP Error 400: Bad Request\nERROR: [tiktok:live] ahmed_m_rg: The channel is not currently live"
@@ -96,7 +96,7 @@
  "tiktok": {
   "room_id": "7725867268501474066",
   "status": 2,
-  "enter_count": 8273,
-  "user_count": 5
+  "enter_count": 8403,
+  "user_count": 3
  }
 }
