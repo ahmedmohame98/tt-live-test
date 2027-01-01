@@ -28,6 +28,28 @@ def span():
         return 0, 0, 0
 
 
+def successor_waiting():
+    """The scheduled successor may already be sitting in the guard: dispatching a second
+    one would only queue behind it for hours."""
+    if not TOK:
+        return False
+    try:
+        req = urllib.request.Request(
+            "https://api.github.com/repos/%s/actions/runs?per_page=15" % REPO,
+            headers={"Authorization": "Bearer " + TOK,
+                     "Accept": "application/vnd.github+json", "User-Agent": "recover"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            runs = json.loads(r.read().decode()).get("workflow_runs", [])
+    except Exception:
+        return False
+    for r in runs:
+        if str(r.get("id")) == SELF or r.get("name") != "tiktok-live":
+            continue
+        if r.get("status") in ("queued", "waiting", "pending", "requested"):
+            return True
+    return False
+
+
 def main():
     started, ended, mx = span()
     if not started or not mx:
@@ -40,6 +62,9 @@ def main():
         return
     if not TOK:
         print("recover: no token, cannot dispatch", flush=True)
+        return
+    if successor_waiting():
+        print("recover: a successor is already waiting", flush=True)
         return
     body = json.dumps({"event_type": "chain",
                        "client_payload": {"seconds": str(mx), "warm": "1",
