@@ -36,6 +36,8 @@ jobs:
           python3 -m pip install --quiet -r stream/requirements.txt
           cd stream && npm install --no-audit --no-fund --loglevel=error
           python3 -c "import pygame, numpy, arabic_reshaper, bidi; print('deps ok', pygame.version.ver)"
+          # optional: only used by heartbeat.py to measure the published stream's audio
+          python3 -m pip install --quiet yt-dlp || echo "yt-dlp unavailable, broadcast audio probe will report an error"
 
       - name: prewarm
         run: |

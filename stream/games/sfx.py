@@ -62,3 +62,49 @@ def names():
     if not _cache:
         _build()
     return sorted(_cache)
+
+
+class Bed:
+    """Continuous low hum that plays under the game sounds, so a viewer never reads the
+    stream as dead air between beeps. Very low: about -30 dBFS RMS."""
+
+    F = (55.0, 82.5, 110.0, 165.0)
+    A = (0.55, 0.30, 0.16, 0.07)
+
+    def __init__(self, level_db=-30.0, sr=SR):
+        self.sr = sr
+        self.t = 0.0
+        self.lp = 0.0
+        self.rng = np.random.RandomState(7)
+        # measured once so the level is exact whatever the mix of partials
+        probe = self._gen(np.arange(int(sr * 4.0)) / sr, 0.0)
+        rms = float(np.sqrt(np.mean(probe.astype(np.float64) ** 2))) or 1.0
+        self.gain = (10.0 ** (level_db / 20.0)) / rms
+
+    def _gen(self, t, t0):
+        out = np.zeros(len(t), dtype=np.float32)
+        for f, a in zip(self.F, self.A):
+            wob = 0.80 + 0.20 * np.sin(2 * np.pi * 0.06 * (t0 + t) + f)
+            out += (a * wob * np.sin(2 * np.pi * f * (t0 + t))).astype(np.float32)
+        # soft filtered noise floor, very quiet
+        n = self.rng.randn(len(t)).astype(np.float32)
+        y = np.empty(len(t), np.float32)
+        acc = self.lp
+        for i in range(len(t)):
+            acc += 0.02 * (n[i] - acc)
+            y[i] = acc
+        self.lp = acc
+        out += 0.9 * y
+        return out
+
+    def read(self, n):
+        t = np.arange(n) / self.sr
+        out = self._gen(t, self.t) * self.gain
+        start = self.t
+        self.t += n / self.sr
+        # 0.3 s fade-in at the very start so the bed does not begin with a click
+        if start < 0.3:
+            k = min(n, max(0, int(round((0.3 - start) * self.sr))))
+            if k > 0:
+                out[:k] *= np.linspace(0.0, 1.0, k, dtype=np.float32)
+        return out.astype(np.float32)

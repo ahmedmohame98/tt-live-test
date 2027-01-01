@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Push a small status.json to the repo every 30 min so the chain is observable while a job runs."""
-import base64, json, os, subprocess, time, urllib.request
+import base64, json, os, subprocess, sys, time, urllib.request
 
 TOK = (os.environ.get("DISPATCH_TOKEN") or "").strip()
 REPO = os.environ.get("GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
@@ -75,6 +75,52 @@ def metrics():
         return {}
 
 
+def audio():
+    """Silence guard state written by live_run.py every 5 s."""
+    try:
+        with open(os.path.join(LOGS, "audio.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def broadcast_audio():
+    """Loudness of the actual TikTok live, not the local file: pull a few seconds of the
+    published stream and read it. Fails soft with an error string."""
+    url = "https://www.tiktok.com/@ahmed_m_rg/live"
+    if not room():
+        return {"skipped": "no room yet"}
+    try:
+        r = subprocess.run([sys.executable, "-m", "yt_dlp", "-f", "flv-hd", "-g", url],
+                           capture_output=True, text=True, timeout=75)
+        pu = next((l.strip() for l in r.stdout.splitlines() if l.strip().startswith("http")), "")
+        if not pu:
+            return {"error": "no stream url: " + (r.stderr or "").strip()[-120:]}
+        f = subprocess.run(["ffmpeg", "-hide_banner", "-t", "8", "-i", pu, "-vn",
+                            "-af", "ebur128=peak=true", "-f", "null", "-"],
+                           capture_output=True, text=True, timeout=90)
+        lufs = None
+        for line in f.stderr.splitlines():
+            if "LUFS" in line and " I:" in line:
+                try:
+                    lufs = float(line.split(" I:")[1].split("LUFS")[0].strip())
+                except Exception:
+                    pass
+        if lufs is None:
+            return {"error": "no loudness reading"}
+        out = {"lufs": lufs, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        if lufs < -50.0:
+            out["silent"] = True
+            try:
+                with open(os.path.join(LOGS, "silence.log"), "a", encoding="utf-8") as fh:
+                    fh.write("%s | BROADCAST SILENT lufs=%.1f\n" % (out["updated"], lufs))
+            except Exception:
+                pass
+        return out
+    except Exception as e:
+        return {"error": str(e)[:100]}
+
+
 def room():
     try:
         return open(os.path.join(LOGS, "current_room")).read().strip()
@@ -100,6 +146,8 @@ def push():
         "events": lines("events.log"),
         "chat_lines": lines("chat.log"),
         "metrics": metrics(),
+        "audio": audio(),
+        "audio_broadcast": broadcast_audio(),
         "tiktok": tiktok_stats(),
     }
     data = json.dumps(body, ensure_ascii=False, indent=1).encode()

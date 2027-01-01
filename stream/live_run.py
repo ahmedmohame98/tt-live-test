@@ -4,7 +4,7 @@
 Safety: hard max duration, clean shutdown on any error, single clip at a time,
 no clip repeats within 5 minutes, and the room end call is reported by the caller.
 """
-import argparse, json, os, queue, random, signal, subprocess, sys, threading, time, wave
+import argparse, json, math, os, queue, random, signal, subprocess, sys, threading, time, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -446,6 +446,7 @@ def main():
         print(f"bank {cat}: {len(bank.clips.get(cat, []))} clips", flush=True)
     mixer = Mixer()
     sfxmix = Sfx()
+    bed = sfx.Bed() if game is not None else None
 
     ar, aw = os.pipe()
     target = a.out_file if a.out_file else f"{a.rtmp}/{a.key}"
@@ -463,6 +464,49 @@ def main():
     audio_fh = os.fdopen(aw, "wb", buffering=0)
 
     stop = threading.Event()
+    audio_state = {"ts": time.time(), "rms_db": -120.0, "peak_db": -120.0, "silent_s": 0.0,
+                   "last_loud": time.time(), "recoveries": 0, "fatal": 0}
+
+    def audio_monitor():
+        """Silence guard: the stream must never go quiet. If the mixed output stays under
+        -50 dBFS for more than 5 s it is treated as a fault: log it, try to bring the bed
+        back, and report through logs/audio.json (which the heartbeat pushes)."""
+        last_dump = 0.0
+        while not stop.is_set():
+            time.sleep(1.0)
+            now = time.time()
+            quiet = now - audio_state["last_loud"]
+            audio_state["silent_s"] = round(quiet, 1)
+            if quiet > 5.0:
+                audio_state["recoveries"] += 1
+                log("silence.log", "SILENT %.1fs rms=%.1f dB peak=%.1f dB -> recovery %d"
+                    % (quiet, audio_state["rms_db"], audio_state["peak_db"], audio_state["recoveries"]))
+                try:
+                    if bed is not None:
+                        bed.t = 0.0          # restart the bed from its fade-in
+                        bed.gain *= 1.0
+                except Exception:
+                    pass
+                try:
+                    with sfxmix.lock:
+                        sfxmix.voices = sfxmix.voices[-2:]
+                except Exception:
+                    pass
+                if audio_state["recoveries"] > 3 and quiet > 30.0:
+                    audio_state["fatal"] = 1
+                    log("silence.log", "FATAL audio still silent after %.0fs and %d recoveries"
+                        % (quiet, audio_state["recoveries"]))
+                audio_state["last_loud"] = now - 4.0
+            if now - last_dump >= 5.0:
+                last_dump = now
+                try:
+                    audio_state["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                    with open(os.path.join(LOGDIR, "audio.json"), "w", encoding="utf-8") as f:
+                        json.dump(audio_state, f)
+                except Exception:
+                    pass
+
+    threading.Thread(target=audio_monitor, daemon=True).start()
 
     def audio_loop():
         n = SR // FPS
@@ -471,9 +515,26 @@ def main():
             try:
                 mix = mixer.read_f(n)
                 if game is not None:
-                    mix = np.clip(mix + sfxmix.read(n), -1, 1)
+                    mix = np.clip(mix + sfxmix.read(n) + (bed.read(n) if bed else 0), -1, 1)
+                mix = np.asarray(mix, dtype=np.float32)
+                if len(mix):
+                    r = float(np.sqrt(np.mean(mix.astype(np.float64) ** 2)))
+                    db = 20.0 * math.log10(r) if r > 0 else -120.0
+                    pk = float(np.abs(mix).max())
+                    audio_state["rms_db"] = round(db, 1)
+                    audio_state["peak_db"] = round(20.0 * math.log10(pk) if pk > 0 else -120.0, 1)
+                    audio_state["ts"] = time.time()
+                    if db > -50.0:
+                        audio_state["last_loud"] = time.time()
                 audio_fh.write((np.clip(mix, -1, 1) * 30000).astype(np.int16).tobytes())
-            except Exception:
+            except Exception as e:
+                # never die quietly: a dead audio loop is a silent broadcast
+                try:
+                    log("silence.log", "AUDIO LOOP DIED: %r" % (e,))
+                except Exception:
+                    pass
+                audio_state["fatal"] = 1
+                audio_state["rms_db"] = -120.0
                 return
             t_next += n / SR
             d = t_next - time.time()
