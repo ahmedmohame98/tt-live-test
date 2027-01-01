@@ -480,6 +480,23 @@ def stop_flag():
     return _STOP.is_set()
 
 
+STOP_URL = "https://raw.githubusercontent.com/%s/main/STOP" % os.environ.get(
+    "GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
+
+
+def remote_stop_after(ts):
+    """A restart without anyone clicking cancel: whoever wants a fresh job writes the epoch
+    into STOP in the repo and the running job steps down by itself. Only a stop newer than
+    this run counts, so the same file never kills the job that replaced it."""
+    try:
+        with urllib.request.urlopen(STOP_URL, timeout=8) as r:
+            txt = r.read().decode("utf-8", "ignore").strip()
+        stamp = int(float(txt.split()[0]))
+        return stamp > ts
+    except Exception:
+        return False
+
+
 def room_id_from_ytdlp():
     """A second, independent way to the room id: the extractor talks to tiktok's mobile
     endpoints, not the web api that keeps answering empty for this ip. Its id for a live
@@ -821,6 +838,8 @@ def main():
     signal.signal(signal.SIGTERM, shutdown)
 
     t0 = time.time()
+    run_started = time.time()
+    last_stop_check = 0.0
     frames = 0
     per_frame = SR // FPS
     last_clip_end = 0.0
@@ -857,6 +876,12 @@ def main():
         now = time.time() - t0
         if now > a.seconds:
             shutdown()
+        if time.time() - last_stop_check >= 30:
+            last_stop_check = time.time()
+            if remote_stop_after(run_started):
+                print("REMOTE STOP REQUESTED - stepping down", flush=True)
+                log("supervisor.log", "remote stop requested, stepping down")
+                shutdown()
         if a.demo:
             while demo_i < len(demo_events) and demo_events[demo_i][0] <= now:
                 _, kind, user, text = demo_events[demo_i]
