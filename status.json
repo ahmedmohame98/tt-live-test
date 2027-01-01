@@ -1,16 +1,15 @@
 {
  "run_id": "53161420420",
- "updated": "2027-01-01T16:21:20Z",
+ "updated": "2027-01-01T16:51:23Z",
  "room": "2138329311090573885",
  "chat_room": "7725867268501474066",
- "joins": 1612,
- "comments": 10,
+ "joins": 2903,
+ "comments": 11,
  "gifts": 1,
- "clips": 231,
- "replies": 12,
+ "clips": 459,
+ "replies": 13,
  "restarts": 0,
  "supervisor_tail": [
-  "bank question: 60 clips",
   "bank neutral: 43 clips",
   "bank cta: 21 clips",
   "bank greet: 30 clips",
@@ -21,74 +20,75 @@
   "bank generic: 6 clips",
   "RUNNING",
   "CHAT ROOM 7725867268501474066",
-  "CHAT connected 7725867268501474066"
+  "CHAT connected 7725867268501474066",
+  "heartbeat 200"
  ],
  "chat_tail": [
   "2027-01-01T15:52:27 | chat room 7725867268501474066 (stream id 2138329311090573885)",
   "2027-01-01T15:52:30 | status: connected 7725867268501474066"
  ],
  "events_tail": [
-  "2027-01-01T16:21:07 | join | user=صافيه همداني | uid=7589502930156389387 |",
-  "2027-01-01T16:21:10 | join | user=Zahariah | uid=7479837620278985736 |",
-  "2027-01-01T16:21:13 | join | user=besnikkasaj | uid=7281336966367904801 |",
-  "2027-01-01T16:21:13 | join | user=نور ♥️ | uid=6624892046133362694 |",
-  "2027-01-01T16:21:14 | join | user=Oddiz_-_ | uid=7675437205006959649 |",
-  "2027-01-01T16:21:14 | join | user=أبو نجمة 2 | uid=7634564861599319058 |",
-  "2027-01-01T16:21:16 | join | user=ElPupas | uid=7195250775571629061 |",
-  "2027-01-01T16:21:16 | join | user=สุขใจ  ใจมีสุข | uid=6985769966076314626 |",
-  "2027-01-01T16:21:18 | join | user=Patty | uid=7149759855313912837 |",
-  "2027-01-01T16:21:19 | join | user=dyr947axpeim | uid=6929175590675235842 |"
+  "2027-01-01T16:51:03 | join | user=lumirelavraie | uid=7238605571203548187 |",
+  "2027-01-01T16:51:06 | join | user=رايّد🇸🇦 | uid=6756314157812220933 |",
+  "2027-01-01T16:51:09 | join | user=yuisf jaff | uid=7375974154094904326 |",
+  "2027-01-01T16:51:09 | join | user=🇳🇵Niraj💘thapa🇷🇴 | uid=6999683645558014981 |",
+  "2027-01-01T16:51:13 | join | user=الياس العبيدي | uid=7362235515967996933 |",
+  "2027-01-01T16:51:15 | join | user=user3782083197310 | uid=7146568615221969925 |",
+  "2027-01-01T16:51:19 | join | user=venko | uid=7577877062251250710 |",
+  "2027-01-01T16:51:20 | join | user=zbza | uid=7512794901018870801 |",
+  "2027-01-01T16:51:22 | join | user=budi | uid=6954786336410878978 |",
+  "2027-01-01T16:51:22 | join | user=essadiaettaoussi2 | uid=7649396005003609110 |"
  ],
  "joins_tail": [
-  "2027-01-01T16:21:07 | صافيه همداني | 7589502930156389387",
-  "2027-01-01T16:21:10 | Zahariah | 7479837620278985736",
-  "2027-01-01T16:21:13 | besnikkasaj | 7281336966367904801",
-  "2027-01-01T16:21:13 | نور ♥️ | 6624892046133362694",
-  "2027-01-01T16:21:14 | Oddiz_-_ | 7675437205006959649",
-  "2027-01-01T16:21:14 | أبو نجمة 2 | 7634564861599319058",
-  "2027-01-01T16:21:16 | ElPupas | 7195250775571629061",
-  "2027-01-01T16:21:16 | สุขใจ  ใจมีสุข | 6985769966076314626",
-  "2027-01-01T16:21:18 | Patty | 7149759855313912837",
-  "2027-01-01T16:21:19 | dyr947axpeim | 6929175590675235842"
+  "2027-01-01T16:51:03 | lumirelavraie | 7238605571203548187",
+  "2027-01-01T16:51:06 | رايّد🇸🇦 | 6756314157812220933",
+  "2027-01-01T16:51:09 | yuisf jaff | 7375974154094904326",
+  "2027-01-01T16:51:09 | 🇳🇵Niraj💘thapa🇷🇴 | 6999683645558014981",
+  "2027-01-01T16:51:13 | الياس العبيدي | 7362235515967996933",
+  "2027-01-01T16:51:15 | user3782083197310 | 7146568615221969925",
+  "2027-01-01T16:51:19 | venko | 7577877062251250710",
+  "2027-01-01T16:51:20 | zbza | 7512794901018870801",
+  "2027-01-01T16:51:22 | budi | 6954786336410878978",
+  "2027-01-01T16:51:22 | essadiaettaoussi2 | 7649396005003609110"
  ],
  "clips_tail": [
-  "2027-01-01T16:20:11 | g30 | greet | join:️",
-  "2027-01-01T16:20:18 | g23 | greet | join:Yerly Acevedo",
-  "2027-01-01T16:20:24 | g22 | greet | join:Alibek",
-  "2027-01-01T16:20:32 | g01 | greet | join:Melchor Torres",
-  "2027-01-01T16:20:39 | g03 | greet | join:user54321",
-  "2027-01-01T16:20:47 | g08 | greet | join:منيف 🇸🇦",
-  "2027-01-01T16:20:55 | g19 | greet | join:rachidcaltayob",
-  "2027-01-01T16:21:01 | g04 | greet | join:Rinto",
-  "2027-01-01T16:21:10 | g06 | greet | join:Zahariah",
-  "2027-01-01T16:21:16 | g05 | greet | join:ElPupas"
+  "2027-01-01T16:50:05 | g07 | greet | join:sharif khan",
+  "2027-01-01T16:50:15 | g25 | greet | join:Renu Ghatane",
+  "2027-01-01T16:50:21 | g08 | greet | join:😎vasil😎",
+  "2027-01-01T16:50:31 | g28 | greet | join:🫆𝐤𝐨𝐬𝐭𝐚𝐫𝐚𝐰 𝐂𝐉 🥹",
+  "2027-01-01T16:50:39 | g15 | greet | join:gjosho3",
+  "2027-01-01T16:50:48 | g17 | greet | join:Tshepiso",
+  "2027-01-01T16:50:54 | g19 | greet | join:giovanni",
+  "2027-01-01T16:51:03 | g16 | greet | join:lumirelavraie",
+  "2027-01-01T16:51:15 | g01 | greet | join:user3782083197310",
+  "2027-01-01T16:51:22 | g22 | greet | join:budi"
  ],
- "viewers": "198 total=4770 anon=32",
- "likes": 31,
- "events": 1660,
+ "viewers": "12 total=7032 anon=2",
+ "likes": 55,
+ "events": 2980,
  "chat_lines": 2,
  "metrics": {
   "room": "2138329311090573885",
   "game": "tetris",
   "started": "2027-01-01T15:51:23",
-  "entries": 4754,
+  "entries": 7029,
   "peak": 372,
-  "comments": 10,
+  "comments": 11,
   "gifts": 0,
-  "likes": 31,
-  "follows": 3,
-  "updated": "2027-01-01T16:21:10Z"
+  "likes": 55,
+  "follows": 5,
+  "updated": "2027-01-01T16:51:12Z"
  },
  "gift_state": {},
  "audio": {
-  "ts": 1798820475.7139382,
-  "rms_db": -27.6,
-  "peak_db": -21.8,
+  "ts": 1798822281.912407,
+  "rms_db": -30.4,
+  "peak_db": -22.7,
   "silent_s": 0.0,
-  "last_loud": 1798820475.7139387,
+  "last_loud": 1798822281.9124076,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-01T16:21:15Z"
+  "updated": "2027-01-01T16:51:21Z"
  },
  "audio_broadcast": {
   "error": "no stream url: o download JSON metadata: HTTP Error 400: Bad Request\nERROR: [tiktok:live] ahmed_m_rg: The channel is not currently live"
@@ -96,7 +96,7 @@
  "tiktok": {
   "room_id": "7725867268501474066",
   "status": 2,
-  "enter_count": 4505,
-  "user_count": 194
+  "enter_count": 6704,
+  "user_count": 15
  }
 }
