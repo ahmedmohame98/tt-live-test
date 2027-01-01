@@ -226,6 +226,9 @@ class Scene:
 
     def load_bg(self):
         img = pygame.image.load(self.img_path)
+        self._bgimg = img
+        self._zimg = None
+        self._zcur = 0.0
         iw, ih = img.get_size()
         sc = max(W / iw, H / ih) * self.zoom
         self.bg = pygame.transform.smoothscale(img, (int(iw * sc), int(ih * sc)))
@@ -293,9 +296,15 @@ class Scene:
         return c[-1] if c else None
 
     def draw_bg(self, t):
-        dx = int(10 * math.sin(t * 0.23))
-        dy = int(7 * math.sin(t * 0.17 + 1.1))
-        self.surf.blit(self.bg, (-self.ox + dx, -self.oy + dy))
+        # slow continuous zoom (1.00 -> 1.06 over 5 minutes, cosine so it never jumps)
+        z = self.zoom * (1.0 + 0.06 * (0.5 - 0.5 * math.cos(2 * math.pi * (t % 300.0) / 300.0)))
+        if getattr(self, "_zimg", None) is None or abs(z - getattr(self, "_zcur", 0.0)) > 0.0015:
+            iw, ih = self._bgimg.get_size()
+            sc = max(W / iw, H / ih) * z
+            self._zimg = pygame.transform.smoothscale(self._bgimg, (int(iw * sc), int(ih * sc)))
+            self._zcur = z
+        bw, bh = self._zimg.get_size()
+        self.surf.blit(self._zimg, (-(bw - W) // 2, -(bh - H) // 2))
 
     def draw_motion(self, t):
         s = self.surf
@@ -402,7 +411,7 @@ class Scene:
         self.draw_bg(t)
         self.draw_motion(t)
         self.draw_top(t)
-        if os.environ.get("XO_BOARD", "1") == "1":
+        if os.environ.get("XO_BOARD", "0") == "1":
             self.draw_xo(t)
         self.draw_chat(t)
         self.draw_reply(t)

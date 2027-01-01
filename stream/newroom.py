@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
-"""Create a TikTok live room via Streamlabs backend. Prints shell vars."""
-import json, os, sys, urllib.request, uuid
+"""Create a TikTok live room via Streamlabs backend. Prints shell vars.
+
+Title rotates per room so Streamlabs does not append its start timestamp
+(it only suffixes when the title repeats the previous room's). Category is
+resolved from the Streamlabs category search at runtime; anything unexpected
+falls back to the previous behaviour (empty category) so room creation can
+never fail because of it.
+"""
+import json, os, sys, time, urllib.parse, urllib.request, uuid
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 tok = (os.environ.get("SLOBS_TOKEN") or "").strip()
@@ -13,28 +20,115 @@ if not tok:
     print("NEWROOM_FAIL no token", file=sys.stderr)
     sys.exit(1)
 
-boundary = "----" + uuid.uuid4().hex
-fields = {"title": "قصص غموض", "device_platform": "win32", "category": "", "audience_type": "0"}
-body = b""
-for k, v in fields.items():
-    body += ("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (boundary, k, v)).encode()
-body += ("--%s--\r\n" % boundary).encode()
+# no dates/times in the title; a different line each room keeps it looking current
+TITLES = [
+    "قصص غموض — حكايات من غير تفسير",
+    "قصص غموض: اختفاءات وأسرار",
+    "احكيلك حكاية غامضة؟ اقعد معايا",
+    "قصص غموض — قعدة حكايات",
+    "حكايات غامضة كل شوية",
+    "قصص غموض — اسمع واحكم",
+]
+CATEGORY_QUERIES = ["قصص", "Entertainment", "Just Chatting", "Storytime"]
 
-req = urllib.request.Request(
-    "https://streamlabs.com/api/v5/slobs/tiktok/stream/start",
-    data=body, method="POST",
-    headers={"Authorization": "Bearer " + tok,
-             "Content-Type": "multipart/form-data; boundary=" + boundary,
-             "User-Agent": "Mozilla/5.0"})
-try:
+
+def api_get(path):
+    req = urllib.request.Request(
+        "https://streamlabs.com/api/v5/slobs/tiktok/" + path,
+        headers={"Authorization": "Bearer " + tok,
+                 "User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        return json.loads(r.read().decode())
+
+
+def pick_category():
+    """Best-effort real category id. Returns "" (old behaviour) on any doubt.
+    One request in the happy path; the whole lookup is capped at 15s so a slow
+    Streamlabs never delays a room handoff."""
+    deadline = time.time() + 15
+    for q in CATEGORY_QUERIES:
+        if time.time() > deadline:
+            break
+        try:
+            info = api_get("info?category=" + urllib.parse.quote(q[:25]))
+        except Exception as e:
+            print("category lookup fail (%s): %s" % (q, e), file=sys.stderr)
+            continue
+        for c in (info.get("categories") or []):
+            mask = str(c.get("game_mask_id") or "").strip()
+            name = str(c.get("full_name") or "").strip()
+            if mask and name:
+                print("category chosen: %s (%s) via %s" % (name, mask, q), file=sys.stderr)
+                return mask
+        if info.get("categories"):
+            break
+    print("category: none matched, using empty", file=sys.stderr)
+    return ""
+
+
+def next_title():
+    """Rotate so a room never reuses the previous room's title (that is what
+    makes Streamlabs append its start time)."""
+    path = os.path.join(BASE, "logs", "last_title")
+    try:
+        last = open(path, encoding="utf-8").read().strip()
+    except Exception:
+        last = ""
+    i = (TITLES.index(last) + 1) % len(TITLES) if last in TITLES else 0
+    title = TITLES[i]
+    try:
+        os.makedirs(os.path.join(BASE, "logs"), exist_ok=True)
+        open(path, "w", encoding="utf-8").write(title)
+    except Exception:
+        pass
+    return title
+
+
+def new_room(title, category):
+    boundary = "----" + uuid.uuid4().hex
+    fields = {"title": title, "device_platform": "win32",
+              "category": category, "audience_type": "0"}
+    body = b""
+    for k, v in fields.items():
+        body += ("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (boundary, k, v)).encode()
+    body += ("--%s--\r\n" % boundary).encode()
+    req = urllib.request.Request(
+        "https://streamlabs.com/api/v5/slobs/tiktok/stream/start",
+        data=body, method="POST",
+        headers={"Authorization": "Bearer " + tok,
+                 "Content-Type": "multipart/form-data; boundary=" + boundary,
+                 "User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
-        j = json.loads(r.read().decode())
+        return json.loads(r.read().decode())
+
+
+try:
+    title = next_title()
+except Exception as e:
+    print("title fail %s" % e, file=sys.stderr)
+    title = "قصص غموض"
+try:
+    category = pick_category()
+except Exception as e:
+    print("category fail %s" % e, file=sys.stderr)
+    category = ""
+try:
+    j = new_room(title, category)
 except Exception as e:
     print("NEWROOM_FAIL %s" % e, file=sys.stderr)
     sys.exit(1)
+if "id" not in j and category:
+    # never lose a room because of the category
+    print("NEWROOM retry without category: %s" % json.dumps(j)[:160], file=sys.stderr)
+    try:
+        j = new_room(title, "")
+    except Exception as e:
+        print("NEWROOM_FAIL %s" % e, file=sys.stderr)
+        sys.exit(1)
 if "id" not in j:
     print("NEWROOM_FAIL %s" % json.dumps(j)[:200], file=sys.stderr)
     sys.exit(1)
+print("NEWROOM ok title=%s category=%s" % (title, category or "-"), file=sys.stderr)
 print('ROOM_ID="%s"' % j["id"])
 print('RTMP="%s"' % j["rtmp"])
 print('KEY="%s"' % j["key"])

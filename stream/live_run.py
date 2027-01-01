@@ -60,9 +60,9 @@ CATS = {
     "generic": ["ge%02d" % i for i in range(1, 7)],
 }
 
-# hook -> full story -> short neutral line -> question -> story -> short neutral line
-# (every story is followed by a breather line, so two long stories never butt up together)
-CYCLE = ["hook", "story", "neutral", "question", "story", "neutral"]
+# stories are the backbone; every story is separated by a question or a hook so two
+# topics never butt up together. advice/neutral lines (fl/f) are rare: one per cycle.
+CYCLE = ["hook", "story", "question", "story", "question", "story", "neutral"]
 CTA_EVERY = 240.0
 # every 4th story slot plays the older stories, so the new 12 never loop back to back
 STORY_OLD_EVERY = 4
@@ -155,24 +155,45 @@ def load_pcm(path):
     w = wave.open(path)
     d = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
     w.close()
-    return d
+    # trim leading/trailing silence (in memory only) so the gap between clips is the
+    # gap we choose, not the clip's own padding
+    thr = 0.010
+    nz = np.where(np.abs(d) > thr)[0]
+    if len(nz) > 2:
+        pad = int(0.040 * SR)
+        a = max(0, int(nz[0]) - pad)
+        b = min(len(d), int(nz[-1]) + pad)
+        if b - a > SR // 4:
+            d = d[a:b]
+    return tighten(d, thr)
+
+
+def tighten(d, thr=0.010, min_gap=0.55, keep=0.35):
+    """Shorten long pauses inside a clip by cutting silence, never speech: each
+    silent run longer than min_gap keeps only its first `keep` seconds, so the
+    breath before a sentence survives and the dead air goes."""
+    q = np.abs(d) < thr
+    if not q.any():
+        return d
+    edges = np.diff(np.concatenate(([0], q.view(np.int8), [0])))
+    starts = np.flatnonzero(edges == 1)
+    ends = np.flatnonzero(edges == -1)
+    keepn = int(keep * SR)
+    ming = int(min_gap * SR)
+    pieces = []
+    pos = 0
+    for s, e in zip(starts, ends):
+        if e - s > ming:
+            pieces.append(d[pos:s + keepn])
+            pos = e
+    pieces.append(d[pos:])
+    return np.concatenate(pieces)
 
 
 class Bank:
     def __init__(self, folder=BANK):
+        self.folder = folder
         self.clips = {c: [] for c in CATS}
-        self.mtimes = {}
-        for cat, ids in CATS.items():
-            self.clips[cat] = []
-            for cid in ids:
-                if cid in BAD_IDS:
-                    continue
-                p = os.path.join(folder, cid + ".wav")
-                if os.path.exists(p):
-                    try:
-                        self.clips[cat].append((cid, load_pcm(p)))
-                    except Exception as e:
-                        print("clip load fail", cid, e, flush=True)
         self.seq = {}
         self.last_played = {}
         self.recent = {}
@@ -185,7 +206,7 @@ class Bank:
             for cid in ids:
                 if cid in BAD_IDS:
                     continue
-                p = os.path.join(BANK, cid + ".wav")
+                p = os.path.join(getattr(self, "folder", BANK), cid + ".wav")
                 try:
                     m = os.path.getmtime(p)
                 except OSError:
@@ -295,7 +316,7 @@ class Mixer:
                 if self.cpos >= len(self.clip):
                     self.clip = None
                     self.cpos = 0
-                    self.gap_left = int(random.uniform(0.30, 0.50) * SR)
+                    self.gap_left = int(random.uniform(0.20, 0.30) * SR)
         return (np.clip(out, -1, 1) * 30000).astype(np.int16).tobytes()
 
 
@@ -379,6 +400,7 @@ def main():
            "-c:v", "libx264", "-preset", ("ultrafast" if a.light else "veryfast"), "-tune", "zerolatency",
            "-b:v", ("1500k" if a.light else "3200k"), "-maxrate", ("1500k" if a.light else "3200k"),
            "-bufsize", ("3000k" if a.light else "6400k"), "-g", str(FPS * 2), "-pix_fmt", "yuv420p",
+           "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-f", "flv", target]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, pass_fds=(ar,))
     os.close(ar)
@@ -467,15 +489,27 @@ def main():
                 continue
             if kind == "viewers":
                 try:
-                    sc.real_viewers = int(ev.get("count") or 0)
+                    vc = int(ev.get("count") or 0)
                 except Exception:
-                    pass
-                if now - last_viewers_log >= 60:
+                    vc = 0
+                try:
+                    vt = int(ev.get("total") or 0)
+                except Exception:
+                    vt = 0
+                changed = (vc != sc.real_viewers) or (vt != getattr(sc, "total_viewers", 0))
+                sc.real_viewers = vc
+                sc.total_viewers = vt
+                if changed or now - last_viewers_log >= 60:
                     last_viewers_log = now
-                    log("viewers.log", "count=%s" % sc.real_viewers)
+                    log("viewers.log", "count=%d total=%d anon=%s" % (vc, vt, ev.get("anon")))
+                continue
+            if kind == "raw":
+                log("events.log", "%s | user=%s | action=%s" % (
+                    ev.get("ev"), ev.get("user") or "", ev.get("action") or ""))
                 continue
             if kind == "status":
                 print("CHAT", ev.get("msg"), ev.get("roomId"), flush=True)
+                log("chat.log", "status: %s %s" % (ev.get("msg"), ev.get("roomId") or ""))
                 continue
             last_activity = now
             last_chat = now
@@ -582,7 +616,7 @@ def main():
                     log("clips.log", "%s | %s | cycle" % (c[0], step))
                     played = c[0]
             if not played:
-                c = bank.pick_any(["neutral", "story_old", "story"], nw)
+                c = bank.pick_any(["story_old", "story"], nw) or bank.pick_any(["neutral"], nw)
                 if c:
                     mixer.push(c[1])
                     bank.recent[c[0]] = nw

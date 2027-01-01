@@ -87,6 +87,8 @@ def push():
         "chat_tail": tail("chat.log"),
         "viewers": last("viewers.log"),
         "likes": lines("likes.log"),
+        "events": lines("events.log"),
+        "chat_lines": lines("chat.log"),
         "tiktok": tiktok_stats(),
     }
     data = json.dumps(body, ensure_ascii=False, indent=1).encode()
