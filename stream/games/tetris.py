@@ -147,6 +147,15 @@ class Tetris:
         self.final = 0
         self.reset()
 
+    def resize(self, w, h):
+        """Re-fit the board when the space it gets changes (chat band shown or hidden)."""
+        if (w, h) == (self.W, self.H):
+            return
+        self.W, self.H = w, h
+        self.cell = min(86, max(56, (h - self.by - 28) // ROWS))
+        self.bx = (w - COLS * self.cell) // 2
+        self._bg = self._make_bg()
+
     # ---------- board ----------
     def reset(self):
         self.board = [[0] * COLS for _ in range(ROWS)]

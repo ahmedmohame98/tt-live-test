@@ -5,7 +5,8 @@ const c = new TikTokLiveConnection('ahmed_m_rg', { processInitialData: false });
 function out(o){ process.stdout.write(JSON.stringify(o) + "\n"); }
 function sub(ev, fn){ try { if (ev) c.on(ev, fn); else out({ kind: 'error', msg: 'missing event name' }); } catch (e) { out({ kind: 'error', msg: 'subscribe: ' + String(e.message || e) }); } }
 
-sub(WebcastEvent.CHAT, d => out({ kind: 'chat', user: d.user && d.user.nickname, uid: d.user && d.user.id, comment: d.comment }));
+sub(WebcastEvent.CHAT, d => out({ kind: 'chat', user: d.user && d.user.nickname, uid: d.user && d.user.id,
+  comment: (d.comment || d.content || (d.common && d.common.content) || ''), keys: Object.keys(d) }));
 sub(WebcastEvent.MEMBER, d => out({ kind: 'join', user: d.user && d.user.nickname, uid: d.user && d.user.id, src: 'member' }));
 // the library has no VIEWER_COUNT event in 2.6.0 (it is undefined), the real one is ROOM_USER
 sub(WebcastEvent.ROOM_USER, d => out({ kind: 'viewers', count: d.total, total: d.totalUser, anon: d.anonymous }));

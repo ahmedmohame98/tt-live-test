@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Live scene over the user's neon-room background: chat + greeting + subtle motion."""
-import os, sys, math, wave, subprocess, random, argparse, json, asyncio, re
+import os, re, sys, math, wave, subprocess, random, argparse, json, asyncio, re
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -201,6 +201,7 @@ class Scene:
         self.f_small = pygame.font.Font(F_AR, 30)
         self.f_greet = pygame.font.Font(F_ARB, 54)
         self.f_greet_s = pygame.font.Font(F_AR, 30)
+        self.f_lat = pygame.font.Font(FD + "LiberationSans-Bold.ttf", 30)
         self.chat_panel = panel((500, 500), (3, 5, 10, 205), (34, 211, 238), 28, 4)
         self.banner = panel((964, 186), (8, 18, 30, 196), CY, 30)
         self.glow_mag = make_glow(MG, 420, 0.22, 2.6)
@@ -291,6 +292,37 @@ class Scene:
             blit_r(s, ar(ln), self.f_chat, WH, 1022, y, a)
             y += 46
 
+    AR_CHARS = re.compile(r"[\u0600-\u06FF]")
+
+    def blit_line(self, surf, text, right_x, y, color, alpha=255):
+        """One line of real chat text, right aligned. Arabic and Latin need different fonts
+        (the Arabic font has no Latin glyphs and draws boxes), so each word uses the font
+        that can actually render it."""
+        text = (text or "").strip()
+        # drop emoji and other glyphs no font here can draw (they show as empty boxes)
+        text = "".join(ch for ch in text if ch.isascii() or "\u0600" <= ch <= "\u06FF" or ch in "،؛؟").strip()
+        if not text:
+            return
+        f_ar, f_lat = self.f_small, self.f_lat
+        if not self.AR_CHARS.search(text):
+            img = f_lat.render(text, True, color)
+            if alpha < 255:
+                img = img.copy()
+                img.set_alpha(alpha)
+            surf.blit(img, (right_x - img.get_width(), y))
+            return
+        space = f_ar.size(" ")[0]
+        x = right_x
+        for tok in text.split():
+            f = f_ar if self.AR_CHARS.search(tok) else f_lat
+            img = f.render(ar(tok) if f is f_ar else tok, True, color)
+            if alpha < 255:
+                img = img.copy()
+                img.set_alpha(alpha)
+            x -= img.get_width()
+            surf.blit(img, (x, y))
+            x -= space
+
     def _fit(self, lines, font, cap):
         """Keep each line inside the cap, cutting the tail with an ellipsis when needed."""
         out = []
@@ -303,6 +335,13 @@ class Scene:
                 s2 = s2[:-1]
             out.append((s2 + "…") if s2 else "")
         return out
+
+    def has_chat(self, t):
+        """True when there is something real to show under the board: a live reply or a
+        comment from the last 90 seconds. Otherwise the game gets the whole screen."""
+        if self.reply is not None and (t - self.reply["t"]) < 6.0:
+            return True
+        return any(m.get("kind") == "chat" and t - m["t"] <= 90 for m in self.msgs)
 
     def draw_chat_band(self, surf, t, y0=1620, h=300):
         """Bottom band for game mode: the real comment with its author's own name, and our
@@ -343,7 +382,7 @@ class Scene:
                     blit_r(surf, ar(r["name"][:22]), self.f_small, CY, right - 20 - lab - 20, y + 8, a)
                 yy = y + 44
                 for ln in lines:
-                    blit_r(surf, ar(ln), self.f_small, WH, right - 20, yy, a)
+                    self.blit_line(surf, ln, right - 20, yy, WH, a)
                     yy += 46
                 y += hh + 14
         chats = [m for m in self.msgs if m.get("kind") == "chat" and t - m["t"] <= 90][-2:]
@@ -352,11 +391,12 @@ class Scene:
             ln = self._fit(wrap_text(line, self.f_small, cap - 44)[:1], self.f_small, cap - 44)
             if not ln or not ln[0]:
                 continue
-            lw = self.f_small.size(ar(ln[0]))[0]
+            lw = (self.f_small.size(ar(ln[0]))[0] if self.AR_CHARS.search(ln[0])
+                  else self.f_lat.size(ln[0])[0])
             w = min(cap, lw + 44)
             p = panel((w, 58), (6, 12, 22, 188), (44, 74, 116), 14, 2)
             surf.blit(p, (right - w, y))
-            blit_r(surf, ar(ln[0]), self.f_small, (206, 216, 236), right - 20, y + 10, 255)
+            self.blit_line(surf, ln[0], right - 20, y + 10, (206, 216, 236), 255)
             y += 66
 
     def draw_reply_game(self, surf, t):

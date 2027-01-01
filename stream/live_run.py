@@ -431,13 +431,34 @@ def tiktok_room_id(stream_id, wait=240):
     return stream_id
 
 
-def chat_thread(room_id, q, stop):
+def chat_thread(room_id, q, stop, resolve=None):
     delay = 30
     while not stop.is_set():
-        p = subprocess.Popen(["node", os.path.join(HERE, "chat.js"), str(room_id)],
+        rid = room_id
+        if resolve is not None:
+            try:
+                rid = resolve()
+            except Exception:
+                rid = room_id
+        p = subprocess.Popen(["node", os.path.join(HERE, "chat.js"), str(rid)],
                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        last = [time.time()]
+
+        def watchdog(proc=p, l=last, r=rid):
+            while proc.poll() is None and not stop.is_set():
+                time.sleep(5)
+                if time.time() - l[0] > 300:
+                    log("chat.log", "no events for 300s on %s, reconnecting" % r)
+                    try:
+                        proc.terminate()
+                    except Exception:
+                        pass
+                    return
+
+        threading.Thread(target=watchdog, daemon=True).start()
         got = False
         for line in p.stdout:
+            last[0] = time.time()
             if stop.is_set():
                 break
             try:
@@ -487,10 +508,11 @@ def main():
             print("unknown game %r, falling back to stories" % a.game, flush=True)
         else:
             try:
-                game = cls(W, H - CHAT_BAND, rng=random.Random())
+                game = cls(W, H, rng=random.Random())
                 game.update(1.0 / FPS)
                 surf = pygame.Surface((W, H))
-                gsurf = pygame.Surface((W, H - CHAT_BAND))
+                gsurf = pygame.Surface((W, H))
+                band_on = False
                 print("GAME %s" % a.game, flush=True)
             except Exception as e:
                 print("GAME FAILED to start (%s) -> stories" % e, flush=True)
@@ -602,7 +624,7 @@ def main():
     if a.room_id and not a.demo:
         def chat_start():
             try:
-                rid = tiktok_room_id(a.room_id)
+                rid = tiktok_room_id(a.room_id, wait=600)
             except Exception as e:
                 log("chat.log", "CHAT START FAILED: %r" % (e,))
                 print("CHAT START FAILED %r" % (e,), flush=True)
@@ -614,7 +636,7 @@ def main():
                 pass
             log("chat.log", "chat room %s (stream id %s)" % (rid, a.room_id))
             print("CHAT ROOM %s" % rid, flush=True)
-            chat_thread(rid, q, stop)
+            chat_thread(rid, q, stop, resolve=lambda: tiktok_room_id(a.room_id, wait=120))
         threading.Thread(target=chat_start, daemon=True).start()
 
     def shutdown(*_):
@@ -776,7 +798,13 @@ def main():
                     # someone else spoke: if a human in the chat is answering, stay out of it
                     if pending is not None and pending["user"] != user:
                         pending["superseded"] = True
-                    human_mod = any(m in user.lower() for m in MOD_USERS)
+                    # never answer the owner's own comments
+                    if str(ev.get("uid") or "") == "6995960261975819270":
+                        log("replies.log", "skip | %s | own comment" % user)
+                        rep = None
+                        human_mod = True
+                    else:
+                        human_mod = any(m in user.lower() for m in MOD_USERS)
                     if human_mod:
                         log("replies.log", "skip | %s | human in the chat is answering" % user)
                     elif rep is None:
@@ -892,9 +920,16 @@ def main():
             try:
                 for ev in game.update(1.0 / FPS):
                     sfxmix.push(sfx.get(ev))
+                want = sc.has_chat(now)
+                if want != band_on:
+                    band_on = want
+                    gh = H - CHAT_BAND if band_on else H
+                    game.resize(W, gh)
+                    gsurf = pygame.Surface((W, gh))
                 game.draw(gsurf)
                 surf.blit(gsurf, (0, 0))
-                sc.draw_chat_band(surf, now, H - CHAT_BAND, CHAT_BAND)
+                if band_on:
+                    sc.draw_chat_band(surf, now, H - CHAT_BAND, CHAT_BAND)
                 frame = surf
             except Exception as e:
                 print("GAME CRASHED (%s) -> stories" % e, flush=True)
