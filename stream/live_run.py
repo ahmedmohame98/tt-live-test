@@ -512,13 +512,41 @@ STOP_URL = "https://raw.githubusercontent.com/%s/main/STOP" % os.environ.get(
     "GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
 
 
+def stop_text():
+    """The STOP file, read the way that actually keeps up: the contents api with the
+    token this job already holds, then the raw url as a fallback. Raw sits behind a cdn
+    that served a five minute old copy, which is why a stop written at 22:13 was still
+    invisible at 22:23."""
+    tok = (os.environ.get("DISPATCH_TOKEN") or "").strip()
+    if tok:
+        try:
+            url = "https://api.github.com/repos/%s/contents/STOP" % os.environ.get(
+                "GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
+            req = urllib.request.Request(url, headers={
+                "Authorization": "Bearer " + tok,
+                "Accept": "application/vnd.github+json",
+                "Cache-Control": "no-cache", "User-Agent": "live_run"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            import base64 as _b64
+            return _b64.b64decode(d.get("content") or "").decode("utf-8", "ignore").strip()
+        except Exception:
+            pass
+    try:
+        with urllib.request.urlopen(STOP_URL, timeout=8) as r:
+            return r.read().decode("utf-8", "ignore").strip()
+    except Exception:
+        return ""
+
+
 def remote_stop_after(ts):
     """A restart without anyone clicking cancel: whoever wants a fresh job writes the epoch
     into STOP in the repo and the running job steps down by itself. Only a stop newer than
     this run counts, so the same file never kills the job that replaced it."""
     try:
-        with urllib.request.urlopen(STOP_URL, timeout=8) as r:
-            txt = r.read().decode("utf-8", "ignore").strip()
+        txt = stop_text()
+        if not txt:
+            return False
         stamp = int(float(txt.split()[0]))
         return stamp > ts
     except Exception:
