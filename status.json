@@ -1,8 +1,8 @@
 {
- "run_id": "53141030426",
- "updated": "2027-01-01T14:33:34Z",
- "room": "1561867881989013596",
- "chat_room": "1561867881989013596",
+ "run_id": "53154614512",
+ "updated": "2027-01-01T14:53:22Z",
+ "room": "",
+ "chat_room": "",
  "joins": 0,
  "comments": 0,
  "gifts": 0,
@@ -10,60 +10,26 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank greet: 30 clips",
-  "bank ask: 8 clips",
-  "bank compl: 8 clips",
-  "bank joke: 7 clips",
-  "bank who: 6 clips",
-  "bank generic: 6 clips",
-  "RUNNING",
-  "CHAT ROOM 1561867881989013596",
-  "CHAT connected 1561867881989013596",
-  "CHAT connected 1561867881989013596",
-  "heartbeat 200",
-  "heartbeat 200"
+  "2027-01-01T14:53:22+00:00 JOB START max=20520s host=runnervmdxvd2"
  ],
- "chat_tail": [
-  "2027-01-01T13:07:20 | WARNING could not resolve the tiktok room id for stream 1561867881989013596",
-  "2027-01-01T13:07:20 | chat room 1561867881989013596 (stream id 1561867881989013596)",
-  "2027-01-01T13:07:22 | status: connected 1561867881989013596",
-  "2027-01-01T13:22:03 | reconnect in 30s (connected_before=True)",
-  "2027-01-01T13:22:36 | status: connected 1561867881989013596"
- ],
+ "chat_tail": [],
  "events_tail": [],
  "joins_tail": [],
  "clips_tail": [],
  "viewers": "",
  "likes": 0,
  "events": 0,
- "chat_lines": 5,
- "metrics": {
-  "room": "1561867881989013596",
-  "game": "tetris",
-  "started": "2027-01-01T13:03:15",
-  "entries": 0,
-  "peak": 0,
-  "comments": 0,
-  "gifts": 0,
-  "likes": 0,
-  "follows": 0,
-  "updated": "2027-01-01T14:33:22Z"
- },
- "audio": {
-  "ts": 1798814013.8918738,
-  "rms_db": -26.8,
-  "peak_db": -17.6,
-  "silent_s": 0.0,
-  "last_loud": 1798814013.8918746,
-  "recoveries": 0,
-  "fatal": 0,
-  "updated": "2027-01-01T14:33:33Z"
- },
+ "chat_lines": 0,
+ "metrics": {},
+ "gift_state": {},
+ "audio": {},
  "audio_broadcast": {
-  "lufs": -17.7,
-  "updated": "2027-01-01T14:33:43Z"
+  "skipped": "no room yet"
  },
  "tiktok": {
-  "error": "empty response (blocked or rate limited)"
+  "room_id": "7725823925687716629",
+  "status": 2,
+  "enter_count": 21241,
+  "user_count": 105
  }
 }
