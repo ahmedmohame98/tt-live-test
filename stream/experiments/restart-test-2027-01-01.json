@@ -2,9 +2,9 @@
  "test": "does a clean restart bring the burst back",
  "plan": "open a fresh room 2h after the 17:00 room opened, then sample enterCount/userCount every 5 minutes for 30 minutes",
  "baseline_room": {
-  "room": "7725823925687716629",
-  "opened": "2027-01-01T17:00:18+02:00",
-  "note": "replaced the 15:03 room; earlier room 7725739722418375432 peaked at 303 users then fell to 2-11 for four hours"
+  "room": "7725867268501474066",
+  "opened": "2027-01-01T17:51:20+02:00",
+  "note": "current room; the restart experiment runs two hours after it, after the 19-23 peak"
  },
  "reference": [
   {
@@ -28,5 +28,6 @@
  ],
  "samples": [],
  "started": null,
- "result": null
+ "result": null,
+ "note_1742_room": "the 17:42:35 room lasted nine minutes and was replaced at 17:51 for the chat fix, so it is not a burst sample"
 }
