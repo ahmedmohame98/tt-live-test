@@ -1,16 +1,15 @@
 {
  "run_id": "53161420420",
- "updated": "2027-01-01T17:21:26Z",
+ "updated": "2027-01-01T17:51:30Z",
  "room": "2138329311090573885",
  "chat_room": "7725867268501474066",
- "joins": 3816,
- "comments": 12,
+ "joins": 4129,
+ "comments": 13,
  "gifts": 1,
- "clips": 671,
- "replies": 14,
+ "clips": 819,
+ "replies": 15,
  "restarts": 0,
  "supervisor_tail": [
-  "bank cta: 21 clips",
   "bank greet: 30 clips",
   "bank ask: 8 clips",
   "bank compl: 8 clips",
@@ -21,6 +20,7 @@
   "CHAT ROOM 7725867268501474066",
   "CHAT connected 7725867268501474066",
   "heartbeat 200",
+  "heartbeat 200",
   "heartbeat 200"
  ],
  "chat_tail": [
@@ -28,67 +28,67 @@
   "2027-01-01T15:52:30 | status: connected 7725867268501474066"
  ],
  "events_tail": [
-  "2027-01-01T17:21:11 | join | user=abdukadir223 | uid=6988851002309018629 |",
-  "2027-01-01T17:21:12 | join | user=Tofik Karfa | uid=7557109329493951504 |",
-  "2027-01-01T17:21:13 | join | user=кристина | uid=7320492854143894533 |",
-  "2027-01-01T17:21:16 | join | user=leonidaspapadopou8 | uid=7379728498778768417 |",
-  "2027-01-01T17:21:16 | join | user=C. term | uid=7547766401730282504 |",
-  "2027-01-01T17:21:17 | join | user=Xara Kirlaki | uid=7435976700175156226 |",
-  "2027-01-01T17:21:18 | join | user=Victor manuel Nava | uid=7642354123208000533 |",
-  "2027-01-01T17:21:24 | join | user=joojee♡ | uid=7274212361777677313 |",
-  "2027-01-01T17:21:24 | join | user=Barzani | uid=7281123119220966432 |",
-  "2027-01-01T17:21:26 | join | user=Sabwnkaran | uid=6836989142753903622 |"
+  "2027-01-01T17:50:34 | join | user=malka | uid=7602877735367590919 |",
+  "2027-01-01T17:50:36 | join | user=ناصر | uid=6696562419667584005 |",
+  "2027-01-01T17:50:39 | join | user=kyabe | uid=7416688547317072902 |",
+  "2027-01-01T17:50:49 | join | user=Петр | uid=7408908615128269825 |",
+  "2027-01-01T17:51:01 | join | user=CLIPS 4K | uid=6953631270371820550 |",
+  "2027-01-01T17:51:06 | join | user=Daniel Escot | uid=7358442055251297312 |",
+  "2027-01-01T17:51:06 | join | user=Maily Inchiglema | uid=7613778570737910792 |",
+  "2027-01-01T17:51:10 | join | user=Krystyna Wielowska | uid=7366850543274460192 |",
+  "2027-01-01T17:51:22 | join | user=user8538394857423 | uid=7361212494158955526 |",
+  "2027-01-01T17:51:30 | join | user=xevrion | uid=7499260430171440150 |"
  ],
  "joins_tail": [
-  "2027-01-01T17:21:11 | abdukadir223 | 6988851002309018629",
-  "2027-01-01T17:21:12 | Tofik Karfa | 7557109329493951504",
-  "2027-01-01T17:21:13 | кристина | 7320492854143894533",
-  "2027-01-01T17:21:16 | leonidaspapadopou8 | 7379728498778768417",
-  "2027-01-01T17:21:16 | C. term | 7547766401730282504",
-  "2027-01-01T17:21:17 | Xara Kirlaki | 7435976700175156226",
-  "2027-01-01T17:21:18 | Victor manuel Nava | 7642354123208000533",
-  "2027-01-01T17:21:24 | joojee♡ | 7274212361777677313",
-  "2027-01-01T17:21:24 | Barzani | 7281123119220966432",
-  "2027-01-01T17:21:26 | Sabwnkaran | 6836989142753903622"
+  "2027-01-01T17:50:34 | malka | 7602877735367590919",
+  "2027-01-01T17:50:36 | ناصر | 6696562419667584005",
+  "2027-01-01T17:50:39 | kyabe | 7416688547317072902",
+  "2027-01-01T17:50:49 | Петр | 7408908615128269825",
+  "2027-01-01T17:51:01 | CLIPS 4K | 6953631270371820550",
+  "2027-01-01T17:51:06 | Daniel Escot | 7358442055251297312",
+  "2027-01-01T17:51:06 | Maily Inchiglema | 7613778570737910792",
+  "2027-01-01T17:51:10 | Krystyna Wielowska | 7366850543274460192",
+  "2027-01-01T17:51:22 | user8538394857423 | 7361212494158955526",
+  "2027-01-01T17:51:30 | xevrion | 7499260430171440150"
  ],
  "clips_tail": [
-  "2027-01-01T17:20:11 | g28 | greet | join:Karamoko Konate848",
-  "2027-01-01T17:20:18 | g22 | greet | join:jamesjwcj65",
-  "2027-01-01T17:20:29 | g21 | greet | join:emily",
-  "2027-01-01T17:20:37 | g11 | greet | join:Talal",
-  "2027-01-01T17:20:44 | g05 | greet | join:Ikram Khan",
-  "2027-01-01T17:20:52 | g20 | greet | join:rajudna 54",
-  "2027-01-01T17:20:58 | g04 | greet | join:amine chawi",
-  "2027-01-01T17:21:06 | g16 | greet | join:Abdo Saoudi",
-  "2027-01-01T17:21:13 | g24 | greet | join:кристина",
-  "2027-01-01T17:21:24 | g15 | greet | join:joojee♡"
+  "2027-01-01T17:49:58 | g26 | greet | join:Jan Zadaj Jan",
+  "2027-01-01T17:50:08 | g01 | greet | join:tuca vasile",
+  "2027-01-01T17:50:18 | g12 | greet | join:Rabah",
+  "2027-01-01T17:50:33 | g17 | greet | join:PASCAL15__",
+  "2027-01-01T17:50:39 | g11 | greet | join:kyabe",
+  "2027-01-01T17:50:49 | g13 | greet | join:Петр",
+  "2027-01-01T17:51:01 | g18 | greet | join:CLIPS 4K",
+  "2027-01-01T17:51:10 | g08 | greet | join:Krystyna Wielowska",
+  "2027-01-01T17:51:22 | g23 | greet | join:user8538394857423",
+  "2027-01-01T17:51:30 | g10 | greet | join:xevrion"
  ],
- "viewers": "51 total=8118 anon=7",
- "likes": 57,
- "events": 3896,
+ "viewers": "7 total=8444 anon=1",
+ "likes": 58,
+ "events": 4211,
  "chat_lines": 2,
  "metrics": {
   "room": "2138329311090573885",
   "game": "tetris",
   "started": "2027-01-01T15:51:23",
-  "entries": 8112,
+  "entries": 8441,
   "peak": 372,
-  "comments": 12,
+  "comments": 13,
   "gifts": 0,
-  "likes": 57,
+  "likes": 58,
   "follows": 5,
-  "updated": "2027-01-01T17:21:14Z"
+  "updated": "2027-01-01T17:51:16Z"
  },
  "gift_state": {},
  "audio": {
-  "ts": 1798824083.112213,
-  "rms_db": -27.3,
-  "peak_db": -19.4,
+  "ts": 1798825889.3060098,
+  "rms_db": -28.6,
+  "peak_db": -22.5,
   "silent_s": 0.0,
-  "last_loud": 1798824083.1122136,
+  "last_loud": 1798825889.3060107,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-01T17:21:23Z"
+  "updated": "2027-01-01T17:51:29Z"
  },
  "audio_broadcast": {
   "error": "no stream url: o download JSON metadata: HTTP Error 400: Bad Request\nERROR: [tiktok:live] ahmed_m_rg: The channel is not currently live"
@@ -96,7 +96,7 @@
  "tiktok": {
   "room_id": "7725867268501474066",
   "status": 2,
-  "enter_count": 7666,
-  "user_count": 52
+  "enter_count": 7970,
+  "user_count": 7
  }
 }
