@@ -1,6 +1,6 @@
 {
  "run_id": "53141030426",
- "updated": "2027-01-01T14:03:24Z",
+ "updated": "2027-01-01T14:33:34Z",
  "room": "1561867881989013596",
  "chat_room": "1561867881989013596",
  "joins": 0,
@@ -10,7 +10,6 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank cta: 21 clips",
   "bank greet: 30 clips",
   "bank ask: 8 clips",
   "bank compl: 8 clips",
@@ -21,6 +20,7 @@
   "CHAT ROOM 1561867881989013596",
   "CHAT connected 1561867881989013596",
   "CHAT connected 1561867881989013596",
+  "heartbeat 200",
   "heartbeat 200"
  ],
  "chat_tail": [
@@ -47,21 +47,21 @@
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-01T14:03:20Z"
+  "updated": "2027-01-01T14:33:22Z"
  },
  "audio": {
-  "ts": 1798812203.191068,
-  "rms_db": -28.4,
-  "peak_db": -21.9,
+  "ts": 1798814013.8918738,
+  "rms_db": -26.8,
+  "peak_db": -17.6,
   "silent_s": 0.0,
-  "last_loud": 1798812203.1910684,
+  "last_loud": 1798814013.8918746,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-01T14:03:23Z"
+  "updated": "2027-01-01T14:33:33Z"
  },
  "audio_broadcast": {
-  "lufs": -19.1,
-  "updated": "2027-01-01T14:03:33Z"
+  "lufs": -17.7,
+  "updated": "2027-01-01T14:33:43Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
