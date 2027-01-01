@@ -89,6 +89,116 @@ def best_score():
 
 
 def viewers_marks():
+    """The room's own viewer counter: what the audience did at minute three and minute ten,
+    and the best number the room reached. Real counts only. The log takes a line whenever
+    the number changes, so the minute is read from the timestamp, not the line number."""
+    try:
+        with open(os.path.join(LOGS, "viewers.log"), encoding="utf-8") as f:
+            lines = [l.strip() for l in f if "count=" in l]
+    except Exception:
+        return {}
+    rows = []
+    for l in lines:
+        try:
+            ts = l.split(" | ")[0]
+            v = int(l.split("count=", 1)[1].split()[0])
+            rows.append((ts, v))
+        except Exception:
+            pass
+    if not rows:
+        return {}
+    t0 = rows[0][0]
+    def at(minute):
+        for ts, v in rows:
+            if ts >= t0[:14] + "%02d" % 0 and ts[11:16] >= _plus(t0, minute):
+                return v
+        return rows[-1][1]
+    return {"lines": len(rows),
+            "at_3min": at(3),
+            "at_10min": at(10),
+            "peak": max(v for _, v in rows),
+            "last": rows[-1][1]}
+
+
+def _plus(ts, minutes):
+    """HH:MM of ts plus minutes, as a string that compares correctly inside one day."""
+    try:
+        h, m = int(ts[11:13]), int(ts[14:16])
+    except Exception:
+        return "99:99"
+    total = h * 60 + m + minutes
+    return "%02d:%02d" % ((total // 60) % 24, total % 60)
+
+
+def room_gap():
+    """When the last room closed and when this one opened, with the gap between them.
+    The owner asked for the number: no gap may ever reach thirty minutes."""
+    out = {}
+    try:
+        with open(os.path.join(LOGS, "supervisor.log"), encoding="utf-8") as f:
+            lines = f.readlines()
+    except Exception:
+        return out
+    import re
+    last_start = None
+    last_exit = None
+    for l in lines:
+        m = re.search(r"^(\S+) room=(\d+) start \(downtime_before=(\d+)s", l)
+        if m:
+            last_start = (m.group(1), m.group(2), int(m.group(3)))
+        m2 = re.search(r"^(\S+) runner exited rc=(-?\d+) after (\d+)s", l)
+        if m2:
+            last_exit = (m2.group(1), int(m2.group(3)))
+    if last_start:
+        out["room_opened_at"] = last_start[0]
+        out["room_id"] = last_start[1]
+        out["gap_s"] = last_start[2]
+    if last_exit:
+        out["last_runner_exit_at"] = last_exit[0]
+        out["last_runner_ran_s"] = last_exit[1]
+    return out
+
+
+def rooms_opened():
+    """How many rooms this job opened, and how many times it failed to open one. One room
+    per job is the target; anything above that is the bug the owner saw."""
+    try:
+        with open(os.path.join(LOGS, "supervisor.log"), encoding="utf-8") as f:
+            lines = f.readlines()
+    except Exception:
+        return {}
+    starts = sum(1 for l in lines if " start (downtime_before" in l)
+    fails = sum(1 for l in lines if "NEWROOM FAILED" in l)
+    waits = sum(1 for l in lines if "NEWROOM wait" in l)
+    return {"rooms": starts, "newroom_failures": fails, "newroom_rate_limited": waits}
+
+
+def job_span():
+    """When this round started and when it is due to end, so the record shows whether the
+    round actually lasted its five and a half hours."""
+    try:
+        with open(os.path.join(LOGS, "job_span.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        out = {"started": int(d.get("started") or 0), "max_s": int(d.get("max") or 0),
+               "ends_expected": int(d.get("ends_expected") or 0)}
+        if d.get("ended"):
+            out["ended"] = int(d["ended"])
+            out["streamed_s"] = max(0, int(d["ended"]) - out["started"])
+        return out
+    except Exception:
+        return {}
+
+
+def best_score():
+    """The runner's record, carried in status.json so it survives a restart."""
+    try:
+        with open(os.path.join(LOGS, "best_score.json"), encoding="utf-8") as f:
+            return int(json.load(f).get("best", 0))
+    except Exception:
+        return 0
+
+
+def viewers_marks():
     """The room's own viewer counter, written about once a minute: what the audience did
     in the first three and first ten minutes, and the best number the room reached.
     Real counts only - the file is empty when the room reported nothing."""
