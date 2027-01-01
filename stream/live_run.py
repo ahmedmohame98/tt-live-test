@@ -512,8 +512,10 @@ def tiktok_room_id(stream_id, wait=240):
     if fresh:
         log("chat.log", "chat room %s (fresh start, no streamId in api)" % fresh)
         return fresh
-    log("chat.log", "WARNING could not resolve the tiktok room id for stream %s" % stream_id)
-    return stream_id
+    # the stream id we publish with is NOT a room id: connecting to it gives a reader that
+    # looks alive and never receives a single event, which is worse than no reader at all
+    log("chat.log", "WARNING could not resolve the tiktok room id for stream %s - not connecting yet" % stream_id)
+    return ""
 
 
 def chat_thread(room_id, q, stop, resolve=None):
@@ -522,9 +524,13 @@ def chat_thread(room_id, q, stop, resolve=None):
         rid = room_id
         if resolve is not None:
             try:
-                rid = resolve()
+                rid = resolve() or rid
             except Exception:
                 rid = room_id
+        if not str(rid).isdigit() or len(str(rid)) < 15:
+            log("chat.log", "no usable room id (%r) - retrying in 60s" % (rid,))
+            stop.wait(60)
+            continue
         p = subprocess.Popen(["node", os.path.join(HERE, "chat.js"), str(rid)],
                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
         last = [time.time()]
@@ -733,11 +739,21 @@ def main():
     q = queue.Queue()
     if a.room_id and not a.demo:
         def chat_start():
-            try:
-                rid = tiktok_room_id(a.room_id, wait=600)
-            except Exception as e:
-                log("chat.log", "CHAT START FAILED: %r" % (e,))
-                print("CHAT START FAILED %r" % (e,), flush=True)
+            rid = ""
+            for attempt in range(30):
+                if stop.is_set():
+                    return
+                try:
+                    rid = tiktok_room_id(a.room_id, wait=600)
+                except Exception as e:
+                    log("chat.log", "CHAT RESOLVE FAILED (%d): %r" % (attempt, e))
+                    rid = ""
+                if rid:
+                    break
+                log("chat.log", "room id still unknown, retrying in 60s")
+                stop.wait(60)
+            if not rid:
+                log("chat.log", "CHAT START GAVE UP after 30 tries - chat stays off")
                 return
             try:
                 with open(os.path.join(LOGDIR, "chat_room"), "w", encoding="utf-8") as f:
