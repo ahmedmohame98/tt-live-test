@@ -5,7 +5,7 @@ landing by the El-Tetris weights, and then performs the moves one at a time so t
 piece is seen sliding and rotating. Speed and reaction time get harder every level.
 """
 import math
-import json, os, random
+import json, os, random, time
 
 import numpy as np
 import pygame
@@ -58,6 +58,17 @@ def save_best(v):
         os.makedirs(os.path.dirname(BEST_PATH), exist_ok=True)
         with open(BEST_PATH, "w", encoding="utf-8") as f:
             json.dump({"best": int(v)}, f)
+    except Exception:
+        pass
+
+
+def log_game(final, best, level, lines):
+    """One line per finished game, so the numbers on screen can be audited later."""
+    try:
+        p = os.path.join(os.path.dirname(BEST_PATH), "games.log")
+        with open(p, "a", encoding="utf-8") as f:
+            f.write("%s | game over score=%d best=%d level=%d lines=%d\n"
+                    % (time.strftime("%Y-%m-%dT%H:%M:%S"), final, best, level, lines))
     except Exception:
         pass
 
@@ -175,6 +186,7 @@ class Tetris:
             if self.score > self.best:
                 self.best = self.score
                 save_best(self.best)
+            log_game(self.final, self.best, self.level, self.lines)
 
     def collides(self, cells, px, py):
         for (r, c) in cells:
