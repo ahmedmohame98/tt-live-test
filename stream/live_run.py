@@ -707,6 +707,11 @@ def main():
                 continue
             last_activity = now
             last_chat = now
+            # one raw line per real event so the owner can audit it himself later
+            if kind in ("join", "chat", "gift", "like"):
+                detail = ev.get("comment") or ev.get("giftId") or ev.get("count") or ""
+                log("events.log", "%s | user=%s | uid=%s | %s" % (
+                    kind, user, ev.get("uid") or "", str(detail)[:100]))
             if kind == "join":
                 stats["joins"] += 1
                 metrics["follows"] += 0
@@ -780,7 +785,9 @@ def main():
         if mixer.busy():
             last_clip_end = now
         top = 0
-        while mixer.queued() < 1 and top < 2:
+        # games run on the game's own sound: no story cycle underneath. That also keeps the
+        # voice mixer free so a real viewer's greet or reply can actually play.
+        while game is None and mixer.queued() < 1 and top < 2:
             top += 1
             nw = time.time() - t0
             played = None
