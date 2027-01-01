@@ -1,41 +1,118 @@
 {
  "run_id": "53209317602",
- "updated": "2027-01-01T22:28:16Z",
- "room": "",
- "chat_room": "",
- "joins": 0,
+ "updated": "2027-01-01T22:58:17Z",
+ "room": "1561870161492312156",
+ "chat_room": "7725969700663855892",
+ "joins": 111,
  "comments": 0,
- "gifts": 0,
- "clips": 0,
+ "gifts": 2,
+ "clips": 27,
  "replies": 0,
- "restarts": 0,
+ "restarts": 1,
  "supervisor_tail": [
-  "2027-01-01T22:28:16+00:00 JOB START max=19800s host=runnervmdxvd2"
+  "bank question: 60 clips",
+  "bank neutral: 43 clips",
+  "bank cta: 21 clips",
+  "bank greet: 30 clips",
+  "bank ask: 8 clips",
+  "bank compl: 8 clips",
+  "bank joke: 7 clips",
+  "bank who: 6 clips",
+  "bank generic: 6 clips",
+  "RUNNING",
+  "CHAT ROOM 7725969700663855892",
+  "CHAT connected 7725969700663855892"
  ],
- "chat_tail": [],
- "events_tail": [],
- "joins_tail": [],
- "clips_tail": [],
- "viewers": "",
+ "chat_tail": [
+  "2027-01-01T22:28:50 | chat room 7725969458535222024 (via the extractor)",
+  "2027-01-01T22:28:50 | chat room 7725969458535222024 (stream id 2138330909217390684)",
+  "2027-01-01T22:28:56 | status: connected 7725969458535222024",
+  "2027-01-01T22:29:57 | chat room 7725969700663855892 (via the extractor)",
+  "2027-01-01T22:29:57 | chat room 7725969700663855892 (stream id 1561870161492312156)",
+  "2027-01-01T22:30:01 | status: connected 7725969700663855892"
+ ],
+ "events_tail": [
+  "2027-01-01T22:50:57 | join | user=Blue sky | uid=7203647247551054853 |",
+  "2027-01-01T22:51:17 | join | user=Marco | uid=6775010333766861830 |",
+  "2027-01-01T22:51:24 | join | user=Leprince Ziaï | uid=7621896431872164881 |",
+  "2027-01-01T22:52:11 | join | user=فـضـيـات الـجـواهـرجـي | uid=7563026611294913557 |",
+  "2027-01-01T22:53:11 | join | user=김옥련 | uid=7390890689176290310 |",
+  "2027-01-01T22:55:09 | join | user=Angela | uid=7613369209036899336 |",
+  "2027-01-01T22:57:11 | join | user=Nicola Bove843 | uid=6818090364407317510 |",
+  "2027-01-01T22:57:16 | join | user=藤 | uid=7599046502652527634 |",
+  "2027-01-01T22:57:49 | join | user=Dominique Mendy | uid=7386377215342740513 |",
+  "2027-01-01T22:58:11 | join | user=Phil Alu | uid=7433136042713285664 |"
+ ],
+ "joins_tail": [
+  "2027-01-01T22:50:57 | Blue sky | 7203647247551054853",
+  "2027-01-01T22:51:17 | Marco | 6775010333766861830",
+  "2027-01-01T22:51:24 | Leprince Ziaï | 7621896431872164881",
+  "2027-01-01T22:52:11 | فـضـيـات الـجـواهـرجـي | 7563026611294913557",
+  "2027-01-01T22:53:11 | 김옥련 | 7390890689176290310",
+  "2027-01-01T22:55:09 | Angela | 7613369209036899336",
+  "2027-01-01T22:57:11 | Nicola Bove843 | 6818090364407317510",
+  "2027-01-01T22:57:16 | 藤 | 7599046502652527634",
+  "2027-01-01T22:57:49 | Dominique Mendy | 7386377215342740513",
+  "2027-01-01T22:58:11 | Phil Alu | 7433136042713285664"
+ ],
+ "clips_tail": [
+  "2027-01-01T22:46:35 | g22 | greet | join:Elizabeth Bethancourt",
+  "2027-01-01T22:48:06 | g29 | greet | join:Wilder Peña Bartolo",
+  "2027-01-01T22:49:13 | g30 | greet | join:さかな",
+  "2027-01-01T22:50:36 | g24 | greet | join:Jim B Wasbeen",
+  "2027-01-01T22:51:24 | g11 | greet | join:Leprince Ziaï",
+  "2027-01-01T22:52:11 | g04 | greet | join:فـضـيـات الـجـواهـرجـي",
+  "2027-01-01T22:53:11 | g26 | greet | join:김옥련",
+  "2027-01-01T22:55:09 | g09 | greet | join:Angela",
+  "2027-01-01T22:57:11 | g18 | greet | join:Nicola Bove843",
+  "2027-01-01T22:58:11 | g07 | greet | join:Phil Alu"
+ ],
+ "viewers": "1 total=111 anon=0",
  "likes": 0,
- "events": 0,
- "chat_lines": 0,
- "metrics": {},
+ "events": 113,
+ "chat_lines": 6,
+ "metrics": {
+  "room": "1561870161492312156",
+  "game": "dinohack",
+  "started": "2027-01-01T22:29:26",
+  "entries": 110,
+  "peak": 4,
+  "comments": 0,
+  "gifts": 0,
+  "likes": 0,
+  "follows": 0,
+  "updated": "2027-01-01T22:58:14Z"
+ },
  "gift_state": {},
- "best_score": 0,
- "game": "tetris",
- "viewers_marks": {},
+ "best_score": 5130,
+ "game": "dinohack",
+ "viewers_marks": {
+  "minutes": 168,
+  "at_3min": 1,
+  "at_10min": 1,
+  "peak": 4,
+  "last": 1
+ },
  "job": {
   "started": 1798842496,
   "max_s": 19800,
   "ends_expected": 1798862296
  },
- "audio": {},
+ "audio": {
+  "ts": 1798844295.7516365,
+  "rms_db": -29.4,
+  "peak_db": -22.2,
+  "silent_s": 0.0,
+  "last_loud": 1798844295.751637,
+  "recoveries": 0,
+  "fatal": 0,
+  "updated": "2027-01-01T22:58:15Z"
+ },
  "audio_broadcast": {
-  "skipped": "no room yet"
+  "lufs": -19.0,
+  "updated": "2027-01-01T22:58:26Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
- },
- "note": "rotation seed: the room on air last ran tetris, so the next room takes the next game"
+ }
 }
