@@ -480,6 +480,23 @@ def stop_flag():
     return _STOP.is_set()
 
 
+def room_id_from_ytdlp():
+    """A second, independent way to the room id: the extractor talks to tiktok's mobile
+    endpoints, not the web api that keeps answering empty for this ip. Its id for a live
+    url is the room id (checked against the api: 7725865035586603784)."""
+    try:
+        out = subprocess.run(["yt-dlp", "-J", "--no-warnings", "--socket-timeout", "10",
+                              "https://www.tiktok.com/@ahmed_m_rg/live"],
+                             capture_output=True, text=True, timeout=45).stdout
+        d = json.loads(out)
+        rid = str(d.get("id") or "")
+        if rid.isdigit() and len(rid) >= 15:
+            return rid
+    except Exception:
+        pass
+    return ""
+
+
 def tiktok_room_id(stream_id, wait=240):
     """The Streamlabs stream id we publish with is NOT a TikTok room id: a connector pointed
     at it connects but never receives a single event (no joins, no comments). Ask the public
@@ -495,6 +512,11 @@ def tiktok_room_id(stream_id, wait=240):
     n_try = 0
     while time.time() < deadline and not stop_flag():
         n_try += 1
+        if n_try % 2 == 0:
+            rid2 = room_id_from_ytdlp()
+            if rid2:
+                log("chat.log", "chat room %s (via the extractor)" % rid2)
+                return rid2
         try:
             raw = subprocess.run(["curl", "-s", "--max-time", "10", "-A", uas[n_try % len(uas)],
                                   "-H", "Referer: https://www.tiktok.com/@ahmed_m_rg/live", url],
