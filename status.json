@@ -1,15 +1,14 @@
 {
  "run_id": "53073830162",
- "updated": "2027-01-01T03:41:30Z",
+ "updated": "2027-01-01T04:11:32Z",
  "room": "2138326009749176424",
  "joins": 0,
  "comments": 0,
  "gifts": 0,
- "clips": 208,
+ "clips": 281,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank neutral: 43 clips",
   "bank cta: 21 clips",
   "bank greet: 30 clips",
   "bank ask: 8 clips",
@@ -19,6 +18,7 @@
   "bank generic: 6 clips",
   "RUNNING",
   "CHAT connected 2138326009749176424",
+  "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200"
  ],
@@ -39,12 +39,12 @@
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-01T03:41:21Z"
+  "updated": "2027-01-01T04:11:23Z"
  },
  "tiktok": {
   "room_id": "7725655923796019986",
   "status": 2,
-  "enter_count": 66,
-  "user_count": 1
+  "enter_count": 105,
+  "user_count": 3
  }
 }
