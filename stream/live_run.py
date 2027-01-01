@@ -13,6 +13,7 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 import pygame
 from live_scene import Scene, W, H, FPS, SR, parse_cell
+from games import sfx
 
 BANK = os.path.join(HERE, "clips")
 LOGDIR = os.path.join(HERE, "logs")
@@ -293,7 +294,7 @@ class Mixer:
     def play(self, pcm):
         return self.push(pcm)
 
-    def read(self, n):
+    def read_f(self, n):
         out = np.zeros(n, dtype=np.float32)
         i = 0
         with self.lock:
@@ -317,7 +318,41 @@ class Mixer:
                     self.clip = None
                     self.cpos = 0
                     self.gap_left = int(random.uniform(0.20, 0.30) * SR)
-        return (np.clip(out, -1, 1) * 30000).astype(np.int16).tobytes()
+        return out
+
+    def read(self, n):
+        return (np.clip(self.read_f(n), -1, 1) * 30000).astype(np.int16).tobytes()
+
+
+class Sfx:
+    """Overlapping one-shot sound effects (game sounds), summed on top of the voice mix."""
+
+    def __init__(self):
+        self.voices = []
+        self.lock = threading.Lock()
+
+    def push(self, pcm):
+        if pcm is None:
+            return
+        with self.lock:
+            self.voices.append([pcm, 0])
+            if len(self.voices) > 24:
+                self.voices = self.voices[-24:]
+
+    def read(self, n):
+        out = np.zeros(n, dtype=np.float32)
+        with self.lock:
+            keep = []
+            for v in self.voices:
+                pcm, pos = v
+                k = min(n, len(pcm) - pos)
+                if k > 0:
+                    out[:k] += pcm[pos:pos + k]
+                    v[1] = pos + k
+                if v[1] < len(pcm):
+                    keep.append(v)
+            self.voices = keep
+        return out
 
 
 def play_clip(mixer, bank, cat, now, reason, stats):
@@ -383,13 +418,34 @@ def main():
     ap.add_argument("--light", action="store_true", help="low-CPU profile for phones")
     ap.add_argument("--demo", action="store_true", help="inject fake events for a pipeline test")
     ap.add_argument("--fifo", default="/tmp/live_audio.fifo")
+    ap.add_argument("--game", default="", help="run a game instead of the story cycle")
     a = ap.parse_args()
+    pygame.init()
 
+    game = None
+    bank = None
+    surf = None
+    if a.game:
+        from games import tetris as _tetris
+        GAMES = {"tetris": _tetris.Tetris}
+        cls = GAMES.get(a.game)
+        if cls is None:
+            print("unknown game %r, falling back to stories" % a.game, flush=True)
+        else:
+            try:
+                game = cls(W, H, rng=random.Random())
+                game.update(1.0 / FPS)
+                surf = pygame.Surface((W, H))
+                print("GAME %s" % a.game, flush=True)
+            except Exception as e:
+                print("GAME FAILED to start (%s) -> stories" % e, flush=True)
+                game = None
     sc = Scene()
     bank = Bank()
-    mixer = Mixer()
     for cat in CATS:
         print(f"bank {cat}: {len(bank.clips.get(cat, []))} clips", flush=True)
+    mixer = Mixer()
+    sfxmix = Sfx()
 
     ar, aw = os.pipe()
     target = a.out_file if a.out_file else f"{a.rtmp}/{a.key}"
@@ -413,7 +469,10 @@ def main():
         t_next = time.time()
         while not stop.is_set():
             try:
-                audio_fh.write(mixer.read(n))
+                mix = mixer.read_f(n)
+                if game is not None:
+                    mix = np.clip(mix + sfxmix.read(n), -1, 1)
+                audio_fh.write((np.clip(mix, -1, 1) * 30000).astype(np.int16).tobytes())
             except Exception:
                 return
             t_next += n / SR
@@ -429,9 +488,21 @@ def main():
 
     def shutdown(*_):
         stop.set()
-        for f in (lambda: proc.stdin.close(), lambda: proc.terminate(), lambda: audio_fh.close()):
+        # close the video pipe first so ffmpeg can flush and write its trailer,
+        # then give it a moment before forcing it down
+        try:
+            audio_fh.close()
+        except Exception:
+            pass
+        try:
+            proc.stdin.close()
+        except Exception:
+            pass
+        try:
+            proc.wait(timeout=8)
+        except Exception:
             try:
-                f()
+                proc.terminate()
             except Exception:
                 pass
         print("STOPPED cleanly", flush=True)
@@ -458,6 +529,10 @@ def main():
     bot_at = None
     seen = {}
     stats = {"joins": 0, "comments": 0, "gifts": 0, "clips": 0}
+    metrics = {"room": a.room_id, "game": a.game or "stories",
+               "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
+               "entries": 0, "peak": 0, "comments": 0, "gifts": 0, "likes": 0, "follows": 0}
+    last_metrics = 0.0
     last_stats = 0.0
     demo_events = [(3, "join", "محمد", ""), (9, "chat", "سارة", "إيه الأخبار يا معلم"), (15, "gift", "يوسف", "gift")]
     demo_i = 0
@@ -496,6 +571,8 @@ def main():
                     vt = int(ev.get("total") or 0)
                 except Exception:
                     vt = 0
+                metrics["peak"] = max(metrics["peak"], vc)
+                metrics["entries"] = max(metrics["entries"], vt)
                 changed = (vc != sc.real_viewers) or (vt != getattr(sc, "total_viewers", 0))
                 sc.real_viewers = vc
                 sc.total_viewers = vt
@@ -506,6 +583,8 @@ def main():
             if kind == "raw":
                 log("events.log", "%s | user=%s | action=%s" % (
                     ev.get("ev"), ev.get("user") or "", ev.get("action") or ""))
+                if ev.get("ev") in ("follow", "social") and ev.get("action") in ("1", 1, "follow", None):
+                    metrics["follows"] += 1
                 continue
             if kind == "status":
                 print("CHAT", ev.get("msg"), ev.get("roomId"), flush=True)
@@ -515,6 +594,7 @@ def main():
             last_chat = now
             if kind == "join":
                 stats["joins"] += 1
+                metrics["follows"] += 0
                 log("joins.log", "%s | %s" % (user, ev.get("uid") or ""))
                 if now - seen.get(user, -999) > 300:
                     seen[user] = now
@@ -526,6 +606,7 @@ def main():
                                 break
             elif kind == "gift":
                 stats["gifts"] += 1
+                metrics["gifts"] += 1
                 sc.gifts += 1
                 log("gifts.log", "%s | gift=%s | clip_pending" % (user, ev.get("giftId") or ""))
                 sc.add(now, "join", user)
@@ -536,6 +617,7 @@ def main():
                             break
             elif kind == "like":
                 stats["likes"] = stats.get("likes", 0) + 1
+                metrics["likes"] += 1
                 log("likes.log", "count=%s" % (ev.get("count") or ""))
                 if not mixer.busy() and now - last_clip_end > 5 and random.random() < 0.35:
                     if play_clip(mixer, bank, "compl", now, "like", stats):
@@ -544,6 +626,7 @@ def main():
                 txt = (ev.get("comment") or "").strip()
                 if txt:
                     stats["comments"] += 1
+                    metrics["comments"] += 1
                     log("comments.log", "%s | %s" % (user, txt))
                     sc.add(now, "chat", user, txt, (167, 139, 250))
                     cell = parse_cell(txt)
@@ -627,13 +710,32 @@ def main():
                 break
             last_activity = nw
             last_clip_end = nw
+        if now - last_metrics >= 15:
+            last_metrics = now
+            metrics["updated"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            try:
+                with open(os.path.join(LOGDIR, "metrics.json"), "w", encoding="utf-8") as f:
+                    json.dump(metrics, f, ensure_ascii=False)
+            except Exception:
+                pass
         if now - last_stats >= 3600:
             last_stats = now
             log("stats.log", "hour=%d viewers=%s joins=%d comments=%d gifts=%d clips=%d" % (
                 int(now // 3600) + 1, sc.real_viewers, stats["joins"], stats["comments"], stats["gifts"], stats["clips"]))
-        if frames % 60 == 0:
-            bank.refresh()
-        frame = sc.frame(now)
+        if game is not None:
+            try:
+                for ev in game.update(1.0 / FPS):
+                    sfxmix.push(sfx.get(ev))
+                game.draw(surf)
+                frame = surf
+            except Exception as e:
+                print("GAME CRASHED (%s) -> stories" % e, flush=True)
+                game = None
+                frame = sc.frame(now)
+        else:
+            if frames % 60 == 0:
+                bank.refresh()
+            frame = sc.frame(now)
         try:
             proc.stdin.write(pygame.image.tobytes(frame, "RGB"))
         except (BrokenPipeError, OSError):

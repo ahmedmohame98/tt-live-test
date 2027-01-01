@@ -25,7 +25,7 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   echo "$(date -Is) room=$ROOM_ID start (downtime_before=${down}s)" >> $LOG
   remain=$(( DEADLINE - start ))
   [ "$remain" -lt 20 ] && remain=20
-  python3 ./live_run.py --rtmp "$RTMP" --key "$KEY" --room-id "$ROOM_ID" --seconds "$remain" >> $LOG 2>&1
+  python3 ./live_run.py --rtmp "$RTMP" --key "$KEY" --room-id "$ROOM_ID" --seconds "$remain" --game "${GAME:-}" >> $LOG 2>&1
   rc=$?
   last_ok=$(date +%s)
   echo "$(date -Is) runner exited rc=$rc after $(( last_ok - start ))s" >> $LOG

@@ -21,15 +21,16 @@ if not tok:
     sys.exit(1)
 
 # no dates/times in the title; a different line each room keeps it looking current
+# games that can run the stream; the room picks the next one in the rotation and the
+# title follows it, so every room is a different game
+GAMES = ["tetris"]
+GAME_TITLES = {"tetris": "ألعاب — تتريس"}
 TITLES = [
-    "قصص غموض — حكايات من غير تفسير",
-    "قصص غموض: اختفاءات وأسرار",
-    "احكيلك حكاية غامضة؟ اقعد معايا",
-    "قصص غموض — قعدة حكايات",
-    "حكايات غامضة كل شوية",
-    "قصص غموض — اسمع واحكم",
+    "ألعاب مباشرة — تحديات",
+    "ألعاب — بث مباشر",
+    "قعدة ألعاب",
 ]
-CATEGORY_QUERIES = ["قصص", "Entertainment", "Just Chatting", "Storytime"]
+CATEGORY_QUERIES = ["Gaming", "ألعاب", "Video Games", "Esports", "Games"]
 
 
 def api_get(path):
@@ -66,9 +67,29 @@ def pick_category():
     return ""
 
 
-def next_title():
+def next_game():
+    """Pick the game for this room: the next one in the rotation, so every room
+    is a different game and it is decided per room, not by a fixed setting."""
+    path = os.path.join(BASE, "logs", "last_game")
+    try:
+        last = open(path, encoding="utf-8").read().strip()
+    except Exception:
+        last = ""
+    i = (GAMES.index(last) + 1) % len(GAMES) if last in GAMES else 0
+    g = GAMES[i]
+    try:
+        os.makedirs(os.path.join(BASE, "logs"), exist_ok=True)
+        open(path, "w", encoding="utf-8").write(g)
+    except Exception:
+        pass
+    return g
+
+
+def next_title(game=""):
     """Rotate so a room never reuses the previous room's title (that is what
     makes Streamlabs append its start time)."""
+    if game in GAME_TITLES:
+        return GAME_TITLES[game]
     path = os.path.join(BASE, "logs", "last_title")
     try:
         last = open(path, encoding="utf-8").read().strip()
@@ -103,10 +124,15 @@ def new_room(title, category):
 
 
 try:
-    title = next_title()
+    game = next_game()
+except Exception as e:
+    print("game pick fail %s" % e, file=sys.stderr)
+    game = ""
+try:
+    title = next_title(game)
 except Exception as e:
     print("title fail %s" % e, file=sys.stderr)
-    title = "قصص غموض"
+    title = "ألعاب"
 try:
     category = pick_category()
 except Exception as e:
@@ -128,7 +154,8 @@ if "id" not in j and category:
 if "id" not in j:
     print("NEWROOM_FAIL %s" % json.dumps(j)[:200], file=sys.stderr)
     sys.exit(1)
-print("NEWROOM ok title=%s category=%s" % (title, category or "-"), file=sys.stderr)
+print("NEWROOM ok title=%s category=%s game=%s" % (title, category or "-", game or "-"), file=sys.stderr)
 print('ROOM_ID="%s"' % j["id"])
+print('GAME="%s"' % game)
 print('RTMP="%s"' % j["rtmp"])
 print('KEY="%s"' % j["key"])

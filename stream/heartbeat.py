@@ -65,6 +65,16 @@ def tiktok_stats():
         return {"error": str(e)[:80]}
 
 
+def metrics():
+    """Per-room numbers written by live_run.py: entries, peak concurrent, comments,
+    gifts, likes, follows."""
+    try:
+        with open(os.path.join(LOGS, "metrics.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
 def room():
     try:
         return open(os.path.join(LOGS, "current_room")).read().strip()
@@ -89,6 +99,7 @@ def push():
         "likes": lines("likes.log"),
         "events": lines("events.log"),
         "chat_lines": lines("chat.log"),
+        "metrics": metrics(),
         "tiktok": tiktok_stats(),
     }
     data = json.dumps(body, ensure_ascii=False, indent=1).encode()
