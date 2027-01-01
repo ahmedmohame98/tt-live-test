@@ -7,7 +7,9 @@ TOK = (os.environ.get("DISPATCH_TOKEN") or "").strip()
 REPO = os.environ.get("GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
 SELF = str(os.environ.get("GITHUB_RUN_ID") or "")
 SECS = int(os.environ.get("SECS") or 19500)
-LEAD = int(os.environ.get("LEAD") or 600)
+# a slow runner takes ~10 min from dispatch to the guard; dispatching 20 min ahead keeps
+# the successor fully installed before the current stream stops
+LEAD = int(os.environ.get("LEAD") or 1200)
 
 if not TOK:
     raise SystemExit(0)
