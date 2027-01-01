@@ -4,7 +4,7 @@
 Safety: hard max duration, clean shutdown on any error, single clip at a time,
 no clip repeats within 5 minutes, and the room end call is reported by the caller.
 """
-import argparse, json, math, os, queue, random, signal, subprocess, sys, threading, time, wave
+import argparse, json, math, os, queue, random, signal, subprocess, sys, threading, time, urllib.request, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -15,6 +15,19 @@ import pygame
 from live_scene import Scene, W, H, FPS, SR, parse_cell, tts_pcm
 
 CHAT_BAND = 300          # bottom strip that holds the real chat and our reply
+CONTROL_MIN = 50         # diamonds that buy the next move
+CONTROL_SECS = 15.0      # how long the gifter has to pick a column
+
+
+def control_picks(total):
+    """The bigger the gift, the more of the game the gifter owns."""
+    if total >= 500:
+        return 3
+    if total >= 200:
+        return 2
+    if total >= CONTROL_MIN:
+        return 1
+    return 0
 GIFTBAR = 140            # bottom strip of the game: session gift goal + the top three gifters
 GIFT_CATALOG = {}        # giftId -> {name, diamonds} straight from the room's own gift list
 from games import sfx
@@ -163,6 +176,56 @@ def greet_cat(name):
     if n[-1] in "اوي":
         return "male"
     return "neutral"
+
+
+GIFT_STATE = os.path.join(LOGDIR, "gift_state.json")
+
+
+def today_key():
+    return time.strftime("%Y-%m-%d")
+
+
+def load_gift_state():
+    """Yesterday's numbers are not today's: the day board only carries over inside one day."""
+    try:
+        with open(GIFT_STATE, encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception:
+        st = {}
+    if st.get("date") != today_key():
+        st = {"date": today_key(), "diamonds": 0, "gifts": 0, "gifters": {}}
+    st.setdefault("gifters", {})
+    return st
+
+
+def save_gift_state(st):
+    try:
+        with open(GIFT_STATE, "w", encoding="utf-8") as f:
+            json.dump(st, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def seed_from_status(st):
+    """A new room, a new job: pick the running totals back up from the status.json the
+    previous job left behind, so the day's total and the board do not start at zero."""
+    try:
+        url = "https://raw.githubusercontent.com/%s/main/status.json" % os.environ.get(
+            "GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
+        with urllib.request.urlopen(url, timeout=10) as r:
+            d = json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        log("gifts.log", "seed: no status.json (%r)" % (e,))
+        return st
+    gs = d.get("gift_state") or {}
+    if gs.get("date") != today_key():
+        return st
+    st["diamonds"] = max(int(st.get("diamonds") or 0), int(gs.get("diamonds") or 0))
+    st["gifts"] = max(int(st.get("gifts") or 0), int(gs.get("gifts") or 0))
+    for k, v in (gs.get("gifters") or {}).items():
+        st["gifters"][k] = max(int(st["gifters"].get(k, 0)), int(v))
+    log("gifts.log", "seed: day total %d diamonds, %d gifters" % (st["diamonds"], len(st["gifters"])))
+    return st
 
 
 def gift_info(ev):
@@ -449,8 +512,10 @@ def tiktok_room_id(stream_id, wait=240):
     if fresh:
         log("chat.log", "chat room %s (fresh start, no streamId in api)" % fresh)
         return fresh
-    log("chat.log", "WARNING could not resolve the tiktok room id for stream %s" % stream_id)
-    return stream_id
+    # the stream id we publish with is NOT a room id: connecting to it gives a reader that
+    # looks alive and never receives a single event, which is worse than no reader at all
+    log("chat.log", "WARNING could not resolve the tiktok room id for stream %s - not connecting yet" % stream_id)
+    return ""
 
 
 def chat_thread(room_id, q, stop, resolve=None):
@@ -459,9 +524,13 @@ def chat_thread(room_id, q, stop, resolve=None):
         rid = room_id
         if resolve is not None:
             try:
-                rid = resolve()
+                rid = resolve() or rid
             except Exception:
                 rid = room_id
+        if not str(rid).isdigit() or len(str(rid)) < 15:
+            log("chat.log", "no usable room id (%r) - retrying in 60s" % (rid,))
+            stop.wait(60)
+            continue
         p = subprocess.Popen(["node", os.path.join(HERE, "chat.js"), str(rid)],
                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
         last = [time.time()]
@@ -541,13 +610,17 @@ def main():
                 print("GAME FAILED to start (%s) -> stories" % e, flush=True)
                 game = None
     sc = Scene()
+    sc.session_diamonds = int(gstate.get("diamonds") or 0)
+    sc.gifters = {k: int(v) for k, v in (gstate.get("gifters") or {}).items()}
+    sc.goal_diamonds = max(300, (sc.session_diamonds // 300 + 1) * 300)
     bank = Bank()
     for cat in CATS:
         print(f"bank {cat}: {len(bank.clips.get(cat, []))} clips", flush=True)
     mixer = Mixer()
     sfxmix = Sfx()
+    gstate = seed_from_status(load_gift_state())
 
-    def say_name(user, gname, count):
+    def say_name(user, gname, count, streak_n=0):
         """Say the gifter's own name out loud, made on the spot for this gift only."""
         if os.environ.get("GIFT_VOICE", "1") != "1":
             return
@@ -555,7 +628,7 @@ def main():
         def run():
             try:
                 path = "/tmp/gift_voice_%d.wav" % int(time.time() * 1000)
-                txt = "شكراً %s على الهدية" % user
+                txt = ("%s وصل %d" % (user, streak_n)) if streak_n >= 3 else ("شكراً %s على الهدية" % user)
                 tts_pcm(txt, path)
                 mixer.push(load_pcm(path))
                 log("gifts.log", "  voice ok: %s" % txt)
@@ -666,11 +739,21 @@ def main():
     q = queue.Queue()
     if a.room_id and not a.demo:
         def chat_start():
-            try:
-                rid = tiktok_room_id(a.room_id, wait=600)
-            except Exception as e:
-                log("chat.log", "CHAT START FAILED: %r" % (e,))
-                print("CHAT START FAILED %r" % (e,), flush=True)
+            rid = ""
+            for attempt in range(30):
+                if stop.is_set():
+                    return
+                try:
+                    rid = tiktok_room_id(a.room_id, wait=600)
+                except Exception as e:
+                    log("chat.log", "CHAT RESOLVE FAILED (%d): %r" % (attempt, e))
+                    rid = ""
+                if rid:
+                    break
+                log("chat.log", "room id still unknown, retrying in 60s")
+                stop.wait(60)
+            if not rid:
+                log("chat.log", "CHAT START GAVE UP after 30 tries - chat stays off")
                 return
             try:
                 with open(os.path.join(LOGDIR, "chat_room"), "w", encoding="utf-8") as f:
@@ -725,6 +808,7 @@ def main():
     last_story = -3600.0
     bot_at = None
     seen = {}
+    streaks = {}              # viewer -> (count, last gift time), reset when the gap is long
     pending = None            # a reply we owe a real commenter, played after a short beat
     replied = {}              # (user, text) -> when we answered, so we never say it twice
     last_reply_at = -999.0
@@ -840,7 +924,32 @@ def main():
                         log("gifts.log", "  effect=%s" % effect)
                     except Exception as e:
                         log("gifts.log", "  effect failed: %r" % (e,))
-                say_name(user, gname, gcount)
+                # the same viewer again inside a minute keeps their streak alive
+                prev_n, prev_t = streaks.get(user, (0, -999.0))
+                streak_n = prev_n + 1 if now - prev_t <= 60.0 else 1
+                streaks[user] = (streak_n, now)
+                sc.streak_event(now, user, streak_n)
+                gstate["diamonds"] = int(gstate.get("diamonds") or 0) + total
+                gstate["gifts"] = int(gstate.get("gifts") or 0) + 1
+                gstate["gifters"][user] = int(gstate["gifters"].get(user, 0)) + total
+                save_gift_state(gstate)
+                say_name(user, gname, gcount, streak_n)
+                # a big enough real gift hands the next move to the person who paid for it,
+                # but only while chat is actually alive: a frozen piece is worthless if the
+                # gifter has no way to answer
+                chat_alive = (now - last_activity) < 300.0
+                picks = control_picks(total)
+                if (picks and chat_alive and game is not None
+                        and hasattr(game, "pause_for_control")):
+                    try:
+                        game.pause_for_control(CONTROL_SECS)
+                        sc.control = {"user": user, "until": now + CONTROL_SECS,
+                                      "span": CONTROL_SECS, "picks": picks}
+                        log("gifts.log", "  control: %s picks the next column for %ds" % (user, int(CONTROL_SECS)))
+                    except Exception as e:
+                        log("gifts.log", "  control failed: %r" % (e,))
+                elif picks:
+                    log("gifts.log", "  control skipped: chat has been quiet for %ds" % int(now - last_activity))
                 sc.add(now, "join", user)
                 if not mixer.busy() and now - last_clip_end > 5:
                     for c in ("compl", "generic", "neutral"):
@@ -861,6 +970,24 @@ def main():
                     metrics["comments"] += 1
                     log("comments.log", "%s | %s" % (user, txt))
                     sc.add(now, "chat", user, txt, (167, 139, 250))
+                    # a gifter who bought the next move: their number picks the column
+                    if (sc.control is not None and now < sc.control["until"]
+                            and user.lower() == sc.control["user"].lower()):
+                        digits = "".join(ch for ch in txt if ch.isdigit())
+                        if digits:
+                            col = int(digits[:2])
+                            if 1 <= col <= 10:
+                                ok = game is not None and game.place_in_column(col - 1)
+                                log("gifts.log", "  control pick: %s -> column %d %s" % (user, col, "ok" if ok else "rejected"))
+                                left_picks = int(sc.control.get("picks") or 1) - 1
+                                if ok and left_picks > 0:
+                                    sc.control = {"user": user, "until": now + CONTROL_SECS,
+                                                  "span": CONTROL_SECS, "picks": left_picks}
+                                    if game is not None:
+                                        game.pause_for_control(CONTROL_SECS)
+                                else:
+                                    sc.control = None
+                                continue
                     cell = parse_cell(txt)
                     rep = reply_for(user, txt, cell)
                     # someone else spoke: if a human in the chat is answering, stay out of it

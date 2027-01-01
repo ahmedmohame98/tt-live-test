@@ -175,6 +175,7 @@ class Tetris:
         self.soft = False
         self.plan = None
         self.chaos_t = 0.0
+        self.control_t = 0.0
         self.spawn()
 
     def _next_piece(self):
@@ -248,6 +249,10 @@ class Tetris:
         if self.cur is None:
             self.spawn()
             return ev
+        if self.control_t > 0:
+            # a big real gift bought the next move: the piece waits for the gifter's column
+            self.control_t = max(0.0, self.control_t - dt)
+            return ev
         if self.plan is None:
             self.plan = self.best_move()
         speed = max(0.034, 0.72 - 0.048 * (self.level - 6))
@@ -312,6 +317,26 @@ class Tetris:
         lvl = 6 + self.lines // 5
         if lvl > self.level:
             self.level = lvl
+
+    def pause_for_control(self, seconds=15.0):
+        """Freeze the piece: a viewer who sent a big gift is choosing where it goes."""
+        self.control_t = max(self.control_t, float(seconds))
+
+    def place_in_column(self, col):
+        """Put the waiting piece into the column the gifter picked (0-based) and drop it."""
+        if self.over or not self.cur or not (0 <= col < COLS):
+            return False
+        minc = min(c for (r, c) in self.cur["cells"])
+        maxc = max(c for (r, c) in self.cur["cells"])
+        x = col - minc
+        if x < 0 or x + maxc >= COLS:
+            return False
+        if self.collides(self.cur["cells"], x, self.cur["y"]):
+            return False
+        self.cur["x"] = x
+        self.control_t = 0.0
+        self.gift_drop()
+        return True
 
     def chaos(self, seconds=30.0):
         """Big gift: thirty seconds of chaos, the stack starts racing."""
