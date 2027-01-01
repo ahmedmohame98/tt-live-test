@@ -1,0 +1,32 @@
+{
+ "test": "does a clean restart bring the burst back",
+ "plan": "open a fresh room 2h after the 17:00 room opened, then sample enterCount/userCount every 5 minutes for 30 minutes",
+ "baseline_room": {
+  "room": "7725823925687716629",
+  "opened": "2027-01-01T17:00:18+02:00",
+  "note": "replaced the 15:03 room; earlier room 7725739722418375432 peaked at 303 users then fell to 2-11 for four hours"
+ },
+ "reference": [
+  {
+   "room": "7725823925687716629",
+   "t": "15:14",
+   "users": 299,
+   "enter": 539
+  },
+  {
+   "room": "7725823925687716629",
+   "t": "15:25",
+   "users": 506,
+   "enter": 3281
+  },
+  {
+   "room": "7725823925687716629",
+   "t": "15:30",
+   "users": 281,
+   "enter": 4785
+  }
+ ],
+ "samples": [],
+ "started": null,
+ "result": null
+}
