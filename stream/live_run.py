@@ -609,6 +609,7 @@ def main():
             except Exception as e:
                 print("GAME FAILED to start (%s) -> stories" % e, flush=True)
                 game = None
+    gstate = seed_from_status(load_gift_state())
     sc = Scene()
     sc.session_diamonds = int(gstate.get("diamonds") or 0)
     sc.gifters = {k: int(v) for k, v in (gstate.get("gifters") or {}).items()}
@@ -618,7 +619,6 @@ def main():
         print(f"bank {cat}: {len(bank.clips.get(cat, []))} clips", flush=True)
     mixer = Mixer()
     sfxmix = Sfx()
-    gstate = seed_from_status(load_gift_state())
 
     def say_name(user, gname, count, streak_n=0):
         """Say the gifter's own name out loud, made on the spot for this gift only."""
