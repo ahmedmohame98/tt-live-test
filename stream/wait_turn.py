@@ -66,9 +66,10 @@ def main():
             if target:
                 st = run_status(target)
                 if st in ("completed", None):
-                    if not busy(exclude=(target,)):
-                        print("yes", flush=True)
-                        return
+                    # only the run we were told to replace matters: another warm successor
+                    # waiting in the same gap must not block us (that cost 5 minutes today)
+                    print("yes", flush=True)
+                    return
                 errs = 0
             else:
                 if not busy():
