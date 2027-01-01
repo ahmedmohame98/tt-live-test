@@ -54,6 +54,7 @@ jobs:
           SELF_RUN_ID: ${{ github.run_id }}
           WAIT_FOR: ${{ github.event.client_payload.wait_for }}
           EVENT_NAME: ${{ github.event_name }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
         run: |
           R=$(python3 stream/wait_turn.py | tail -1)
           echo "guard says: $R"

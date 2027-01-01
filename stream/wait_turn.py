@@ -13,6 +13,7 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
 SELF = str(os.environ.get("SELF_RUN_ID") or "")
 WAIT_FOR = str(os.environ.get("WAIT_FOR") or "").strip()
 EVENT = os.environ.get("EVENT_NAME", "")
+ISSUE_TITLE = (os.environ.get("ISSUE_TITLE") or "").lower()
 MAX_WAIT = int(os.environ.get("MAX_WAIT") or 1200)
 H = {"Authorization": "Bearer " + TOK, "Accept": "application/vnd.github+json", "User-Agent": "guard"}
 
@@ -48,6 +49,10 @@ def busy(exclude=()):
 
 
 def main():
+    # an issue titled with [open] means: open a room now, do not wait for the live run
+    if EVENT == "issues" and "[open]" in ISSUE_TITLE:
+        print("yes", flush=True)
+        return
     if EVENT in ("schedule", "workflow_dispatch"):
         b = busy()
         print("yes" if not b else "no", flush=True)
