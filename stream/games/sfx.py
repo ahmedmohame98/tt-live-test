@@ -50,6 +50,10 @@ def _build():
     _cache["shoot"] = _tone(880, 0.05, "square", 0.14, decay=9)
     _cache["boom"] = _noise(0.16, 0.28, 0.22, 5.0)
     _cache["step"] = _tone(150, 0.03, "square", 0.07, decay=8)
+    # the runner: very light, so they sit under the voice and never nag
+    _cache["hop"] = _tone(300, 0.055, "tri", 0.11, decay=6.0)
+    _cache["tick"] = _tone(900, 0.028, "sine", 0.075, decay=9.0)
+    _cache["lvl"] = _seq([523, 659, 784], 0.07, "sine", 0.13)
 
 
 def get(name):

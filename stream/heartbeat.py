@@ -20,6 +20,15 @@ def gift_state():
         return {}
 
 
+def best_score():
+    """The runner's record, carried in status.json so it survives a restart."""
+    try:
+        with open(os.path.join(LOGS, "best_score.json"), encoding="utf-8") as f:
+            return int(json.load(f).get("best", 0))
+    except Exception:
+        return 0
+
+
 def lines(name):
     try:
         with open(os.path.join(LOGS, name), encoding="utf-8") as f:
@@ -168,6 +177,7 @@ def push():
         "chat_lines": lines("chat.log"),
         "metrics": metrics(),
         "gift_state": gift_state(),
+        "best_score": best_score(),
         "audio": audio(),
         "audio_broadcast": broadcast_audio(),
         "tiktok": tiktok_stats(),

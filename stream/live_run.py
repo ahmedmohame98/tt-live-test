@@ -211,6 +211,29 @@ def save_gift_state(st):
         pass
 
 
+def seed_game_best(game):
+    """A record that resets every job is not a record: the best score a game shows is
+    carried in status.json, so the next room starts with it already on screen."""
+    if game is None or not hasattr(game, "best"):
+        return
+    try:
+        url = "https://raw.githubusercontent.com/%s/main/status.json" % os.environ.get(
+            "GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
+        with urllib.request.urlopen(url, timeout=10) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        b = int(d.get("best_score") or 0)
+    except Exception as e:
+        print("best seed: no status.json (%r)" % (e,), flush=True)
+        return
+    if b > int(getattr(game, "best", 0) or 0):
+        game.best = b
+        try:
+            game._save_best()
+        except Exception:
+            pass
+        print("BEST seeded %d" % b, flush=True)
+
+
 def seed_from_status(st):
     """A new room, a new job: pick the running totals back up from the status.json the
     previous job left behind, so the day's total and the board do not start at zero."""
@@ -645,13 +668,16 @@ def main():
     if a.game:
         from games import tetris as _tetris
         from games import dino as _dino
-        GAMES = {"tetris": _tetris.Tetris, "dino": _dino.Dino}
+        from games import dinohack as _dinohack
+        GAMES = {"tetris": _tetris.Tetris, "dino": _dino.Dino,
+                 "dinohack": _dinohack.DinoHack}
         cls = GAMES.get(a.game)
         if cls is None:
             print("unknown game %r, falling back to stories" % a.game, flush=True)
         else:
             try:
                 game = cls(W, H, rng=random.Random())
+                seed_game_best(game)
                 game.update(1.0 / FPS)
                 surf = pygame.Surface((W, H))
                 gsurf = pygame.Surface((W, H))
