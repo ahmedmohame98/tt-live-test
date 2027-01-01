@@ -12,9 +12,11 @@ sys.path.insert(0, HERE)
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 import pygame
-from live_scene import Scene, W, H, FPS, SR, parse_cell
+from live_scene import Scene, W, H, FPS, SR, parse_cell, tts_pcm
 
 CHAT_BAND = 300          # bottom strip that holds the real chat and our reply
+GIFTBAR = 120            # bottom strip of the game: session gift goal + the top three gifters
+GIFT_CATALOG = {}        # giftId -> {name, diamonds} straight from the room's own gift list
 from games import sfx
 
 BANK = os.path.join(HERE, "clips")
@@ -161,6 +163,26 @@ def greet_cat(name):
     if n[-1] in "اوي":
         return "male"
     return "neutral"
+
+
+def gift_info(ev):
+    """Real name and diamond price of one gift: what the message itself carried, else the
+    room's own catalogue entry for that id. Never a guess."""
+    gid = str(ev.get("giftId") or "")
+    name = (ev.get("gift") or "").strip()
+    try:
+        diamonds = int(ev.get("diamonds") or 0)
+    except Exception:
+        diamonds = 0
+    cat = GIFT_CATALOG.get(gid) or {}
+    if not name:
+        name = (cat.get("name") or "").strip()
+    if not diamonds:
+        try:
+            diamonds = int(cat.get("diamonds") or 0)
+        except Exception:
+            diamonds = 0
+    return name or ("هدية " + gid if gid else "هدية"), diamonds
 
 
 def load_pcm(path):
@@ -513,6 +535,7 @@ def main():
                 surf = pygame.Surface((W, H))
                 gsurf = pygame.Surface((W, H))
                 band_on = False
+                gh_now = -1
                 print("GAME %s" % a.game, flush=True)
             except Exception as e:
                 print("GAME FAILED to start (%s) -> stories" % e, flush=True)
@@ -523,6 +546,26 @@ def main():
         print(f"bank {cat}: {len(bank.clips.get(cat, []))} clips", flush=True)
     mixer = Mixer()
     sfxmix = Sfx()
+
+    def say_name(user, gname, count):
+        """Say the gifter's own name out loud, made on the spot for this gift only."""
+        if os.environ.get("GIFT_VOICE", "1") != "1":
+            return
+
+        def run():
+            try:
+                path = "/tmp/gift_voice_%d.wav" % int(time.time() * 1000)
+                txt = "شكراً %s على الهدية" % user
+                tts_pcm(txt, path)
+                mixer.push(load_pcm(path))
+                log("gifts.log", "  voice ok: %s" % txt)
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+            except Exception as e:
+                log("gifts.log", "  voice failed: %r" % (e,))
+        threading.Thread(target=run, daemon=True).start()
     bed = sfx.Bed() if game is not None else None
 
     ar, aw = os.pipe()
@@ -745,6 +788,11 @@ def main():
                 if ev.get("ev") in ("follow", "social") and ev.get("action") in ("1", 1, "follow", None):
                     metrics["follows"] += 1
                 continue
+            if kind == "catalog":
+                for gid, g in (ev.get("gifts") or {}).items():
+                    GIFT_CATALOG[str(gid)] = g
+                log("gifts.log", "catalog %d gifts (message says %s)" % (len(GIFT_CATALOG), ev.get("n")))
+                continue
             if kind == "status":
                 print("CHAT", ev.get("msg"), ev.get("roomId"), flush=True)
                 log("chat.log", "status: %s %s" % (ev.get("msg"), ev.get("roomId") or ""))
@@ -771,8 +819,28 @@ def main():
             elif kind == "gift":
                 stats["gifts"] += 1
                 metrics["gifts"] += 1
-                sc.gifts += 1
-                log("gifts.log", "%s | gift=%s | clip_pending" % (user, ev.get("giftId") or ""))
+                gname, gval = gift_info(ev)
+                gcount = max(1, int(ev.get("count") or 1))
+                total = gval * gcount
+                sc.gift_event(now, user, gname, gcount, gval)
+                log("gifts.log", "%s | gift=%s | diamonds=%d | count=%d | total=%d | id=%s | repeatEnd=%s" % (
+                    user, gname, gval, gcount, total, ev.get("giftId") or "", ev.get("repeatEnd")))
+                # a real gift changes the real game, sized by what it is actually worth
+                if game is not None:
+                    try:
+                        if total >= 100:
+                            game.chaos(30.0)
+                            effect = "chaos30"
+                        elif total >= 10:
+                            game.gift_clear()
+                            effect = "clear_row"
+                        else:
+                            game.gift_drop()
+                            effect = "drop"
+                        log("gifts.log", "  effect=%s" % effect)
+                    except Exception as e:
+                        log("gifts.log", "  effect failed: %r" % (e,))
+                say_name(user, gname, gcount)
                 sc.add(now, "join", user)
                 if not mixer.busy() and now - last_clip_end > 5:
                     for c in ("compl", "generic", "neutral"):
@@ -848,9 +916,9 @@ def main():
                         last_clip_end = now
         if sc.xo.winner and now - sc.xo.last_move > 8:
             sc.xo.reset(now)
-        if sc.gifts >= sc.goal:
-            log("challenges.log", "goal reached gifts=%d goal=%d" % (sc.gifts, sc.goal))
-            sc.goal = sc.gifts + 10
+        if sc.session_diamonds >= sc.goal_diamonds:
+            log("challenges.log", "goal reached diamonds=%d goal=%d" % (sc.session_diamonds, sc.goal_diamonds))
+            sc.goal_diamonds = sc.session_diamonds + 300
             if not mixer.busy():
                 if play_clip(mixer, bank, "challenge", now, "goal_reached", stats):
                     last_clip_end = now
@@ -921,15 +989,19 @@ def main():
                 for ev in game.update(1.0 / FPS):
                     sfxmix.push(sfx.get(ev))
                 want = sc.has_chat(now)
-                if want != band_on:
+                gh = H - GIFTBAR - (CHAT_BAND if want else 0)
+                if want != band_on or gh != gh_now:
                     band_on = want
-                    gh = H - CHAT_BAND if band_on else H
+                    gh_now = gh
                     game.resize(W, gh)
                     gsurf = pygame.Surface((W, gh))
+                sc.bottom_reserved = H - gh
                 game.draw(gsurf)
                 surf.blit(gsurf, (0, 0))
+                sc.draw_giftbar(surf, now, gh, GIFTBAR)
                 if band_on:
                     sc.draw_chat_band(surf, now, H - CHAT_BAND, CHAT_BAND)
+                sc.draw_gift_toast(surf, now)
                 frame = surf
             except Exception as e:
                 print("GAME CRASHED (%s) -> stories" % e, flush=True)

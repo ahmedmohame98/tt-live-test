@@ -174,6 +174,7 @@ class Tetris:
         self.fall_t = 0.0
         self.soft = False
         self.plan = None
+        self.chaos_t = 0.0
         self.spawn()
 
     def _next_piece(self):
@@ -251,6 +252,11 @@ class Tetris:
             self.plan = self.best_move()
         speed = max(0.034, 0.72 - 0.048 * (self.level - 6))
         adelay = max(0.028, 0.100 - 0.008 * (self.level - 6))
+        if self.chaos_t > 0:
+            # a big real gift: 30 seconds where everything falls almost three times as fast
+            self.chaos_t = max(0.0, self.chaos_t - dt)
+            speed *= 0.4
+            adelay *= 0.6
         self.action_t += dt
         if self.action_t >= adelay:
             self.action_t = 0.0
@@ -280,6 +286,36 @@ class Tetris:
                 ev += self.lock()
                 break
         return ev
+
+    # ---------- gift effects (only ever called for a real gift event) ----------
+    def gift_drop(self):
+        """Small gift: the piece is slammed straight down and locked where it lands."""
+        if self.over or not self.cur:
+            return
+        while not self.collides(self.cur["cells"], self.cur["x"], self.cur["y"] + 1):
+            self.cur["y"] += 1
+        self.lock()
+
+    def gift_clear(self):
+        """Mid gift: the lowest filled row is cleared for the gifter."""
+        if self.over:
+            return
+        rows = [r for r in range(ROWS) if any(self.board[r])]
+        if not rows:
+            return
+        r = rows[-1]
+        del self.board[r]
+        self.board.insert(0, [0] * COLS)
+        self.lines += 1
+        self.score += 100 * self.level
+        self.flash = [(r, 0.22)]
+        lvl = 6 + self.lines // 5
+        if lvl > self.level:
+            self.level = lvl
+
+    def chaos(self, seconds=30.0):
+        """Big gift: thirty seconds of chaos, the stack starts racing."""
+        self.chaos_t = max(self.chaos_t, float(seconds))
 
     def lock(self):
         ev = ["lock"]
@@ -346,6 +382,9 @@ class Tetris:
         # frame
         fr = pygame.Rect(self.bx - 10, self.by - 10, COLS * self.cell + 20, ROWS * self.cell + 20)
         pygame.draw.rect(surf, (9, 12, 24), fr, border_radius=18)
+        if self.chaos_t > 0:
+            glow = 2 + int(3 * abs(math.sin(self.t * 6)))
+            pygame.draw.rect(surf, MAG, fr.inflate(12, 12), 4 + glow, border_radius=20)
         pygame.draw.rect(surf, CYAN, fr, 4, border_radius=18)
         for r in range(ROWS):
             for c in range(COLS):

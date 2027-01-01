@@ -2,3 +2,4 @@ numpy
 pygame
 arabic-reshaper
 python-bidi
+edge-tts
