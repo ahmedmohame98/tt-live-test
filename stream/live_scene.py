@@ -231,6 +231,7 @@ class Scene:
         self.session_diamonds = 0
         self.goal_diamonds = int(os.environ.get("GIFT_GOAL", "300"))
         self.bottom_reserved = 0         # pixels at the bottom the game must not cover
+        self.control = None              # a real big gifter is choosing the next move
         self.f_gift = pygame.font.Font(F_ARB, 40)
         self.f_min = pygame.font.Font(F_AR, 26)
         self.f_min_lat = pygame.font.Font(FD + "LiberationSans-Bold.ttf", 26)
@@ -459,9 +460,16 @@ class Scene:
             fw = max(24, int(bar.width * min(1.0, self.session_diamonds / self.goal_diamonds)))
             pygame.draw.rect(surf, (255, 214, 102), (bar.x, bar.y, fw, bar.height), border_radius=14)
         pygame.draw.rect(surf, (58, 76, 108), bar, 2, border_radius=14)
-        # left: the thank-you for the newest real gift, under the goal so it never covers the board
+        # left: whoever is choosing the next move right now, else the thank-you for the newest gift
+        c = self.control
+        if c is not None and t < c["until"]:
+            left = int(c["until"] - t)
+            self.blit_row(surf, "شكراً %s - بيختار عمود 1-10 (%d)" % (c["user"][:14], left),
+                          492, y0 + 84, (120, 255, 160), self.f_med, self.f_med_lat)
+        elif c is not None:
+            self.control = None
         g = self.gift
-        if g is not None and (t - g["t"]) < 9.0:
+        if g is not None and (t - g["t"]) < 9.0 and self.control is None:
             head = "شكراً " + g["user"][:18]
             what = g["name"] if g["count"] <= 1 else "%s ×%d" % (g["name"], g["count"])
             line = head + ("  " + what if what else "")

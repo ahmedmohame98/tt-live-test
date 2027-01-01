@@ -15,6 +15,8 @@ import pygame
 from live_scene import Scene, W, H, FPS, SR, parse_cell, tts_pcm
 
 CHAT_BAND = 300          # bottom strip that holds the real chat and our reply
+CONTROL_MIN = 50         # diamonds that buy the next move
+CONTROL_SECS = 15.0      # how long the gifter has to pick a column
 GIFTBAR = 140            # bottom strip of the game: session gift goal + the top three gifters
 GIFT_CATALOG = {}        # giftId -> {name, diamonds} straight from the room's own gift list
 from games import sfx
@@ -841,6 +843,14 @@ def main():
                     except Exception as e:
                         log("gifts.log", "  effect failed: %r" % (e,))
                 say_name(user, gname, gcount)
+                # a big enough real gift hands the next move to the person who paid for it
+                if total >= CONTROL_MIN and game is not None and hasattr(game, "pause_for_control"):
+                    try:
+                        game.pause_for_control(CONTROL_SECS)
+                        sc.control = {"user": user, "until": now + CONTROL_SECS}
+                        log("gifts.log", "  control: %s picks the next column for %ds" % (user, int(CONTROL_SECS)))
+                    except Exception as e:
+                        log("gifts.log", "  control failed: %r" % (e,))
                 sc.add(now, "join", user)
                 if not mixer.busy() and now - last_clip_end > 5:
                     for c in ("compl", "generic", "neutral"):
@@ -861,6 +871,17 @@ def main():
                     metrics["comments"] += 1
                     log("comments.log", "%s | %s" % (user, txt))
                     sc.add(now, "chat", user, txt, (167, 139, 250))
+                    # a gifter who bought the next move: their number picks the column
+                    if (sc.control is not None and now < sc.control["until"]
+                            and user.lower() == sc.control["user"].lower()):
+                        digits = "".join(ch for ch in txt if ch.isdigit())
+                        if digits:
+                            col = int(digits[:2])
+                            if 1 <= col <= 10:
+                                ok = game is not None and game.place_in_column(col - 1)
+                                log("gifts.log", "  control pick: %s -> column %d %s" % (user, col, "ok" if ok else "rejected"))
+                                sc.control = None
+                                continue
                     cell = parse_cell(txt)
                     rep = reply_for(user, txt, cell)
                     # someone else spoke: if a human in the chat is answering, stay out of it
