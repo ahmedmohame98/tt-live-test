@@ -20,6 +20,35 @@ def gift_state():
         return {}
 
 
+def room_gap():
+    """When the last room closed and when this one opened, with the gap between them.
+    The owner asked for the number: no gap may ever reach thirty minutes."""
+    out = {}
+    try:
+        with open(os.path.join(LOGS, "supervisor.log"), encoding="utf-8") as f:
+            lines = f.readlines()
+    except Exception:
+        return out
+    import re
+    last_start = None
+    last_exit = None
+    for l in lines:
+        m = re.search(r"^(\S+) room=(\d+) start \(downtime_before=(\d+)s", l)
+        if m:
+            last_start = (m.group(1), m.group(2), int(m.group(3)))
+        m2 = re.search(r"^(\S+) runner exited rc=(-?\d+) after (\d+)s", l)
+        if m2:
+            last_exit = (m2.group(1), int(m2.group(3)))
+    if last_start:
+        out["room_opened_at"] = last_start[0]
+        out["room_id"] = last_start[1]
+        out["gap_s"] = last_start[2]
+    if last_exit:
+        out["last_runner_exit_at"] = last_exit[0]
+        out["last_runner_ran_s"] = last_exit[1]
+    return out
+
+
 def rooms_opened():
     """How many rooms this job opened, and how many times it failed to open one. One room
     per job is the target; anything above that is the bug the owner saw."""
@@ -256,6 +285,7 @@ def push():
         "viewers_marks": viewers_marks(),
         "job": job_span(),
         "rooms": rooms_opened(),
+        "gap": room_gap(),
         "audio": audio(),
         "audio_broadcast": broadcast_audio(),
         "tiktok": tiktok_stats(),
