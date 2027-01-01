@@ -1,31 +1,26 @@
 {
- "run_id": "53034980580",
- "updated": "2027-01-01T01:50:46Z",
- "room": "2138324717584515176",
+ "run_id": "53073830162",
+ "updated": "2027-01-01T02:11:25Z",
+ "room": "",
  "joins": 0,
  "comments": 0,
  "gifts": 0,
- "clips": 1043,
+ "clips": 0,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "RUNNING",
-  "heartbeat 200",
-  "CHAT connected 2138324717584515176",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200"
+  "2027-01-01T02:11:25+00:00 JOB START max=19500s host=runnervmdxvd2"
  ],
  "chat_tail": [],
  "viewers": "",
  "likes": 0,
+ "events": 0,
+ "chat_lines": 0,
+ "metrics": {},
  "tiktok": {
-  "error": "empty response (blocked or rate limited)"
+  "room_id": "7725573240290724615",
+  "status": 2,
+  "enter_count": 7,
+  "user_count": 1
  }
 }
