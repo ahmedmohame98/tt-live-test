@@ -760,8 +760,12 @@ def main():
            "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", f"pipe:{ar}",
            "-vf", ("scale=720:1280:flags=fast_bilinear" if a.light else "null"),
            "-c:v", "libx264", "-preset", ("ultrafast" if a.light else "veryfast"), "-tune", "zerolatency",
-           "-b:v", ("1500k" if a.light else "3200k"), "-maxrate", ("1500k" if a.light else "3200k"),
-           "-bufsize", ("3000k" if a.light else "6400k"), "-g", str(FPS * 2), "-pix_fmt", "yuv420p",
+           # a full vertical 1080x1920 at 30fps with a dinosaur running across the frame
+           # needs real bitrate: 3.2 Mbps left visible blocking around fast motion
+           "-b:v", ("1500k" if a.light else "4500k"), "-maxrate", ("1500k" if a.light else "4500k"),
+           "-bufsize", ("3000k" if a.light else "9000k"),
+           "-x264-params", "nal-hrd=cbr:force-cfr=1",
+           "-g", str(FPS * 2), "-pix_fmt", "yuv420p", "-r", str(FPS),
            "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-f", "flv", target]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, pass_fds=(ar,))
