@@ -109,8 +109,9 @@ def viewers_marks():
         return {}
     t0 = rows[0][0]
     def at(minute):
+        target = _plus(t0, minute)
         for ts, v in rows:
-            if ts >= t0[:14] + "%02d" % 0 and ts[11:16] >= _plus(t0, minute):
+            if ts[11:16] >= target:
                 return v
         return rows[-1][1]
     return {"lines": len(rows),
