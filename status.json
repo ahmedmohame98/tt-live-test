@@ -1,50 +1,31 @@
 {
- "run_id": "53073830162",
- "updated": "2027-01-01T07:11:42Z",
- "room": "2138326009749176424",
+ "run_id": "53106773167",
+ "updated": "2027-01-01T07:36:34Z",
+ "room": "",
+ "chat_room": "",
  "joins": 0,
  "comments": 0,
  "gifts": 0,
- "clips": 696,
+ "clips": 0,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank generic: 6 clips",
-  "RUNNING",
-  "CHAT connected 2138326009749176424",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200"
+  "2027-01-01T07:36:34+00:00 JOB START max=19500s host=runnervmdxvd2"
  ],
- "chat_tail": [
-  "2027-01-01T02:11:32 | status: connected 2138326009749176424"
- ],
+ "chat_tail": [],
+ "events_tail": [],
+ "joins_tail": [],
+ "clips_tail": [],
  "viewers": "",
  "likes": 0,
  "events": 0,
- "chat_lines": 1,
- "metrics": {
-  "room": "2138326009749176424",
-  "game": "tetris",
-  "started": "2027-01-01T02:11:29",
-  "entries": 0,
-  "peak": 0,
-  "comments": 0,
-  "gifts": 0,
-  "likes": 0,
-  "follows": 0,
-  "updated": "2027-01-01T07:11:36Z"
+ "chat_lines": 0,
+ "metrics": {},
+ "audio": {},
+ "audio_broadcast": {
+  "skipped": "no room yet"
  },
  "tiktok": {
-  "room_id": "7725655923796019986",
-  "status": 2,
-  "enter_count": 197,
-  "user_count": 5
+  "error": "empty response (blocked or rate limited)"
  }
 }
