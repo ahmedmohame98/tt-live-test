@@ -121,6 +121,13 @@ def broadcast_audio():
         return {"error": str(e)[:100]}
 
 
+def chat_room():
+    try:
+        return open(os.path.join(LOGS, "chat_room")).read().strip()
+    except Exception:
+        return ""
+
+
 def room():
     try:
         return open(os.path.join(LOGS, "current_room")).read().strip()
@@ -133,6 +140,7 @@ def push():
         "run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "room": room(),
+        "chat_room": chat_room(),
         "joins": lines("joins.log"),
         "comments": lines("comments.log"),
         "gifts": lines("gifts.log"),

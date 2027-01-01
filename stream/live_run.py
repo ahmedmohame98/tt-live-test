@@ -377,6 +377,49 @@ def play_any(mixer, bank, cats, now, reason, stats):
     return c[0]
 
 
+_STOP = threading.Event()
+
+
+def stop_flag():
+    return _STOP.is_set()
+
+
+def tiktok_room_id(stream_id, wait=240):
+    """The Streamlabs stream id we publish with is NOT a TikTok room id: a connector pointed
+    at it connects but never receives a single event (no joins, no comments). Ask the public
+    API for the real room id of the live room, retrying while the stream comes up. A room is
+    only accepted when it is live and started in the last 15 minutes, so a handoff cannot
+    leave us listening to the room that is being replaced."""
+    url = "https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=ahmed_m_rg"
+    deadline = time.time() + wait
+    fresh = ""
+    while time.time() < deadline and not stop_flag():
+        try:
+            raw = subprocess.run(["curl", "-s", "--max-time", "10", "-A", "Mozilla/5.0",
+                                  "-H", "Referer: https://www.tiktok.com/@ahmed_m_rg/live", url],
+                                 capture_output=True, text=True, timeout=20).stdout
+            d = json.loads(raw).get("data") or {}
+            lr = d.get("liveRoom") or {}
+            rid = str((d.get("user") or {}).get("roomId") or "")
+            sid = str(lr.get("streamId") or "")
+            st = int(lr.get("startTime") or 0)
+            live = rid.isdigit() and lr.get("status") == 2
+            # exact match: this live room is the stream we are publishing
+            if live and sid and sid == str(stream_id):
+                return rid
+            # api without a streamId field: accept a room that started in the last 15 min
+            if live and not sid and st and (time.time() - st) < 900:
+                fresh = rid
+        except Exception:
+            pass
+        time.sleep(8)
+    if fresh:
+        log("chat.log", "chat room %s (fresh start, no streamId in api)" % fresh)
+        return fresh
+    log("chat.log", "WARNING could not resolve the tiktok room id for stream %s" % stream_id)
+    return fallback
+
+
 def chat_thread(room_id, q, stop):
     delay = 30
     while not stop.is_set():
@@ -545,10 +588,21 @@ def main():
 
     q = queue.Queue()
     if a.room_id and not a.demo:
-        threading.Thread(target=chat_thread, args=(a.room_id, q, stop), daemon=True).start()
+        def chat_start():
+            rid = tiktok_room_id(a.room_id)
+            try:
+                with open(os.path.join(LOGDIR, "chat_room"), "w", encoding="utf-8") as f:
+                    f.write(rid)
+            except Exception:
+                pass
+            log("chat.log", "chat room %s (stream id %s)" % (rid, a.room_id))
+            print("CHAT ROOM %s" % rid, flush=True)
+            chat_thread(rid, q, stop)
+        threading.Thread(target=chat_start, daemon=True).start()
 
     def shutdown(*_):
         stop.set()
+        _STOP.set()
         # close the video pipe first so ffmpeg can flush and write its trailer,
         # then give it a moment before forcing it down
         try:
