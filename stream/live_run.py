@@ -84,6 +84,9 @@ CATS = {
 # topics never butt up together. advice/neutral lines (fl/f) are rare: one per cycle.
 CYCLE = ["hook", "story", "question", "story", "question", "story", "neutral"]
 CTA_EVERY = 240.0
+# the owner's rule: the voice only answers a real event, and it never turns into a loop.
+GREET_MIN_GAP = 45.0     # at most one greeting every 45 seconds, however many people join
+QUIET_AFTER = 120.0      # no real event for two minutes: stay silent
 # every 4th story slot plays the older stories, so the new 12 never loop back to back
 STORY_OLD_EVERY = 4
 REPLY_FALLBACK = ("reply", "generic", "compl", "filler")
@@ -851,6 +854,7 @@ def main():
     last_free = -900.0
     last_filler = -900.0
     last_cta = 0.0
+    last_greet = -999.0
     last_was_story = False
     cyc_i = 0
     story_slot = [0]
@@ -951,10 +955,14 @@ def main():
                 if now - seen.get(user, -999) > 300:
                     seen[user] = now
                     sc.add(now, "join", user)
-                    if not mixer.busy() and now - last_clip_end > 5:
+                    # a greeting is for a room with people in it, at most once every 45s:
+                    # a stream of joins must not turn into the same line over and over
+                    if (now - last_greet >= GREET_MIN_GAP and (sc.real_viewers or 0) >= 1
+                            and not mixer.busy() and now - last_clip_end > 5):
                         for c in ("greet", "generic", "neutral"):
                             if play_clip(mixer, bank, c, now, "join:" + user, stats):
                                 last_clip_end = now
+                                last_greet = now
                                 break
             elif kind == "gift":
                 stats["gifts"] += 1
@@ -1022,7 +1030,8 @@ def main():
                 stats["likes"] = stats.get("likes", 0) + 1
                 metrics["likes"] += 1
                 log("likes.log", "count=%s" % (ev.get("count") or ""))
-                if not mixer.busy() and now - last_clip_end > 5 and random.random() < 0.35:
+                if ((sc.real_viewers or 0) >= 1 and not mixer.busy()
+                        and now - last_clip_end > 5 and random.random() < 0.35):
                     if play_clip(mixer, bank, "compl", now, "like", stats):
                         last_clip_end = now
             elif kind == "chat":
