@@ -15,7 +15,9 @@ import pygame
 from live_scene import Scene, W, H, FPS, SR, parse_cell, tts_pcm
 
 CHAT_BAND = 300          # bottom strip that holds the real chat and our reply
-CONTROL_MIN = 50         # diamonds that buy the next move
+# a gift below this does nothing on screen and says nothing: the owner's floor
+GIFT_MIN = int(os.environ.get("GIFT_MIN_DIAMONDS", "100"))
+CONTROL_MIN = 100        # diamonds that buy the next move
 CONTROL_SECS = 15.0      # how long the gifter has to pick a column
 
 
@@ -978,6 +980,12 @@ def main():
                         log("gifts.log", "  effect=%s" % effect)
                     except Exception as e:
                         log("gifts.log", "  effect failed: %r" % (e,))
+                if total < GIFT_MIN:
+                    # under the owner's floor: counted in the day total, but no thanks, no
+                    # voice, no effect, no streak - it just passes
+                    log("gifts.log", "  under floor (%d < %d): no reply" % (total, GIFT_MIN))
+                    sc.add(now, "join", user)
+                    continue
                 # the same viewer again inside a minute keeps their streak alive
                 prev_n, prev_t = streaks.get(user, (0, -999.0))
                 streak_n = prev_n + 1 if now - prev_t <= 60.0 else 1
