@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Live scene over the user's neon-room background: chat + greeting + subtle motion."""
-import os, re, sys, math, wave, subprocess, random, argparse, json, asyncio, re
+import os, re, sys, math, wave, subprocess, random, argparse, json, asyncio
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -234,6 +234,8 @@ class Scene:
         self.f_gift = pygame.font.Font(F_ARB, 40)
         self.f_min = pygame.font.Font(F_AR, 26)
         self.f_min_lat = pygame.font.Font(FD + "LiberationSans-Bold.ttf", 26)
+        self.f_med = pygame.font.Font(F_ARB, 30)
+        self.f_med_lat = pygame.font.Font(FD + "LiberationSans-Bold.ttf", 30)
 
     def load_bg(self):
         img = pygame.image.load(self.img_path)
@@ -336,6 +338,15 @@ class Scene:
                 img.set_alpha(alpha)
             surf.blit(img, (right_x - img.get_width(), y))
             return
+        if not re.search(r"[A-Za-z0-9]", text):
+            # a line that is all Arabic: reshape and reorder it as one piece, the way the
+            # font expects, so every join and every mark lands where it belongs
+            img = f_ar.render(ar(text), True, color)
+            if alpha < 255:
+                img = img.copy()
+                img.set_alpha(alpha)
+            surf.blit(img, (right_x - img.get_width(), y))
+            return
         space = f_ar.size(" ")[0]
         x = right_x
         for tok, is_ar in self._runs(text):
@@ -348,7 +359,7 @@ class Scene:
             surf.blit(img, (x, y))
             x -= space
 
-    def blit_row(self, surf, text, right_x, y, color, f_ar=None, f_lat=None):
+    def blit_row(self, surf, text, right_x, y, color, f_ar=None, f_lat=None, alpha=255):
         """One compact row, right aligned: every chunk is cropped to its own ink and the
         chunks share one baseline. The Arabic font's line box is twice its glyph height, so
         three rows only fit in the strip if the empty part of the box is dropped."""
@@ -358,7 +369,7 @@ class Scene:
         if not text:
             return
         base = max(f_ar.get_ascent(), f_lat.get_ascent())
-        sp = int(f_ar.size(" ")[0] * 0.7)
+        sp = f_ar.size(" ")[0]
         x = right_x
         runs = self._runs(text) if self.AR_CHARS.search(text) else [[text, False]]
         for tok, is_ar in runs:
@@ -367,7 +378,11 @@ class Scene:
             ink = full.get_bounding_rect()
             if ink.width <= 0:
                 continue
-            piece = full.subsurface(ink).copy()
+            # crop the empty top and bottom only: cropping the sides would eat the space
+            # between words and the words would run into each other
+            piece = full.subsurface((0, ink.top, full.get_width(), max(1, ink.height))).copy()
+            if alpha < 255:
+                piece.set_alpha(alpha)
             x -= piece.get_width()
             # every chunk shares one baseline: its own ascent is what puts it there
             surf.blit(piece, (x, y + base - f.get_ascent() + ink.top))
@@ -382,6 +397,8 @@ class Scene:
         f_lat = f_lat or self.f_lat
         if not self.AR_CHARS.search(text):
             return f_lat.size(text)[0]
+        if not re.search(r"[A-Za-z0-9]", text):
+            return f_ar.size(ar(text))[0]
         sp = f_ar.size(" ")[0]
         tot = 0
         for tok, is_ar in self._runs(text):
@@ -427,57 +444,44 @@ class Scene:
     def top_gifters(self, n=3):
         return sorted(self.gifters.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
 
-    def draw_giftbar(self, surf, t, y0, h=120):
-        """Bottom strip of the game: progress towards this session's gift goal and the three
-        viewers who really have sent the most. Empty on a quiet session, and it says so."""
+    def draw_giftbar(self, surf, t, y0, h=140):
+        """Bottom strip of the game: this session's gift goal, the thank-you for the newest
+        real gift, and the three viewers who really sent the most. Everything here comes
+        from real gift events; on a quiet session it says so."""
         surf.blit(panel((W, h), (6, 9, 18, 236), (44, 74, 116), 0, 2), (0, y0))
         pygame.draw.line(surf, (44, 74, 116), (0, y0), (W, y0), 2)
-        # goal, left half: the numbers above the bar they belong to
-        self.blit_line(surf, "هدف الجلسة  %d / %d" % (self.session_diamonds, self.goal_diamonds),
-                       492, y0 + 16, (255, 214, 102), 255)
-        bar = pygame.Rect(30, y0 + 62, 462, 32)
-        pygame.draw.rect(surf, (16, 22, 38), bar, border_radius=13)
+        # left: the goal and its bar
+        self.blit_row(surf, "هدف الجلسة  %d / %d" % (self.session_diamonds, self.goal_diamonds),
+                      492, y0, (255, 214, 102), self.f_med, self.f_med_lat)
+        bar = pygame.Rect(30, y0 + 54, 462, 26)
+        pygame.draw.rect(surf, (16, 22, 38), bar, border_radius=14)
         if self.goal_diamonds > 0 and self.session_diamonds > 0:
-            fw = max(22, int(bar.width * min(1.0, self.session_diamonds / self.goal_diamonds)))
-            pygame.draw.rect(surf, (255, 214, 102), (bar.x, bar.y, fw, bar.height), border_radius=13)
-        pygame.draw.rect(surf, (58, 76, 108), bar, 2, border_radius=13)
-        pygame.draw.line(surf, (44, 74, 116), (524, y0 + 16), (524, y0 + h - 16), 2)
-        # the three viewers who really sent the most: name on the right, diamonds in their
-        # own column so the two never get read into each other
+            fw = max(24, int(bar.width * min(1.0, self.session_diamonds / self.goal_diamonds)))
+            pygame.draw.rect(surf, (255, 214, 102), (bar.x, bar.y, fw, bar.height), border_radius=14)
+        pygame.draw.rect(surf, (58, 76, 108), bar, 2, border_radius=14)
+        # left: the thank-you for the newest real gift, under the goal so it never covers the board
+        g = self.gift
+        if g is not None and (t - g["t"]) < 9.0:
+            head = "شكراً " + g["user"][:18]
+            what = g["name"] if g["count"] <= 1 else "%s ×%d" % (g["name"], g["count"])
+            line = head + "  " + what
+            while self.line_w(line, self.f_med, self.f_med_lat) > 462 and len(what) > 4:
+                what = what[:-1]
+                line = head + "  " + what
+            a = int(245 * min(1.0, (t - g["t"]) / 0.2, (9.0 - (t - g["t"])) / 0.6))
+            self.blit_row(surf, line, 492, y0 + 84, (255, 214, 102), self.f_med, self.f_med_lat, a)
+        elif g is not None:
+            self.gift = None
+        pygame.draw.line(surf, (44, 74, 116), (524, y0 + 14), (524, y0 + h - 14), 2)
+        # right: the three viewers who really sent the most
         top = self.top_gifters(3)
         if not top:
-            self.blit_row(surf, "لسه مفيش هدايا في الجلسة دي", 1046, y0 + 44, (120, 134, 160))
+            self.blit_row(surf, "لسه مفيش هدايا في الجلسة دي", 1046, y0 + 50, (120, 134, 160))
             return
-        yy = y0 + 6
+        yy = y0 + 14
         for i, (name, val) in enumerate(top, 1):
-            self.blit_row(surf, "%d. %s" % (i, name[:16]), 1046, yy, (238, 244, 255))
-            self.blit_row(surf, str(val), 700, yy, (255, 214, 102))
+            self.blit_row(surf, "%d. %s - %d" % (i, name[:16], val), 1046, yy, (238, 244, 255))
             yy += 36
-
-    def draw_gift_toast(self, surf, t):
-        """The thank-you for a real gift, on screen for nine seconds: who sent it, what it
-        was, and how many."""
-        g = self.gift
-        if not g:
-            return
-        age = t - g["t"]
-        life = 9.0
-        if age >= life:
-            self.gift = None
-            return
-        a = int(242 * min(1.0, age / 0.25, (life - age) / 0.8))
-        head = "شكراً " + g["user"][:20]
-        what = g["name"] if g["count"] <= 1 else "%s ×%d" % (g["name"], g["count"])
-        w = int(min(880, 64 + max(self.line_w(head), self.line_w(what))))
-        hh = 108
-        x = (W - w) // 2
-        p = panel((w, hh), (30, 20, 4, 232), (255, 214, 102), 24, 3)
-        if a < 255:
-            p = p.copy()
-            p.set_alpha(a)
-        surf.blit(p, (x, 196))
-        self.blit_line(surf, head, x + w - 32, 210, (255, 214, 102), a)
-        self.blit_line(surf, what, x + w - 32, 254, WH, a)
 
     def draw_chat_band(self, surf, t, y0=1620, h=300):
         """Bottom band for game mode: the real comment with its author's own name, and our

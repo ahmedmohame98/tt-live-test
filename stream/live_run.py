@@ -15,7 +15,7 @@ import pygame
 from live_scene import Scene, W, H, FPS, SR, parse_cell, tts_pcm
 
 CHAT_BAND = 300          # bottom strip that holds the real chat and our reply
-GIFTBAR = 120            # bottom strip of the game: session gift goal + the top three gifters
+GIFTBAR = 140            # bottom strip of the game: session gift goal + the top three gifters
 GIFT_CATALOG = {}        # giftId -> {name, diamonds} straight from the room's own gift list
 from games import sfx
 
@@ -1001,7 +1001,6 @@ def main():
                 sc.draw_giftbar(surf, now, gh, GIFTBAR)
                 if band_on:
                     sc.draw_chat_band(surf, now, H - CHAT_BAND, CHAT_BAND)
-                sc.draw_gift_toast(surf, now)
                 frame = surf
             except Exception as e:
                 print("GAME CRASHED (%s) -> stories" % e, flush=True)
