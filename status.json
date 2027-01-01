@@ -1,7 +1,7 @@
 {
- "run_id": "53155364381",
- "updated": "2027-01-01T15:30:18Z",
- "room": "1561868353315799132",
+ "run_id": "53160374408",
+ "updated": "2027-01-01T15:42:34Z",
+ "room": "",
  "chat_room": "",
  "joins": 0,
  "comments": 0,
@@ -10,60 +10,26 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank story_old: 20 clips",
-  "bank famous: 0 clips",
-  "bank question: 60 clips",
-  "bank neutral: 43 clips",
-  "bank cta: 21 clips",
-  "bank greet: 30 clips",
-  "bank ask: 8 clips",
-  "bank compl: 8 clips",
-  "bank joke: 7 clips",
-  "bank who: 6 clips",
-  "bank generic: 6 clips",
-  "RUNNING"
+  "2027-01-01T15:42:34+00:00 JOB START max=20520s host=runnervmdxvd2"
  ],
- "chat_tail": [
-  "2027-01-01T15:10:25 | WARNING could not resolve the tiktok room id for stream 1561868353315799132 - not connecting yet",
-  "2027-01-01T15:10:25 | room id still unknown, retrying in 60s",
-  "2027-01-01T15:21:30 | WARNING could not resolve the tiktok room id for stream 1561868353315799132 - not connecting yet",
-  "2027-01-01T15:21:30 | room id still unknown, retrying in 60s"
- ],
+ "chat_tail": [],
  "events_tail": [],
  "joins_tail": [],
  "clips_tail": [],
  "viewers": "",
  "likes": 0,
  "events": 0,
- "chat_lines": 4,
- "metrics": {
-  "room": "1561868353315799132",
-  "game": "tetris",
-  "started": "2027-01-01T15:00:20",
-  "entries": 0,
-  "peak": 0,
-  "comments": 0,
-  "gifts": 0,
-  "likes": 0,
-  "follows": 0,
-  "updated": "2027-01-01T15:30:07Z"
- },
+ "chat_lines": 0,
+ "metrics": {},
  "gift_state": {},
- "audio": {
-  "ts": 1798817417.2154262,
-  "rms_db": -29.0,
-  "peak_db": -22.3,
-  "silent_s": 0.0,
-  "last_loud": 1798817417.2154264,
-  "recoveries": 0,
-  "fatal": 0,
-  "updated": "2027-01-01T15:30:17Z"
- },
+ "audio": {},
  "audio_broadcast": {
-  "lufs": -19.5,
-  "updated": "2027-01-01T15:30:27Z"
+  "skipped": "no room yet"
  },
  "tiktok": {
-  "error": "empty response (blocked or rate limited)"
+  "room_id": "7725854087044057877",
+  "status": 2,
+  "enter_count": 9207,
+  "user_count": 187
  }
 }
