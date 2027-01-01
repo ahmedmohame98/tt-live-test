@@ -48,7 +48,7 @@ def busy(exclude=()):
 
 
 def main():
-    if EVENT in ("schedule", "workflow_dispatch", "issues"):
+    if EVENT in ("schedule", "workflow_dispatch"):
         b = busy()
         print("yes" if not b else "no", flush=True)
         return
