@@ -1,6 +1,6 @@
 {
  "run_id": "53141030426",
- "updated": "2027-01-01T13:33:13Z",
+ "updated": "2027-01-01T14:03:24Z",
  "room": "1561867881989013596",
  "chat_room": "1561867881989013596",
  "joins": 0,
@@ -10,7 +10,6 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank neutral: 43 clips",
   "bank cta: 21 clips",
   "bank greet: 30 clips",
   "bank ask: 8 clips",
@@ -21,7 +20,8 @@
   "RUNNING",
   "CHAT ROOM 1561867881989013596",
   "CHAT connected 1561867881989013596",
-  "CHAT connected 1561867881989013596"
+  "CHAT connected 1561867881989013596",
+  "heartbeat 200"
  ],
  "chat_tail": [
   "2027-01-01T13:07:20 | WARNING could not resolve the tiktok room id for stream 1561867881989013596",
@@ -47,21 +47,21 @@
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-01T13:33:03Z"
+  "updated": "2027-01-01T14:03:20Z"
  },
  "audio": {
-  "ts": 1798810392.5261142,
-  "rms_db": -22.2,
-  "peak_db": -14.5,
+  "ts": 1798812203.191068,
+  "rms_db": -28.4,
+  "peak_db": -21.9,
   "silent_s": 0.0,
-  "last_loud": 1798810392.5261147,
+  "last_loud": 1798812203.1910684,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-01T13:33:12Z"
+  "updated": "2027-01-01T14:03:23Z"
  },
  "audio_broadcast": {
-  "lufs": -15.1,
-  "updated": "2027-01-01T13:33:23Z"
+  "lufs": -19.1,
+  "updated": "2027-01-01T14:03:33Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
