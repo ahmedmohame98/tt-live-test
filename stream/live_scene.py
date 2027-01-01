@@ -232,6 +232,7 @@ class Scene:
         self.goal_diamonds = int(os.environ.get("GIFT_GOAL", "300"))
         self.bottom_reserved = 0         # pixels at the bottom the game must not cover
         self.control = None              # a real big gifter is choosing the next move
+        self.streak = None               # the same viewer sending gifts back to back
         self.f_gift = pygame.font.Font(F_ARB, 40)
         self.f_min = pygame.font.Font(F_AR, 26)
         self.f_min_lat = pygame.font.Font(FD + "LiberationSans-Bold.ttf", 26)
@@ -442,6 +443,10 @@ class Scene:
         self.gifters[user] = self.gifters.get(user, 0) + value
         self.gifts += 1
 
+    def streak_event(self, t, user, n):
+        """The same viewer sent another gift in the same run: count it on screen."""
+        self.streak = {"t": t, "user": user, "n": int(n)}
+
     def top_gifters(self, n=3):
         return sorted(self.gifters.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
 
@@ -451,7 +456,24 @@ class Scene:
         from real gift events; on a quiet session it says so."""
         surf.blit(panel((W, h), (6, 9, 18, 236), (44, 74, 116), 0, 2), (0, y0))
         pygame.draw.line(surf, (44, 74, 116), (0, y0), (W, y0), 2)
-        # left: the goal and its bar
+        c = self.control
+        if c is not None and t < c["until"]:
+            # a gifter bought the next move: the countdown takes the whole strip, because it
+            # is the one thing a viewer has to read and act on right now
+            left = max(0, int(c["until"] - t + 0.999))
+            self.blit_row(surf, "%s اختار مكان القطعة - اكتب رقم العمود (1-10) - عندك %d ثانية"
+                          % (c["user"][:12], left), 1046, y0 + 14, (120, 255, 160),
+                          self.f_min, self.f_min_lat)
+            span = max(1.0, float(c.get("span") or 15.0))
+            cb = pygame.Rect(30, y0 + 78, 1016, 30)
+            pygame.draw.rect(surf, (16, 22, 38), cb, border_radius=15)
+            fw = max(18, int(cb.width * min(1.0, max(0.0, (c["until"] - t) / span))))
+            pygame.draw.rect(surf, (120, 255, 160), (cb.x, cb.y, fw, cb.height), border_radius=15)
+            pygame.draw.rect(surf, (58, 76, 108), cb, 2, border_radius=15)
+            return
+        if c is not None:
+            self.control = None
+        # left: the session goal and its bar
         self.blit_row(surf, "هدف الجلسة  %d / %d" % (self.session_diamonds, self.goal_diamonds),
                       492, y0, (255, 214, 102), self.f_med, self.f_med_lat)
         bar = pygame.Rect(30, y0 + 54, 462, 26)
@@ -460,16 +482,14 @@ class Scene:
             fw = max(24, int(bar.width * min(1.0, self.session_diamonds / self.goal_diamonds)))
             pygame.draw.rect(surf, (255, 214, 102), (bar.x, bar.y, fw, bar.height), border_radius=14)
         pygame.draw.rect(surf, (58, 76, 108), bar, 2, border_radius=14)
-        # left: whoever is choosing the next move right now, else the thank-you for the newest gift
-        c = self.control
-        if c is not None and t < c["until"]:
-            left = int(c["until"] - t)
-            self.blit_row(surf, "شكراً %s - بيختار عمود 1-10 (%d)" % (c["user"][:14], left),
-                          492, y0 + 84, (120, 255, 160), self.f_med, self.f_med_lat)
-        elif c is not None:
-            self.control = None
+        # left: a live streak if there is one, else the thank-you for the newest real gift
+        st = self.streak
+        streak_on = st is not None and st["n"] >= 2 and (t - st["t"]) < 9.0
         g = self.gift
-        if g is not None and (t - g["t"]) < 9.0 and self.control is None:
+        if streak_on:
+            self.blit_row(surf, "%s وصل %d هدايا" % (st["user"][:14], st["n"]),
+                          492, y0 + 84, (255, 214, 102), self.f_med, self.f_med_lat)
+        elif g is not None and (t - g["t"]) < 9.0:
             head = "شكراً " + g["user"][:18]
             what = g["name"] if g["count"] <= 1 else "%s ×%d" % (g["name"], g["count"])
             line = head + ("  " + what if what else "")
@@ -478,7 +498,7 @@ class Scene:
                 line = head + "  " + what
             a = int(245 * min(1.0, (t - g["t"]) / 0.2, (9.0 - (t - g["t"])) / 0.6))
             self.blit_row(surf, line, 492, y0 + 84, (255, 214, 102), self.f_med, self.f_med_lat, a)
-        elif g is not None:
+        elif g is not None and (t - g["t"]) >= 9.0:
             self.gift = None
         pygame.draw.line(surf, (44, 74, 116), (524, y0 + 14), (524, y0 + h - 14), 2)
         # right: the three viewers who really sent the most

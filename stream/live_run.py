@@ -549,7 +549,7 @@ def main():
     mixer = Mixer()
     sfxmix = Sfx()
 
-    def say_name(user, gname, count):
+    def say_name(user, gname, count, streak_n=0):
         """Say the gifter's own name out loud, made on the spot for this gift only."""
         if os.environ.get("GIFT_VOICE", "1") != "1":
             return
@@ -557,7 +557,7 @@ def main():
         def run():
             try:
                 path = "/tmp/gift_voice_%d.wav" % int(time.time() * 1000)
-                txt = "شكراً %s على الهدية" % user
+                txt = ("%s وصل %d" % (user, streak_n)) if streak_n >= 3 else ("شكراً %s على الهدية" % user)
                 tts_pcm(txt, path)
                 mixer.push(load_pcm(path))
                 log("gifts.log", "  voice ok: %s" % txt)
@@ -727,6 +727,7 @@ def main():
     last_story = -3600.0
     bot_at = None
     seen = {}
+    streaks = {}              # viewer -> (count, last gift time), reset when the gap is long
     pending = None            # a reply we owe a real commenter, played after a short beat
     replied = {}              # (user, text) -> when we answered, so we never say it twice
     last_reply_at = -999.0
@@ -842,15 +843,26 @@ def main():
                         log("gifts.log", "  effect=%s" % effect)
                     except Exception as e:
                         log("gifts.log", "  effect failed: %r" % (e,))
-                say_name(user, gname, gcount)
-                # a big enough real gift hands the next move to the person who paid for it
-                if total >= CONTROL_MIN and game is not None and hasattr(game, "pause_for_control"):
+                # the same viewer again inside a minute keeps their streak alive
+                prev_n, prev_t = streaks.get(user, (0, -999.0))
+                streak_n = prev_n + 1 if now - prev_t <= 60.0 else 1
+                streaks[user] = (streak_n, now)
+                sc.streak_event(now, user, streak_n)
+                say_name(user, gname, gcount, streak_n)
+                # a big enough real gift hands the next move to the person who paid for it,
+                # but only while chat is actually alive: a frozen piece is worthless if the
+                # gifter has no way to answer
+                chat_alive = (now - last_activity) < 300.0
+                if (total >= CONTROL_MIN and chat_alive and game is not None
+                        and hasattr(game, "pause_for_control")):
                     try:
                         game.pause_for_control(CONTROL_SECS)
-                        sc.control = {"user": user, "until": now + CONTROL_SECS}
+                        sc.control = {"user": user, "until": now + CONTROL_SECS, "span": CONTROL_SECS}
                         log("gifts.log", "  control: %s picks the next column for %ds" % (user, int(CONTROL_SECS)))
                     except Exception as e:
                         log("gifts.log", "  control failed: %r" % (e,))
+                elif total >= CONTROL_MIN:
+                    log("gifts.log", "  control skipped: chat has been quiet for %ds" % int(now - last_activity))
                 sc.add(now, "join", user)
                 if not mixer.busy() and now - last_clip_end > 5:
                     for c in ("compl", "generic", "neutral"):
