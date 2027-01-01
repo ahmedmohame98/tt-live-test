@@ -116,6 +116,24 @@ def live_title():
         return ""
 
 
+def live_room_id():
+    """The tiktok room that is live right now, if any. Opening a second room while one is
+    running is what made the audience see rooms open and die in the same minute."""
+    try:
+        url = ("https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54"
+               "&uniqueId=ahmed_m_rg")
+        raw = subprocess.run(["curl", "-s", "--max-time", "10", "-A", "Mozilla/5.0",
+                              "-H", "Referer: https://www.tiktok.com/@ahmed_m_rg/live", url],
+                             capture_output=True, text=True, timeout=20).stdout
+        d = json.loads(raw).get("data") or {}
+        room = d.get("liveRoom") or {}
+        if room.get("status") in (2, "2") or room.get("id_str") or room.get("id"):
+            return str(room.get("id_str") or room.get("id") or "")
+    except Exception:
+        pass
+    return ""
+
+
 def next_title(game=""):
     """Rotate so a room never reuses the previous room's title (that is what
     makes Streamlabs append its start time)."""
@@ -174,19 +192,37 @@ try:
 except Exception as e:
     print("category fail %s" % e, file=sys.stderr)
     category = ""
+# one attempt, one session: a second stream/start in the same minute opened a second
+# live room that nobody ever streamed to, and the audience saw the rooms flicker past
+LOCK = os.path.join(BASE, "logs", "newroom_ts")
+try:
+    last_try = float(open(LOCK).read().strip())
+except Exception:
+    last_try = 0.0
+wait = 45.0 - (time.time() - last_try)
+if wait > 0:
+    print("NEWROOM wait %.0fs: a session was opened a moment ago" % wait, file=sys.stderr)
+    sys.exit(1)
+try:
+    open(LOCK, "w").write("%.1f" % time.time())
+except Exception:
+    pass
+# is something already live right now? never open a room on top of one
+for attempt in range(2):
+    live = live_room_id()
+    if not live:
+        break
+    if attempt == 0:
+        print("NEWROOM a live room is already up (%s), checking again in 15s" % live,
+              file=sys.stderr)
+        time.sleep(15)
+        continue
+    print("NEWROOM a live room is still up (%s), opening one anyway" % live, file=sys.stderr)
 try:
     j = new_room(title, category)
 except Exception as e:
     print("NEWROOM_FAIL %s" % e, file=sys.stderr)
     sys.exit(1)
-if "id" not in j and category:
-    # never lose a room because of the category
-    print("NEWROOM retry without category: %s" % json.dumps(j)[:160], file=sys.stderr)
-    try:
-        j = new_room(title, "")
-    except Exception as e:
-        print("NEWROOM_FAIL %s" % e, file=sys.stderr)
-        sys.exit(1)
 if "id" not in j:
     print("NEWROOM_FAIL %s" % json.dumps(j)[:200], file=sys.stderr)
     sys.exit(1)

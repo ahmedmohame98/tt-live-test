@@ -20,6 +20,20 @@ def gift_state():
         return {}
 
 
+def rooms_opened():
+    """How many rooms this job opened, and how many times it failed to open one. One room
+    per job is the target; anything above that is the bug the owner saw."""
+    try:
+        with open(os.path.join(LOGS, "supervisor.log"), encoding="utf-8") as f:
+            lines = f.readlines()
+    except Exception:
+        return {}
+    starts = sum(1 for l in lines if " start (downtime_before" in l)
+    fails = sum(1 for l in lines if "NEWROOM FAILED" in l)
+    waits = sum(1 for l in lines if "NEWROOM wait" in l)
+    return {"rooms": starts, "newroom_failures": fails, "newroom_rate_limited": waits}
+
+
 def job_span():
     """When this round started and when it is due to end, so the record shows whether the
     round actually lasted its five and a half hours."""
@@ -241,6 +255,7 @@ def push():
         "game": current_game(),
         "viewers_marks": viewers_marks(),
         "job": job_span(),
+        "rooms": rooms_opened(),
         "audio": audio(),
         "audio_broadcast": broadcast_audio(),
         "tiktok": tiktok_stats(),

@@ -11,8 +11,11 @@ on:
     types: [opened]
   workflow_dispatch:
 
+# one group for every run, warm or not: two jobs can never be alive at the same time.
+# the warm successor now waits here instead of pre-installing in parallel, so a handoff
+# costs the install (cached, ~1-2 min) rather than two rooms opening at once.
 concurrency:
-  group: ${{ (github.event.client_payload.warm == '1') && format('warm-{0}', github.run_id) || 'live' }}
+  group: tt-live
   cancel-in-progress: false
 
 permissions:

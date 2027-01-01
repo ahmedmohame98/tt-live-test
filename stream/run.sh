@@ -11,6 +11,7 @@ DEADLINE=$(( $(date +%s) + MAX ))
 last_ok=$(date +%s)
 ROOM_ID=""
 quickfail=0
+NEWROOM_TRIES=0
 KEYFILE=logs/last_key
 echo "$(date -Is) JOB START max=${MAX}s host=$(hostname)" >> $LOG
 printf '{"started": %s, "max": %s, "ends_expected": %s}\n' \
@@ -30,10 +31,17 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   if [ "$resumed" = "0" ]; then
     eval "$(python3 ./newroom.py 2>>$LOG)"
     if [ -z "$ROOM_ID" ]; then
-      echo "$(date -Is) NEWROOM FAILED, retry in 3s" >> $LOG
-      sleep 3
+      # never hammer stream/start: every call opens a live session on tiktok, and a
+      # three second retry loop opened dozens of them a minute
+      NEWROOM_TRIES=$(( NEWROOM_TRIES + 1 ))
+      backoff=15
+      [ "$NEWROOM_TRIES" -ge 2 ] && backoff=30
+      [ "$NEWROOM_TRIES" -ge 4 ] && backoff=60
+      echo "$(date -Is) NEWROOM FAILED (try $NEWROOM_TRIES), retry in ${backoff}s" >> $LOG
+      sleep "$backoff"
       continue
     fi
+    NEWROOM_TRIES=0
     printf '%s|%s|%s|%s\n' "$RTMP" "$KEY" "$ROOM_ID" "${GAME:-}" > "$KEYFILE"
   fi
   start=$(date +%s)
