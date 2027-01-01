@@ -291,13 +291,30 @@ class Scene:
             blit_r(s, ar(ln), self.f_chat, WH, 1022, y, a)
             y += 46
 
+    def _fit(self, lines, font, cap):
+        """Keep each line inside the cap, cutting the tail with an ellipsis when needed."""
+        out = []
+        for ln in lines:
+            if font.size(ar(ln))[0] <= cap:
+                out.append(ln)
+                continue
+            s2 = ln
+            while s2 and font.size(ar(s2 + "…"))[0] > cap:
+                s2 = s2[:-1]
+            out.append((s2 + "…") if s2 else "")
+        return out
+
     def draw_chat_band(self, surf, t, y0=1620, h=300):
         """Bottom band for game mode: the real comment with its author's own name, and our
-        reply in a small bubble. It sits below the board so it never covers the game."""
+        reply in a bubble sized to its own text. It sits below the board, so it never covers
+        the game, and both boxes are translucent so they read as an overlay."""
         bg = pygame.Surface((W, h), pygame.SRCALPHA)
-        bg.fill((6, 9, 18, 236))
+        bg.fill((6, 9, 18, 200))
         surf.blit(bg, (0, y0))
         pygame.draw.line(surf, CY, (0, y0), (W, y0), 3)
+        right = W - 40
+        cap = int(W * 0.70)
+        y = y0 + 12
         r = self.reply
         if r is not None:
             age = t - r["t"]
@@ -306,27 +323,41 @@ class Scene:
                 self.reply = None
             else:
                 a = int(240 * min(1.0, age / 0.25, (life - age) / 0.5))
-                p = panel((1010, 104), (28, 8, 22, 238), MG, 20, 3)
-                if a < 255:
-                    p = p.copy()
-                    p.set_alpha(a)
-                surf.blit(p, (35, y0 + 10))
-                blit_r(surf, ar("رد"), self.f_small, MG, 1020, y0 + 18, a)
-                blit_r(surf, ar(r["name"][:22]), self.f_small, CY, 940, y0 + 18, a)
                 txt = r["text"]
                 if r["name"] and txt.startswith(r["name"]):
                     txt = txt[len(r["name"]):].lstrip(" ،:،")
-                lines = wrap_text(txt, self.f_small, 900)[:1]
-                if lines:
-                    blit_r(surf, ar(lines[0]), self.f_small, WH, 1020, y0 + 58, a)
-        chats = [m for m in self.msgs if m.get("kind") == "chat" and t - m["t"] <= 90][-3:]
-        y = y0 + (128 if r is not None else 26)
+                lines = self._fit(wrap_text(txt, self.f_small, cap - 56)[:2], self.f_small, cap - 56)
+                lw = max([self.f_small.size(ar(l))[0] for l in lines] + [0])
+                lab = self.f_small.size(ar("رد"))[0]
+                nm = self.f_small.size(ar(r["name"][:22]))[0] if r["name"] else 0
+                w = min(cap, max(lw, lab + nm + 24) + 56)
+                hh = 30 + 46 * max(1, len(lines)) + 18
+                p = panel((w, hh), (28, 8, 22, 196), MG, 18, 3)
+                if a < 255:
+                    p = p.copy()
+                    p.set_alpha(a)
+                x = right - w
+                surf.blit(p, (x, y))
+                blit_r(surf, ar("رد"), self.f_small, MG, right - 20, y + 8, a)
+                if r["name"]:
+                    blit_r(surf, ar(r["name"][:22]), self.f_small, CY, right - 20 - lab - 20, y + 8, a)
+                yy = y + 44
+                for ln in lines:
+                    blit_r(surf, ar(ln), self.f_small, WH, right - 20, yy, a)
+                    yy += 46
+                y += hh + 14
+        chats = [m for m in self.msgs if m.get("kind") == "chat" and t - m["t"] <= 90][-2:]
         for m in chats:
             line = "%s: %s" % (m["name"], m["text"])
-            ln = wrap_text(line, self.f_small, 980)
-            if ln:
-                blit_r(surf, ar(ln[0]), self.f_small, (206, 216, 236), 1020, y, 255)
-            y += 54
+            ln = self._fit(wrap_text(line, self.f_small, cap - 44)[:1], self.f_small, cap - 44)
+            if not ln or not ln[0]:
+                continue
+            lw = self.f_small.size(ar(ln[0]))[0]
+            w = min(cap, lw + 44)
+            p = panel((w, 58), (6, 12, 22, 188), (44, 74, 116), 14, 2)
+            surf.blit(p, (right - w, y))
+            blit_r(surf, ar(ln[0]), self.f_small, (206, 216, 236), right - 20, y + 10, 255)
+            y += 66
 
     def draw_reply_game(self, surf, t):
         """Reply bubble for game mode: a low, wide strip at the bottom so it never hides the
