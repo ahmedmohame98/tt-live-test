@@ -5,7 +5,7 @@ landing by the El-Tetris weights, and then performs the moves one at a time so t
 piece is seen sliding and rotating. Speed and reaction time get harder every level.
 """
 import math
-import random
+import json, os, random
 
 import numpy as np
 import pygame
@@ -40,6 +40,26 @@ def rotations(shape):
 
 
 ROTS = {k: rotations(v) for k, v in SHAPES.items()}
+
+
+BEST_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "logs", "tetris_best.json")
+
+
+def load_best():
+    try:
+        with open(BEST_PATH, encoding="utf-8") as f:
+            return int(json.load(f).get("best") or 0)
+    except Exception:
+        return 0
+
+
+def save_best(v):
+    try:
+        os.makedirs(os.path.dirname(BEST_PATH), exist_ok=True)
+        with open(BEST_PATH, "w", encoding="utf-8") as f:
+            json.dump({"best": int(v)}, f)
+    except Exception:
+        pass
 
 
 def _features(board, landing_row, cleared):
@@ -112,6 +132,8 @@ class Tetris:
         self.f_mid = pygame.font.Font(None, 52)
         self.f_sm = pygame.font.Font(None, 38)
         self._bg = self._make_bg()
+        self.best = load_best()      # highest score of this stream, kept across restarts
+        self.final = 0
         self.reset()
 
     # ---------- board ----------
@@ -126,6 +148,7 @@ class Tetris:
         self.flash = []
         self.over = False
         self.over_t = 0.0
+        self.final = 0
         self.t = 0.0
         self.action_t = 0.0
         self.fall_t = 0.0
@@ -148,6 +171,10 @@ class Tetris:
         if self.collides(self.cur["cells"], self.cur["x"], self.cur["y"]):
             self.over = True
             self.over_t = 0.0
+            self.final = self.score
+            if self.score > self.best:
+                self.best = self.score
+                save_best(self.best)
 
     def collides(self, cells, px, py):
         for (r, c) in cells:
@@ -193,7 +220,7 @@ class Tetris:
         self.t += dt
         if self.over:
             self.over_t += dt
-            if self.over_t > 2.6:
+            if self.over_t > 3.2:
                 self.reset()
             return ev
         if self.cur is None:
@@ -201,7 +228,7 @@ class Tetris:
             return ev
         if self.plan is None:
             self.plan = self.best_move()
-        speed = max(0.030, 0.62 - 0.050 * (self.level - 6))
+        speed = max(0.034, 0.72 - 0.048 * (self.level - 6))
         adelay = max(0.028, 0.100 - 0.008 * (self.level - 6))
         self.action_t += dt
         if self.action_t >= adelay:
@@ -332,6 +359,7 @@ class Tetris:
         # HUD
         self._txt(surf, "SCORE", 32, DIM, (34, 26))
         self._txt(surf, "{:,}".format(self.score), 58, CYAN, (34, 56))
+        self._txt(surf, "BEST {:,}".format(self.best), 40, (255, 214, 102), (34, 118))
         self._txt(surf, "LEVEL", 32, DIM, (440, 26))
         self._txt(surf, str(self.level), 58, MAG, (440, 56))
         self._txt(surf, "LINES", 32, DIM, (700, 26))
@@ -353,7 +381,16 @@ class Tetris:
             for (r, c) in cells:
                 self._block(surf, ox + (c - minc) * cs, oy + (r - minr) * cs, COLORS[self.next], cs)
         if self.over:
-            self._txt(surf, "GAME OVER", 96, MAG, (self.W // 2, self.H // 2 - 60), center=True)
+            cw, ch = 620, 300
+            cx, cy = (self.W - cw) // 2, (self.H - ch) // 2
+            panel = pygame.Surface((cw, ch), pygame.SRCALPHA)
+            panel.fill((8, 10, 22, 225))
+            surf.blit(panel, (cx, cy))
+            pygame.draw.rect(surf, MAG, (cx, cy, cw, ch), 4, border_radius=20)
+            self._txt(surf, "GAME OVER", 84, MAG, (self.W // 2, cy + 34), center=True)
+            self._txt(surf, "SCORE  {:,}".format(self.final), 60, CYAN, (self.W // 2, cy + 122), center=True)
+            self._txt(surf, "BEST  {:,}".format(self.best), 60, (255, 214, 102),
+                      (self.W // 2, cy + 196), center=True)
 
     def _txt(self, surf, s, size, col, pos, right=False, center=False):
         f = pygame.font.Font(None, size)
