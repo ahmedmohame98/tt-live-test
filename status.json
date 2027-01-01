@@ -1,7 +1,7 @@
 {
  "run_id": "53106773167",
- "updated": "2027-01-01T07:36:34Z",
- "room": "",
+ "updated": "2027-01-01T08:06:35Z",
+ "room": "2138327318904176732",
  "chat_room": "",
  "joins": 0,
  "comments": 0,
@@ -10,20 +10,54 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "2027-01-01T07:36:34+00:00 JOB START max=19500s host=runnervmdxvd2"
+  "Traceback (most recent call last):",
+  "File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/threading.py\", line 1075, in _bootstrap_inner",
+  "self.run()",
+  "File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/threading.py\", line 1012, in run",
+  "self._target(*self._args, **self._kwargs)",
+  "File \"/home/runner/work/tt-live-test/tt-live-test/stream/./live_run.py\", line 604, in chat_start",
+  "rid = tiktok_room_id(a.room_id)",
+  "^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "File \"/home/runner/work/tt-live-test/tt-live-test/stream/./live_run.py\", line 431, in tiktok_room_id",
+  "return fallback",
+  "^^^^^^^^",
+  "NameError: name 'fallback' is not defined"
  ],
- "chat_tail": [],
+ "chat_tail": [
+  "2027-01-01T07:40:42 | WARNING could not resolve the tiktok room id for stream 2138327318904176732"
+ ],
  "events_tail": [],
  "joins_tail": [],
  "clips_tail": [],
  "viewers": "",
  "likes": 0,
  "events": 0,
- "chat_lines": 0,
- "metrics": {},
- "audio": {},
+ "chat_lines": 1,
+ "metrics": {
+  "room": "2138327318904176732",
+  "game": "tetris",
+  "started": "2027-01-01T07:36:37",
+  "entries": 0,
+  "peak": 0,
+  "comments": 0,
+  "gifts": 0,
+  "likes": 0,
+  "follows": 0,
+  "updated": "2027-01-01T08:06:24Z"
+ },
+ "audio": {
+  "ts": 1798790793.9280622,
+  "rms_db": -29.7,
+  "peak_db": -22.9,
+  "silent_s": 0.0,
+  "last_loud": 1798790793.9280627,
+  "recoveries": 0,
+  "fatal": 0,
+  "updated": "2027-01-01T08:06:33Z"
+ },
  "audio_broadcast": {
-  "skipped": "no room yet"
+  "lufs": -20.2,
+  "updated": "2027-01-01T08:06:44Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
