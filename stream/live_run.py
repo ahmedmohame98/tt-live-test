@@ -428,7 +428,7 @@ def tiktok_room_id(stream_id, wait=240):
         log("chat.log", "chat room %s (fresh start, no streamId in api)" % fresh)
         return fresh
     log("chat.log", "WARNING could not resolve the tiktok room id for stream %s" % stream_id)
-    return fallback
+    return stream_id
 
 
 def chat_thread(room_id, q, stop):
@@ -601,7 +601,12 @@ def main():
     q = queue.Queue()
     if a.room_id and not a.demo:
         def chat_start():
-            rid = tiktok_room_id(a.room_id)
+            try:
+                rid = tiktok_room_id(a.room_id)
+            except Exception as e:
+                log("chat.log", "CHAT START FAILED: %r" % (e,))
+                print("CHAT START FAILED %r" % (e,), flush=True)
+                return
             try:
                 with open(os.path.join(LOGDIR, "chat_room"), "w", encoding="utf-8") as f:
                     f.write(rid)
