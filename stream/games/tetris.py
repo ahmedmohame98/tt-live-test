@@ -371,7 +371,7 @@ class Tetris:
         # HUD
         self._txt(surf, "SCORE", 32, DIM, (34, 26))
         self._txt(surf, "{:,}".format(self.score), 58, CYAN, (34, 56))
-        self._txt(surf, "BEST {:,}".format(self.best), 40, (255, 214, 102), (34, 118))
+        self._txt(surf, "BEST {:,}".format(max(self.best, self.score)), 40, (255, 214, 102), (34, 118))
         self._txt(surf, "LEVEL", 32, DIM, (440, 26))
         self._txt(surf, str(self.level), 58, MAG, (440, 56))
         self._txt(surf, "LINES", 32, DIM, (700, 26))
@@ -401,7 +401,7 @@ class Tetris:
             pygame.draw.rect(surf, MAG, (cx, cy, cw, ch), 4, border_radius=20)
             self._txt(surf, "GAME OVER", 84, MAG, (self.W // 2, cy + 34), center=True)
             self._txt(surf, "SCORE  {:,}".format(self.final), 60, CYAN, (self.W // 2, cy + 122), center=True)
-            self._txt(surf, "BEST  {:,}".format(self.best), 60, (255, 214, 102),
+            self._txt(surf, "BEST  {:,}".format(max(self.best, self.final)), 60, (255, 214, 102),
                       (self.W // 2, cy + 196), center=True)
 
     def _txt(self, surf, s, size, col, pos, right=False, center=False):
