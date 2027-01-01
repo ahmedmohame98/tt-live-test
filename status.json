@@ -1,7 +1,7 @@
 {
- "run_id": "53106773167",
- "updated": "2027-01-01T12:38:08Z",
- "room": "2138327318904176732",
+ "run_id": "53141030426",
+ "updated": "2027-01-01T13:03:12Z",
+ "room": "",
  "chat_room": "",
  "joins": 0,
  "comments": 0,
@@ -10,54 +10,20 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "return fallback",
-  "^^^^^^^^",
-  "NameError: name 'fallback' is not defined",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200",
-  "heartbeat 200"
+  "2027-01-01T13:03:12+00:00 JOB START max=20520s host=ip-10-0-131-37"
  ],
- "chat_tail": [
-  "2027-01-01T07:40:42 | WARNING could not resolve the tiktok room id for stream 2138327318904176732"
- ],
+ "chat_tail": [],
  "events_tail": [],
  "joins_tail": [],
  "clips_tail": [],
  "viewers": "",
  "likes": 0,
  "events": 0,
- "chat_lines": 1,
- "metrics": {
-  "room": "2138327318904176732",
-  "game": "tetris",
-  "started": "2027-01-01T07:36:37",
-  "entries": 0,
-  "peak": 0,
-  "comments": 0,
-  "gifts": 0,
-  "likes": 0,
-  "follows": 0,
-  "updated": "2027-01-01T12:37:59Z"
- },
- "audio": {
-  "ts": 1798807084.64588,
-  "rms_db": -17.8,
-  "peak_db": -10.2,
-  "silent_s": 0.0,
-  "last_loud": 1798807084.6458802,
-  "recoveries": 0,
-  "fatal": 0,
-  "updated": "2027-01-01T12:38:04Z"
- },
+ "chat_lines": 0,
+ "metrics": {},
+ "audio": {},
  "audio_broadcast": {
-  "lufs": -15.3,
-  "updated": "2027-01-01T12:38:16Z"
+  "skipped": "no room yet"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
