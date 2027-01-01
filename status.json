@@ -1,6 +1,6 @@
 {
- "run_id": "53154614512",
- "updated": "2027-01-01T14:53:22Z",
+ "run_id": "53155364381",
+ "updated": "2027-01-01T15:00:17Z",
  "room": "",
  "chat_room": "",
  "joins": 0,
@@ -10,7 +10,7 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "2027-01-01T14:53:22+00:00 JOB START max=20520s host=runnervmdxvd2"
+  "2027-01-01T15:00:17+00:00 JOB START max=20520s host=runnervmdxvd2"
  ],
  "chat_tail": [],
  "events_tail": [],
@@ -27,9 +27,6 @@
   "skipped": "no room yet"
  },
  "tiktok": {
-  "room_id": "7725823925687716629",
-  "status": 2,
-  "enter_count": 21241,
-  "user_count": 105
+  "error": "empty response (blocked or rate limited)"
  }
 }
