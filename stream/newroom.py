@@ -183,6 +183,15 @@ try:
     print("NEWROOM fields=%s room_like=%s" % (keys, looks), file=sys.stderr)
 except Exception:
     pass
+# a stable room id source: ask streamlabs what it knows about this live and keep the answer
+try:
+    info = api_get("info")
+    flat = {k: info[k] for k in sorted(info.keys()) if isinstance(info[k], (str, int))}
+    print("SLOBS info fields=%s" % (flat,), file=sys.stderr)
+    with open(os.path.join(BASE, "logs", "slobs_info.json"), "w", encoding="utf-8") as f:
+        json.dump(info, f, ensure_ascii=False)
+except Exception as e:
+    print("SLOBS info failed: %r" % (e,), file=sys.stderr)
 print('ROOM_ID="%s"' % j["id"])
 print('GAME="%s"' % game)
 print('RTMP="%s"' % j["rtmp"])
