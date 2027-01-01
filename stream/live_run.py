@@ -644,7 +644,8 @@ def main():
     surf = None
     if a.game:
         from games import tetris as _tetris
-        GAMES = {"tetris": _tetris.Tetris}
+        from games import dino as _dino
+        GAMES = {"tetris": _tetris.Tetris, "dino": _dino.Dino}
         cls = GAMES.get(a.game)
         if cls is None:
             print("unknown game %r, falling back to stories" % a.game, flush=True)
