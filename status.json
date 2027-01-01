@@ -1,6 +1,6 @@
 {
  "run_id": "53106773167",
- "updated": "2027-01-01T10:37:26Z",
+ "updated": "2027-01-01T11:07:36Z",
  "room": "2138327318904176732",
  "chat_room": "",
  "joins": 0,
@@ -10,13 +10,13 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "File \"/home/runner/work/tt-live-test/tt-live-test/stream/./live_run.py\", line 604, in chat_start",
   "rid = tiktok_room_id(a.room_id)",
   "^^^^^^^^^^^^^^^^^^^^^^^^^",
   "File \"/home/runner/work/tt-live-test/tt-live-test/stream/./live_run.py\", line 431, in tiktok_room_id",
   "return fallback",
   "^^^^^^^^",
   "NameError: name 'fallback' is not defined",
+  "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
@@ -43,21 +43,21 @@
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-01T10:37:21Z"
+  "updated": "2027-01-01T11:07:23Z"
  },
  "audio": {
-  "ts": 1798799842.287967,
-  "rms_db": -29.3,
-  "peak_db": -23.1,
+  "ts": 1798801652.9176834,
+  "rms_db": -27.5,
+  "peak_db": -20.4,
   "silent_s": 0.0,
-  "last_loud": 1798799842.2879674,
+  "last_loud": 1798801652.917684,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-01T10:37:22Z"
+  "updated": "2027-01-01T11:07:32Z"
  },
  "audio_broadcast": {
-  "lufs": -20.0,
-  "updated": "2027-01-01T10:37:34Z"
+  "lufs": -18.7,
+  "updated": "2027-01-01T11:07:44Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
