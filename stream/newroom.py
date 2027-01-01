@@ -70,6 +70,19 @@ def pick_category():
     return ""
 
 
+def remote_game():
+    """stream/logs does not survive the job, so the room that is on air now is read from
+    the status.json the last heartbeat pushed. Without it the rotation never moves."""
+    try:
+        url = "https://raw.githubusercontent.com/%s/main/status.json" % os.environ.get(
+            "GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
+        with urllib.request.urlopen(url, timeout=10) as r:
+            return str(json.loads(r.read().decode("utf-8")).get("game") or "")
+    except Exception as e:
+        print("remote game: %r" % (e,), file=sys.stderr)
+        return ""
+
+
 def next_game():
     """Pick the game for this room: the next one in the rotation, so every room
     is a different game and it is decided per room, not by a fixed setting."""
@@ -78,6 +91,8 @@ def next_game():
         last = open(path, encoding="utf-8").read().strip()
     except Exception:
         last = ""
+    if last not in GAMES:
+        last = remote_game() or last
     i = (GAMES.index(last) + 1) % len(GAMES) if last in GAMES else 0
     g = GAMES[i]
     try:

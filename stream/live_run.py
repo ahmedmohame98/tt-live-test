@@ -666,6 +666,12 @@ def main():
     bank = None
     surf = None
     if a.game:
+        try:
+            os.makedirs(LOGDIR, exist_ok=True)
+            with open(os.path.join(LOGDIR, "game.txt"), "w", encoding="utf-8") as f:
+                f.write(a.game)
+        except Exception:
+            pass
         from games import tetris as _tetris
         from games import dino as _dino
         from games import dinohack as _dinohack

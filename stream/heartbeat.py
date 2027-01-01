@@ -29,6 +29,16 @@ def best_score():
         return 0
 
 
+def current_game():
+    """Which game this room is running, so the next room can pick the next one in the
+    rotation even though stream/logs never leaves the job."""
+    try:
+        with open(os.path.join(LOGS, "game.txt"), encoding="utf-8") as f:
+            return f.read().strip()
+    except Exception:
+        return ""
+
+
 def lines(name):
     try:
         with open(os.path.join(LOGS, name), encoding="utf-8") as f:
@@ -178,6 +188,7 @@ def push():
         "metrics": metrics(),
         "gift_state": gift_state(),
         "best_score": best_score(),
+        "game": current_game(),
         "audio": audio(),
         "audio_broadcast": broadcast_audio(),
         "tiktok": tiktok_stats(),
