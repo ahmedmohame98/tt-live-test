@@ -489,9 +489,14 @@ def tiktok_room_id(stream_id, wait=240):
     url = "https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=ahmed_m_rg"
     deadline = time.time() + wait
     fresh = ""
+    uas = ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+           "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"]
+    n_try = 0
     while time.time() < deadline and not stop_flag():
+        n_try += 1
         try:
-            raw = subprocess.run(["curl", "-s", "--max-time", "10", "-A", "Mozilla/5.0",
+            raw = subprocess.run(["curl", "-s", "--max-time", "10", "-A", uas[n_try % len(uas)],
                                   "-H", "Referer: https://www.tiktok.com/@ahmed_m_rg/live", url],
                                  capture_output=True, text=True, timeout=20).stdout
             d = json.loads(raw).get("data") or {}
@@ -508,14 +513,15 @@ def tiktok_room_id(stream_id, wait=240):
                 fresh = rid
         except Exception:
             pass
-        time.sleep(8)
+        # back off when the api keeps answering empty: hammering it keeps it empty
+        time.sleep(8 if n_try < 6 else (15 if n_try < 12 else 30))
     if fresh:
         log("chat.log", "chat room %s (fresh start, no streamId in api)" % fresh)
         return fresh
     # the stream id we publish with is NOT a room id: connecting to it gives a reader that
     # looks alive and never receives a single event, which is worse than no reader at all
-    log("chat.log", "WARNING could not resolve the tiktok room id for stream %s - not connecting yet" % stream_id)
-    return ""
+    log("chat.log", "WARNING could not resolve the tiktok room id for stream %s - using the unique id path" % stream_id)
+    return "ahmed_m_rg"
 
 
 def chat_thread(room_id, q, stop, resolve=None):
@@ -527,7 +533,8 @@ def chat_thread(room_id, q, stop, resolve=None):
                 rid = resolve() or rid
             except Exception:
                 rid = room_id
-        if not str(rid).isdigit() or len(str(rid)) < 15:
+        rid = str(rid or "")
+        if not ((rid.isdigit() and len(rid) >= 15) or rid == "ahmed_m_rg"):
             log("chat.log", "no usable room id (%r) - retrying in 60s" % (rid,))
             stop.wait(60)
             continue

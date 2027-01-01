@@ -34,7 +34,10 @@ sub(WebcastEvent.BARRAGE, d => out({ kind: 'raw', ev: 'barrage' }));
 
 (async () => {
   try {
-    await c.connect(roomId);
+    // a room id connects straight to that room; anything else is a unique id and the
+    // library resolves the live room itself through its own routes
+    if (/^\d{15,}$/.test(String(roomId))) await c.connect(roomId);
+    else await c.connect();
     out({ kind: 'status', msg: 'connected', roomId });
     // the room's own gift list: id -> name and diamond price, so a gift id we cannot
     // name from the message still gets its real name and price
