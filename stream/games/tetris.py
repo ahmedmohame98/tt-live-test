@@ -104,9 +104,10 @@ class Tetris:
     def __init__(self, w, h, rng=None):
         self.W, self.H = w, h
         self.rng = rng or random.Random()
-        self.cell = 86
-        self.bx = (w - COLS * self.cell) // 2
         self.by = 176
+        # fit the board to the surface we are given, leaving room for the chat band
+        self.cell = min(86, max(56, (h - self.by - 28) // ROWS))
+        self.bx = (w - COLS * self.cell) // 2
         self.f_big = pygame.font.Font(None, 76)
         self.f_mid = pygame.font.Font(None, 52)
         self.f_sm = pygame.font.Font(None, 38)

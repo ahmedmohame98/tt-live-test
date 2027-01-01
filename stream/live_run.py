@@ -13,6 +13,8 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 import pygame
 from live_scene import Scene, W, H, FPS, SR, parse_cell
+
+CHAT_BAND = 300          # bottom strip that holds the real chat and our reply
 from games import sfx
 
 BANK = os.path.join(HERE, "clips")
@@ -476,9 +478,10 @@ def main():
             print("unknown game %r, falling back to stories" % a.game, flush=True)
         else:
             try:
-                game = cls(W, H, rng=random.Random())
+                game = cls(W, H - CHAT_BAND, rng=random.Random())
                 game.update(1.0 / FPS)
                 surf = pygame.Surface((W, H))
+                gsurf = pygame.Surface((W, H - CHAT_BAND))
                 print("GAME %s" % a.game, flush=True)
             except Exception as e:
                 print("GAME FAILED to start (%s) -> stories" % e, flush=True)
@@ -643,6 +646,10 @@ def main():
     last_story = -3600.0
     bot_at = None
     seen = {}
+    pending = None            # a reply we owe a real commenter, played after a short beat
+    replied = {}              # (user, text) -> when we answered, so we never say it twice
+    last_reply_at = -999.0
+    MOD_USERS = ("ميوز", "muse", "mooz")
     stats = {"joins": 0, "comments": 0, "gifts": 0, "clips": 0}
     metrics = {"room": a.room_id, "game": a.game or "stories",
                "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
@@ -751,19 +758,38 @@ def main():
                     sc.add(now, "chat", user, txt, (167, 139, 250))
                     cell = parse_cell(txt)
                     rep = reply_for(user, txt, cell)
-                    if rep and (sc.reply is None or now - sc.reply["t"] > 2.0):
-                        rcat, rtext = rep
-                        sc.say_reply(now, user, rtext)
-                        log("replies.log", "%s | %s | %s" % (user, txt[:60], rtext))
+                    # someone else spoke: if a human in the chat is answering, stay out of it
+                    if pending is not None and pending["user"] != user:
+                        pending["superseded"] = True
+                    human_mod = any(m in user.lower() for m in MOD_USERS)
+                    if human_mod:
+                        log("replies.log", "skip | %s | human in the chat is answering" % user)
+                    elif rep and now - last_reply_at > 3.0:
+                        key = (user, txt[:40])
+                        if now - replied.get(key, -9999) > 120:
+                            pending = {"at": now, "user": user, "txt": txt,
+                                       "cat": rep[0], "text": rep[1], "superseded": False}
                     if cell is not None and sc.xo.viewer_move(cell, now):
                         bot_at = now + 1.6
                     else:
                         bot_at = None
-                    if rep and not mixer.busy() and now - last_clip_end > 3:
-                        for c in (rep[0], "generic", "neutral"):
-                            if play_clip(mixer, bank, c, now, "reply:" + user, stats):
-                                last_clip_end = now
-                                break
+
+        if pending is not None and now - pending["at"] >= 2.5:
+            p = pending
+            pending = None
+            if p["superseded"]:
+                log("replies.log", "skip | %s | %s | answered in chat by someone else"
+                    % (p["user"], p["txt"][:60]))
+            else:
+                replied[(p["user"], p["txt"][:40])] = now
+                last_reply_at = now
+                sc.say_reply(now, p["user"], p["text"])
+                log("replies.log", "%s | %s | %s" % (p["user"], p["txt"][:60], p["text"]))
+                if not mixer.busy() and now - last_clip_end > 1:
+                    for c in (p["cat"], "generic", "neutral"):
+                        if play_clip(mixer, bank, c, now, "reply:" + p["user"], stats):
+                            last_clip_end = now
+                            break
         if bot_at is not None and now >= bot_at:
             sc.xo.bot_move(now)
             bot_at = None
@@ -848,7 +874,9 @@ def main():
             try:
                 for ev in game.update(1.0 / FPS):
                     sfxmix.push(sfx.get(ev))
-                game.draw(surf)
+                game.draw(gsurf)
+                surf.blit(gsurf, (0, 0))
+                sc.draw_chat_band(surf, now, H - CHAT_BAND, CHAT_BAND)
                 frame = surf
             except Exception as e:
                 print("GAME CRASHED (%s) -> stories" % e, flush=True)
