@@ -175,6 +175,14 @@ if "id" not in j:
     print("NEWROOM_FAIL %s" % json.dumps(j)[:200], file=sys.stderr)
     sys.exit(1)
 print("NEWROOM ok title=%s category=%s game=%s" % (title, category or "-", game or "-"), file=sys.stderr)
+# what the streamlabs answer actually carries: if it names the tiktok room we never have
+# to depend on tiktok's throttled public api to find the chat room again
+try:
+    keys = sorted(j.keys())
+    looks = {k: j[k] for k in keys if isinstance(j[k], (str, int)) and "room" in k.lower()}
+    print("NEWROOM fields=%s room_like=%s" % (keys, looks), file=sys.stderr)
+except Exception:
+    pass
 print('ROOM_ID="%s"' % j["id"])
 print('GAME="%s"' % game)
 print('RTMP="%s"' % j["rtmp"])
