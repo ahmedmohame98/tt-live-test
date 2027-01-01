@@ -1,5 +1,7 @@
 #!/bin/bash
-# Supervisor for one GitHub Actions job: fresh room per restart, hard deadline, room closed on exit.
+# Supervisor for one GitHub Actions job: a room per run, hard deadline, room closed on exit.
+# If the streamer itself crashes mid-job we try to resume the SAME room with the same key,
+# because a new room means starting the audience from zero again.
 set -u
 cd "$(dirname "$0")"
 LOG=./logs/supervisor.log
@@ -8,28 +10,56 @@ MAX=${1:-19800}
 DEADLINE=$(( $(date +%s) + MAX ))
 last_ok=$(date +%s)
 ROOM_ID=""
+quickfail=0
+KEYFILE=logs/last_key
 echo "$(date -Is) JOB START max=${MAX}s host=$(hostname)" >> $LOG
 echo "$ROOM_ID" > logs/current_room
 python3 ./heartbeat.py >> $LOG 2>&1 &
 SECS=$MAX python3 ./nextrun.py >> $LOG 2>&1 &
 while [ "$(date +%s)" -lt "$DEADLINE" ]; do
-  eval "$(python3 ./newroom.py 2>>$LOG)"
-  if [ -z "$ROOM_ID" ]; then
-    echo "$(date -Is) NEWROOM FAILED, retry in 3s" >> $LOG
-    sleep 3
-    continue
+  resumed=0
+  if [ -s "$KEYFILE" ]; then
+    IFS='|' read -r RTMP KEY ROOM_ID GAME < "$KEYFILE"
+    if [ -n "${RTMP:-}" ] && [ -n "${KEY:-}" ] && [ -n "${ROOM_ID:-}" ]; then
+      resumed=1
+      echo "$(date -Is) resume room=$ROOM_ID (same key, keep the room)" >> $LOG
+    fi
+  fi
+  if [ "$resumed" = "0" ]; then
+    eval "$(python3 ./newroom.py 2>>$LOG)"
+    if [ -z "$ROOM_ID" ]; then
+      echo "$(date -Is) NEWROOM FAILED, retry in 3s" >> $LOG
+      sleep 3
+      continue
+    fi
+    printf '%s|%s|%s|%s\n' "$RTMP" "$KEY" "$ROOM_ID" "${GAME:-}" > "$KEYFILE"
   fi
   start=$(date +%s)
   down=$(( start - last_ok ))
   echo "$ROOM_ID" > logs/current_room
-  echo "$(date -Is) room=$ROOM_ID start (downtime_before=${down}s)" >> $LOG
+  echo "$(date -Is) room=$ROOM_ID start (downtime_before=${down}s resumed=${resumed})" >> $LOG
   remain=$(( DEADLINE - start ))
   [ "$remain" -lt 20 ] && remain=20
   python3 ./live_run.py --rtmp "$RTMP" --key "$KEY" --room-id "$ROOM_ID" --seconds "$remain" --game "${GAME:-}" >> $LOG 2>&1
   rc=$?
   last_ok=$(date +%s)
-  echo "$(date -Is) runner exited rc=$rc after $(( last_ok - start ))s" >> $LOG
+  dur=$(( last_ok - start ))
+  echo "$(date -Is) runner exited rc=$rc after ${dur}s" >> $LOG
+  if [ "$rc" -ne 0 ] && [ "$dur" -lt 60 ]; then
+    quickfail=$(( quickfail + 1 ))
+  else
+    quickfail=0
+  fi
+  if [ "$rc" -ne 0 ] && [ "$quickfail" -lt 2 ]; then
+    # the streamer died, the room is still up: keep the key and take the same room back
+    echo "$(date -Is) streamer crashed, keeping room $ROOM_ID for a retry (quickfail=$quickfail)" >> $LOG
+    ROOM_ID=""
+    sleep 2
+    continue
+  fi
   python3 ./endroom.py "$ROOM_ID" >> $LOG 2>&1
+  rm -f "$KEYFILE"
+  quickfail=0
   ROOM_ID=""
   sleep 2
 done
