@@ -71,10 +71,20 @@ def viewers_marks():
 
 def current_game():
     """Which game this room is running, so the next room can pick the next one in the
-    rotation even though stream/logs never leaves the job."""
+    rotation even though stream/logs never leaves the job. Before the room has picked one,
+    the previous room's game is kept: blanking it here is what sent the rotation back to
+    tetris twice."""
     try:
         with open(os.path.join(LOGS, "game.txt"), encoding="utf-8") as f:
-            return f.read().strip()
+            g = f.read().strip()
+        if g:
+            return g
+    except Exception:
+        pass
+    try:
+        url = "https://raw.githubusercontent.com/%s/main/status.json" % REPO
+        with urllib.request.urlopen(url, timeout=8) as r:
+            return str(json.loads(r.read().decode("utf-8")).get("game") or "")
     except Exception:
         return ""
 
