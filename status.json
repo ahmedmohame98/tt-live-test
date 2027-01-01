@@ -23,7 +23,7 @@
  "metrics": {},
  "gift_state": {},
  "best_score": 0,
- "game": "",
+ "game": "tetris",
  "viewers_marks": {},
  "job": {
   "started": 1798842496,
@@ -36,5 +36,6 @@
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
- }
+ },
+ "note": "rotation seed: the room on air last ran tetris, so the next room takes the next game"
 }
