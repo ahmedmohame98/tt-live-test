@@ -4,7 +4,7 @@
 Safety: hard max duration, clean shutdown on any error, single clip at a time,
 no clip repeats within 5 minutes, and the room end call is reported by the caller.
 """
-import argparse, json, math, os, queue, random, signal, subprocess, sys, threading, time, wave
+import argparse, json, math, os, queue, random, signal, subprocess, sys, threading, time, urllib.request, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +17,17 @@ from live_scene import Scene, W, H, FPS, SR, parse_cell, tts_pcm
 CHAT_BAND = 300          # bottom strip that holds the real chat and our reply
 CONTROL_MIN = 50         # diamonds that buy the next move
 CONTROL_SECS = 15.0      # how long the gifter has to pick a column
+
+
+def control_picks(total):
+    """The bigger the gift, the more of the game the gifter owns."""
+    if total >= 500:
+        return 3
+    if total >= 200:
+        return 2
+    if total >= CONTROL_MIN:
+        return 1
+    return 0
 GIFTBAR = 140            # bottom strip of the game: session gift goal + the top three gifters
 GIFT_CATALOG = {}        # giftId -> {name, diamonds} straight from the room's own gift list
 from games import sfx
@@ -165,6 +176,56 @@ def greet_cat(name):
     if n[-1] in "اوي":
         return "male"
     return "neutral"
+
+
+GIFT_STATE = os.path.join(LOGDIR, "gift_state.json")
+
+
+def today_key():
+    return time.strftime("%Y-%m-%d")
+
+
+def load_gift_state():
+    """Yesterday's numbers are not today's: the day board only carries over inside one day."""
+    try:
+        with open(GIFT_STATE, encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception:
+        st = {}
+    if st.get("date") != today_key():
+        st = {"date": today_key(), "diamonds": 0, "gifts": 0, "gifters": {}}
+    st.setdefault("gifters", {})
+    return st
+
+
+def save_gift_state(st):
+    try:
+        with open(GIFT_STATE, "w", encoding="utf-8") as f:
+            json.dump(st, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
+def seed_from_status(st):
+    """A new room, a new job: pick the running totals back up from the status.json the
+    previous job left behind, so the day's total and the board do not start at zero."""
+    try:
+        url = "https://raw.githubusercontent.com/%s/main/status.json" % os.environ.get(
+            "GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
+        with urllib.request.urlopen(url, timeout=10) as r:
+            d = json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        log("gifts.log", "seed: no status.json (%r)" % (e,))
+        return st
+    gs = d.get("gift_state") or {}
+    if gs.get("date") != today_key():
+        return st
+    st["diamonds"] = max(int(st.get("diamonds") or 0), int(gs.get("diamonds") or 0))
+    st["gifts"] = max(int(st.get("gifts") or 0), int(gs.get("gifts") or 0))
+    for k, v in (gs.get("gifters") or {}).items():
+        st["gifters"][k] = max(int(st["gifters"].get(k, 0)), int(v))
+    log("gifts.log", "seed: day total %d diamonds, %d gifters" % (st["diamonds"], len(st["gifters"])))
+    return st
 
 
 def gift_info(ev):
@@ -543,11 +604,15 @@ def main():
                 print("GAME FAILED to start (%s) -> stories" % e, flush=True)
                 game = None
     sc = Scene()
+    sc.session_diamonds = int(gstate.get("diamonds") or 0)
+    sc.gifters = {k: int(v) for k, v in (gstate.get("gifters") or {}).items()}
+    sc.goal_diamonds = max(300, (sc.session_diamonds // 300 + 1) * 300)
     bank = Bank()
     for cat in CATS:
         print(f"bank {cat}: {len(bank.clips.get(cat, []))} clips", flush=True)
     mixer = Mixer()
     sfxmix = Sfx()
+    gstate = seed_from_status(load_gift_state())
 
     def say_name(user, gname, count, streak_n=0):
         """Say the gifter's own name out loud, made on the spot for this gift only."""
@@ -848,20 +913,26 @@ def main():
                 streak_n = prev_n + 1 if now - prev_t <= 60.0 else 1
                 streaks[user] = (streak_n, now)
                 sc.streak_event(now, user, streak_n)
+                gstate["diamonds"] = int(gstate.get("diamonds") or 0) + total
+                gstate["gifts"] = int(gstate.get("gifts") or 0) + 1
+                gstate["gifters"][user] = int(gstate["gifters"].get(user, 0)) + total
+                save_gift_state(gstate)
                 say_name(user, gname, gcount, streak_n)
                 # a big enough real gift hands the next move to the person who paid for it,
                 # but only while chat is actually alive: a frozen piece is worthless if the
                 # gifter has no way to answer
                 chat_alive = (now - last_activity) < 300.0
-                if (total >= CONTROL_MIN and chat_alive and game is not None
+                picks = control_picks(total)
+                if (picks and chat_alive and game is not None
                         and hasattr(game, "pause_for_control")):
                     try:
                         game.pause_for_control(CONTROL_SECS)
-                        sc.control = {"user": user, "until": now + CONTROL_SECS, "span": CONTROL_SECS}
+                        sc.control = {"user": user, "until": now + CONTROL_SECS,
+                                      "span": CONTROL_SECS, "picks": picks}
                         log("gifts.log", "  control: %s picks the next column for %ds" % (user, int(CONTROL_SECS)))
                     except Exception as e:
                         log("gifts.log", "  control failed: %r" % (e,))
-                elif total >= CONTROL_MIN:
+                elif picks:
                     log("gifts.log", "  control skipped: chat has been quiet for %ds" % int(now - last_activity))
                 sc.add(now, "join", user)
                 if not mixer.busy() and now - last_clip_end > 5:
@@ -892,7 +963,14 @@ def main():
                             if 1 <= col <= 10:
                                 ok = game is not None and game.place_in_column(col - 1)
                                 log("gifts.log", "  control pick: %s -> column %d %s" % (user, col, "ok" if ok else "rejected"))
-                                sc.control = None
+                                left_picks = int(sc.control.get("picks") or 1) - 1
+                                if ok and left_picks > 0:
+                                    sc.control = {"user": user, "until": now + CONTROL_SECS,
+                                                  "span": CONTROL_SECS, "picks": left_picks}
+                                    if game is not None:
+                                        game.pause_for_control(CONTROL_SECS)
+                                else:
+                                    sc.control = None
                                 continue
                     cell = parse_cell(txt)
                     rep = reply_for(user, txt, cell)

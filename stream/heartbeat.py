@@ -10,6 +10,16 @@ API = "https://api.github.com/repos/%s/contents/status.json" % REPO
 H = {"Authorization": "Bearer " + TOK, "Accept": "application/vnd.github+json", "User-Agent": "heartbeat"}
 
 
+def gift_state():
+    """The day's gift total and board, carried inside status.json so the next job and the
+    next room pick them up instead of starting from zero."""
+    try:
+        with open(os.path.join(LOGS, "gift_state.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
 def lines(name):
     try:
         with open(os.path.join(LOGS, name), encoding="utf-8") as f:
@@ -157,6 +167,7 @@ def push():
         "events": lines("events.log"),
         "chat_lines": lines("chat.log"),
         "metrics": metrics(),
+        "gift_state": gift_state(),
         "audio": audio(),
         "audio_broadcast": broadcast_audio(),
         "tiktok": tiktok_stats(),
