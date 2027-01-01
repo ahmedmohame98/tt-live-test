@@ -83,17 +83,15 @@ ASK_WORDS = ("فين", "امتى", "إمتى", "ليه", "ازاي", "إزاي",
 COMPL_WORDS = ("حلو", "جامد", "تحفة", "نايس", "بجد", "عظيم", "روعة", "شاطر", "ماشاء", "ينور", "تمام")
 
 REPLIES = {
-    "greet": ["أهلاً {n}، نورت البث", "يا {n} إزيك، خليك معانا", "{n} حبيبي، سعيد بوجودك",
-              "أهلاً بيك يا {n}", "{n} نورت، اتفضل"],
-    "ask": ["{n} سؤالك حلو، جاوبك حالاً", "استنى يا {n}، بجاوبك", "{n} هجاوبك على طول",
-            "سؤال {n} في محله", "{n} ثانية وبرد عليك"],
-    "compl": ["{n} ربنا يخليك", "تسلم يا {n}، ده زوقك", "{n} ربنا يكرمك", "كلامك حلو يا {n}"],
-    "joke": ["{n} دمك خفيف", "يا {n} ضحكتني", "{n} هزارك حلو"],
-    "game": ["{n} اكتب رقم الخانة", "يا {n} دورك في اللعبة", "{n} خد دورك"],
-    "who": ["أنا {n} صاحب البث", "يا {n} أنا اللي ببث هنا", "{n} اسمي على الشاشة"],
-    "xo": ["{n} نقلتك وصلت", "خدت الخانة يا {n}، دوري", "{n} حركة حلوة"],
-    "generic": ["{n} شكراً على تعليقك", "{n} معاك على طول", "تسلم يا {n}", "{n} قولي وأنا برد عليك"],
+    # every line here can be said in any context and promises nothing it cannot deliver
+    "greet": ["أهلاً {n}، نورت البث", "{n} نورت، خليك معانا", "أهلاً بيك يا {n}"],
+    "compl": ["{n} ربنا يخليك", "تسلم يا {n}، ده زوقك", "كلامك حلو يا {n}"],
+    "generic": ["{n} شكراً على تعليقك", "{n} معانا، خليك شايف", "تسلم يا {n}"],
 }
+NO_NAME = ["شكراً على تعليقك", "نورت البث، خليك معانا", "اللعبة بتحلو، خليكوا شايفين"]
+# voice categories that are safe as a reply: a greeting, thanks, or a neutral filler.
+# nothing here promises an answer, and none of these clips says a name.
+REPLY_VOICE = {"greet": "greet", "compl": "compl", "generic": "generic"}
 _rused = {}
 
 
@@ -108,27 +106,38 @@ def is_spam(txt):
     return False
 
 
+def name_ok(n):
+    """Only use a commenter's name when it is really a name we can put on screen: no
+    emoji, no handles, no long foreign strings."""
+    s = "".join(ch for ch in (n or "") if not ch.isspace())
+    if len(s) < 2 or len(s) > 20:
+        return False
+    # letters only: an emoji, a handle or digits in the name would read as garbage on screen
+    return all(ch.isalpha() for ch in s)
+
+
 def reply_for(name, txt, cell):
+    """A reply we can actually stand behind. A real question gets no reply at all: we have
+    no recorded answer, so a person in the chat answers it, not us."""
     if not txt or is_spam(txt):
         return None
-    n = (name or "").strip()[:14] or "صاحبي"
     low = txt.lower()
-    if cell is not None:
-        cat = "xo"
-    elif any(w in low for w in GREET_WORDS):
+    if ("?" in txt or "؟" in txt) or any(w in low for w in ASK_WORDS):
+        return None
+    if any(w in low for w in GREET_WORDS):
         cat = "greet"
-    elif ("?" in txt or "؟" in txt) or any(w in low for w in ASK_WORDS):
-        cat = "ask"
     elif any(w in low for w in COMPL_WORDS):
         cat = "compl"
     else:
         cat = "generic"
-    catmap = {"ask": "ask", "compl": "compl", "joke": "joke", "game": "game",
-              "who": "who", "generic": "generic", "greet": "greet", "xo": "game"}
-    opts = REPLIES[cat]
-    tpl = min(opts, key=lambda x: _rused.get(x, -999))
-    _rused[tpl] = time.time()
-    return catmap.get(cat, "generic"), tpl.format(n=n)
+    n = (name or "").strip()[:14]
+    if name_ok(n):
+        tpl = min(REPLIES[cat], key=lambda x: _rused.get(x, -999))
+        text = tpl.format(n=n)
+    else:
+        text = min(NO_NAME, key=lambda x: _rused.get(x, -999))
+    _rused[text] = time.time()
+    return REPLY_VOICE.get(cat, "neutral"), text
 
 
 FEMALE_NAMES = {"مريم", "نور", "سلمى", "ياسمين", "هبة", "دينا", "رنا", "سما", "مروة", "إيمان",
@@ -656,7 +665,8 @@ def main():
                "entries": 0, "peak": 0, "comments": 0, "gifts": 0, "likes": 0, "follows": 0}
     last_metrics = 0.0
     last_stats = 0.0
-    demo_events = [(3, "join", "محمد", ""), (9, "chat", "سارة", "إيه الأخبار يا معلم"), (15, "gift", "يوسف", "gift")]
+    demo_events = [(3, "join", "محمد", ""), (9, "chat", "سارة", "اللعبة حلوة"), (15, "gift", "يوسف", "gift"),
+                   (19, "chat", "كريم", "إيه الأخبار يا معلم؟")]
     demo_i = 0
     print("RUNNING", flush=True)
 
@@ -764,6 +774,9 @@ def main():
                     human_mod = any(m in user.lower() for m in MOD_USERS)
                     if human_mod:
                         log("replies.log", "skip | %s | human in the chat is answering" % user)
+                    elif rep is None:
+                        log("replies.log", "skip | %s | %s | nothing we can say honestly (question or spam)"
+                            % (user, txt[:60]))
                     elif rep and now - last_reply_at > 3.0:
                         key = (user, txt[:40])
                         if now - replied.get(key, -9999) > 120:

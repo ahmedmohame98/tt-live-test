@@ -7,7 +7,7 @@ resolved from the Streamlabs category search at runtime; anything unexpected
 falls back to the previous behaviour (empty category) so room creation can
 never fail because of it.
 """
-import json, os, sys, time, urllib.parse, urllib.request, uuid
+import json, os, subprocess, sys, time, urllib.parse, urllib.request, uuid
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 tok = (os.environ.get("SLOBS_TOKEN") or "").strip()
@@ -24,7 +24,9 @@ if not tok:
 # games that can run the stream; the room picks the next one in the rotation and the
 # title follows it, so every room is a different game
 GAMES = ["tetris"]
-GAME_TITLES = {"tetris": "ألعاب — تتريس"}
+# every room needs a different line: Streamlabs suffixes the start time when the new title
+# repeats the previous room's, and a date in the title is exactly what we do not want
+GAME_TITLES = {"tetris": ["ألعاب — تتريس", "تحدي تتريس — ألعاب", "ألعاب مباشرة — تتريس"]}
 TITLES = [
     "ألعاب مباشرة — تحديات",
     "ألعاب — بث مباشر",
@@ -85,11 +87,29 @@ def next_game():
     return g
 
 
+def live_title():
+    """Title of the room that is on air right now, so the next room can avoid repeating it."""
+    url = "https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=ahmed_m_rg"
+    try:
+        raw = subprocess.run(["curl", "-s", "--max-time", "10", "-A", "Mozilla/5.0",
+                              "-H", "Referer: https://www.tiktok.com/@ahmed_m_rg/live", url],
+                             capture_output=True, text=True, timeout=20).stdout
+        d = json.loads(raw).get("data") or {}
+        return str(((d.get("liveRoom") or {}).get("title") or "")).strip()
+    except Exception:
+        return ""
+
+
 def next_title(game=""):
     """Rotate so a room never reuses the previous room's title (that is what
     makes Streamlabs append its start time)."""
     if game in GAME_TITLES:
-        return GAME_TITLES[game]
+        opts = GAME_TITLES[game]
+        prev = live_title()
+        for t in opts:
+            if t != prev:
+                return t
+        return opts[0]
     path = os.path.join(BASE, "logs", "last_title")
     try:
         last = open(path, encoding="utf-8").read().strip()
