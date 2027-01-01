@@ -20,6 +20,22 @@ def gift_state():
         return {}
 
 
+def job_span():
+    """When this round started and when it is due to end, so the record shows whether the
+    round actually lasted its five and a half hours."""
+    try:
+        with open(os.path.join(LOGS, "job_span.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        out = {"started": int(d.get("started") or 0), "max_s": int(d.get("max") or 0),
+               "ends_expected": int(d.get("ends_expected") or 0)}
+        if d.get("ended"):
+            out["ended"] = int(d["ended"])
+            out["streamed_s"] = max(0, int(d["ended"]) - out["started"])
+        return out
+    except Exception:
+        return {}
+
+
 def best_score():
     """The runner's record, carried in status.json so it survives a restart."""
     try:
@@ -214,6 +230,7 @@ def push():
         "best_score": best_score(),
         "game": current_game(),
         "viewers_marks": viewers_marks(),
+        "job": job_span(),
         "audio": audio(),
         "audio_broadcast": broadcast_audio(),
         "tiktok": tiktok_stats(),

@@ -13,6 +13,8 @@ ROOM_ID=""
 quickfail=0
 KEYFILE=logs/last_key
 echo "$(date -Is) JOB START max=${MAX}s host=$(hostname)" >> $LOG
+printf '{"started": %s, "max": %s, "ends_expected": %s}\n' \
+  "$(date +%s)" "$MAX" "$(( $(date +%s) + MAX ))" > logs/job_span.json
 echo "$ROOM_ID" > logs/current_room
 python3 ./heartbeat.py >> $LOG 2>&1 &
 SECS=$MAX python3 ./nextrun.py >> $LOG 2>&1 &
@@ -64,3 +66,12 @@ while [ "$(date +%s)" -lt "$DEADLINE" ]; do
   sleep 2
 done
 echo "$(date -Is) JOB END" >> $LOG
+python3 - <<'SPAN'
+import json, time
+try:
+    d = json.load(open("logs/job_span.json"))
+except Exception:
+    d = {}
+d["ended"] = int(time.time())
+json.dump(d, open("logs/job_span.json", "w"))
+SPAN
