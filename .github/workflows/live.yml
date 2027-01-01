@@ -5,6 +5,10 @@ on:
     types: [chain]
   schedule:
     - cron: '*/5 * * * *'
+  # GitHub throttles cron badly (3 fires in 24h here), so an opened issue is a second,
+  # reliable trigger: the owner's agent opens one when the stream is down and no run is live.
+  issues:
+    types: [opened]
   workflow_dispatch:
 
 concurrency:
