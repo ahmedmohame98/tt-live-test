@@ -37,6 +37,7 @@ class Dino:
         self.rng = rng or random.Random()
         self.f_num = pygame.font.Font(None, 64)
         self.f_sm = pygame.font.Font(None, 40)
+        self._fsz = (64, 40)
         self.best = load_best()
         self.reset()
 
@@ -46,8 +47,8 @@ class Dino:
             return
         ratio = h / float(self.H)
         self.W, self.H = w, h
-        self.ground_y = int(self.H * 0.62)
-        self.scale = max(0.6, min(3.0, self.H / 820.0))
+        self.ground_y = int(self.H * 0.84)
+        self.scale = max(0.6, min(4.4, self.W * 0.20 / 58.0))
         self.dino_w = int(58 * self.scale)
         self.dino_h = int(64 * self.scale)
         self.dino_x = int(self.W * 0.12)
@@ -56,13 +57,17 @@ class Dino:
         self.base_speed = 380 * self.scale
 
     def reset(self):
-        self.scale = max(0.6, min(3.0, self.H / 820.0))
-        self.ground_y = int(self.H * 0.62)
+        self.scale = max(0.6, min(4.4, self.W * 0.20 / 58.0))
+        self.ground_y = int(self.H * 0.84)
+        self._fonts()
+        self._init_sky()
         self.dino_x = int(self.W * 0.12)
         self.dino_w = int(58 * self.scale)
         self.dino_h = int(64 * self.scale)
         self.base_speed = 380 * self.scale
         self.speed = self.base_speed
+        self.jump_v = 950.0          # jump tops out about two dino heights up
+        self.gravity = 3600.0
         self.y = 0.0
         self.vy = 0.0
         self.ducking = False
@@ -84,10 +89,38 @@ class Dino:
         self.flash = 0.0
         self.events = []
 
+    def _fonts(self):
+        n, sm = int(self.W * 0.115), int(self.W * 0.062)
+        if (n, sm) != self._fsz:
+            self.f_num = pygame.font.Font(None, n)
+            self.f_sm = pygame.font.Font(None, sm)
+            self._fsz = (n, sm)
+
+    def _init_sky(self):
+        """The upper half is not a blank sheet: slow clouds, far hills on the horizon and
+        stars when night falls. Nothing here is a claim about anything, it is just sky."""
+        r = self.rng
+        self.clouds = []
+        for i in range(7):
+            self.clouds.append({
+                "x": r.uniform(0, self.W),
+                "y": r.uniform(self.H * 0.05, self.H * 0.46),
+                "w": r.uniform(self.W * 0.10, self.W * 0.26),
+                "a": r.uniform(0.05, 0.12),
+            })
+        self.hills = []
+        for i in range(3):
+            self.hills.append({"x": r.uniform(-self.W * 0.3, self.W),
+                               "w": r.uniform(self.W * 0.8, self.W * 1.6),
+                               "h": r.uniform(self.H * 0.06, self.H * 0.16),
+                               "a": 0.05 + 0.03 * i})
+        self.stars = [{"x": r.uniform(0, self.W), "y": r.uniform(self.H * 0.03, self.H * 0.5),
+                       "r": r.uniform(1.5, 3.5) * self.scale / 2.0} for _ in range(40)]
+
     # ---------- physics ----------
     def jump(self):
         if self.y <= 0.5 and not self.over:
-            self.vy = 1250 * self.scale
+            self.vy = self.jump_v * self.scale
             self.y = 0.6
             self.events.append("jump")
 
@@ -104,7 +137,7 @@ class Dino:
                  "n": n, "y_off": 0}
         else:
             kind = "ptero"
-            o = {"kind": "ptero", "x": self.W + 40, "w": int(60 * self.scale), "h": int(38 * self.scale),
+            o = {"kind": "ptero", "x": self.W + 40, "w": int(76 * self.scale), "h": int(46 * self.scale),
                  "y_off": self.rng.choice([0, 1, 2]), "n": 1}
         self.obstacles.append(o)
 
@@ -143,6 +176,11 @@ class Dino:
         if self.shield_t > 0:
             self.shield_t = max(0.0, self.shield_t - dt)
         self.ground_off = (self.ground_off + self.speed * dt) % (60 * self.scale)
+        for c in self.clouds:
+            c["x"] -= self.speed * dt * 0.06
+            if c["x"] + c["w"] < -20:
+                c["x"] = self.W + 20
+                c["y"] = self.rng.uniform(self.H * 0.05, self.H * 0.46)
         self.score += self.speed * dt * 0.05
         # night falls every 700 points for a while
         if not self.night and self.score > 700 and int(self.score) % 700 < 4:
@@ -166,7 +204,7 @@ class Dino:
         # vertical
         if self.y > 0 or self.vy > 0:
             self.y += self.vy * dt
-            self.vy -= 3600 * self.scale * dt
+            self.vy -= self.gravity * self.scale * dt
             if self.y <= 0:
                 self.y = 0.0
                 self.vy = 0.0
@@ -206,7 +244,7 @@ class Dino:
         if not nxt:
             return
         gap = nxt["x"] - (self.dino_x + self.dino_w)
-        air = 2.0 * (1250 * self.scale) / (3600 * self.scale)   # seconds in the air
+        air = 2.0 * self.jump_v / self.gravity   # seconds in the air
         if nxt["kind"] == "ptero":
             off = nxt["y_off"]
             if off == 2:
@@ -261,12 +299,32 @@ class Dino:
 
     # ---------- drawing ----------
     def draw(self, surf):
-        bg = (18, 20, 26) if self.night else BG
-        ink = (236, 240, 246) if self.night else INK
+        night = self.night
+        bg = (18, 20, 26) if night else (250, 249, 245)
+        ink = (236, 240, 246) if night else INK
+        hill = (44, 48, 60) if night else (226, 224, 214)
+        cloud = (60, 66, 82) if night else (223, 221, 211)
         surf.fill(bg)
         gy = self.ground_y
+        # far hills sitting on the horizon, clipped so nothing spills below the ground line
+        surf.set_clip(pygame.Rect(0, 0, self.W, gy))
+        for h in self.hills:
+            rr = pygame.Rect(int(h["x"]), gy - int(h["h"]), int(h["w"]), int(h["h"] * 2))
+            pygame.draw.ellipse(surf, hill, rr)
+        surf.set_clip(None)
+        # stars, only at night
+        if night:
+            for st in self.stars:
+                pygame.draw.circle(surf, (200, 208, 224), (int(st["x"]), int(st["y"])), max(1, int(st["r"])))
+        # clouds drifting slower than the ground
+        for c in self.clouds:
+            cw, ch = int(c["w"]), int(c["w"] * 0.34)
+            col = tuple(int(bg[i] + (cloud[i] - bg[i]) * (0.7 + c["a"] * 3)) for i in range(3))
+            pygame.draw.ellipse(surf, col, (int(c["x"]), int(c["y"]), cw, ch))
+            pygame.draw.ellipse(surf, col, (int(c["x"] + cw * 0.18), int(c["y"] - ch * 0.55), int(cw * 0.55), int(ch * 1.1)))
+            pygame.draw.ellipse(surf, col, (int(c["x"] + cw * 0.48), int(c["y"] - ch * 0.30), int(cw * 0.42), int(ch * 0.95)))
+        # the ground line and its dashes
         pygame.draw.line(surf, ink, (0, gy), (self.W, gy), max(2, int(3 * self.scale)))
-        # moving ground dashes
         dash = int(34 * self.scale)
         x = -int(self.ground_off)
         while x < self.W:
@@ -280,22 +338,57 @@ class Dino:
                 cw = int(26 * self.scale)
                 for i in range(o["n"]):
                     cx = r.x + i * cw
-                    pygame.draw.rect(surf, ink, (cx, r.y, int(cw * 0.55), r.height))
-                    pygame.draw.rect(surf, ink, (cx - int(6 * self.scale), r.y + int(r.height * 0.3),
-                                                 int(6 * self.scale), int(r.height * 0.3)))
+                    trunk = int(cw * 0.55)
+                    pygame.draw.rect(surf, ink, (cx, r.y, trunk, r.height))
+                    # arms: one left low, one right higher, the way a saguaro reads
+                    pygame.draw.rect(surf, ink, (cx - int(cw * 0.28), r.y + int(r.height * 0.34),
+                                                 int(cw * 0.28), int(cw * 0.30)))
+                    pygame.draw.rect(surf, ink, (cx - int(cw * 0.28), r.y + int(r.height * 0.34) - int(cw * 0.34),
+                                                 int(cw * 0.12), int(cw * 0.34)))
+                    pygame.draw.rect(surf, ink, (cx + trunk, r.y + int(r.height * 0.20),
+                                                 int(cw * 0.26), int(cw * 0.28)))
+                    pygame.draw.rect(surf, ink, (cx + trunk + int(cw * 0.14), r.y + int(r.height * 0.20),
+                                                 int(cw * 0.12), int(cw * 0.40)))
             else:
-                pygame.draw.polygon(surf, ink, [(r.x, r.y + r.height // 2), (r.right, r.y),
-                                                (r.right, r.y + r.height), (r.x, r.y + r.height // 2)])
-        # the runner: a small T-Rex built from blocks, the way the chrome one reads
+                # pterodactyl, side view facing left: beak, head, body, tail and one big
+                # wing that beats between up and down (the far wing is hidden behind it)
+                up = int(self.t * 6) % 2 == 0
+
+                def P(u, v):
+                    return (r.x + int(r.width * u), r.y + int(r.height * v))
+
+                pygame.draw.polygon(surf, ink, [P(0.00, 0.44), P(0.24, 0.38), P(0.24, 0.50)])        # beak
+                pygame.draw.rect(surf, ink, (r.x + int(r.width * 0.20), r.y + int(r.height * 0.34),
+                                             int(r.width * 0.16), int(r.height * 0.20)))               # head
+                pygame.draw.ellipse(surf, ink, (r.x + int(r.width * 0.30), r.y + int(r.height * 0.38),
+                                                int(r.width * 0.34), int(r.height * 0.22)))            # body
+                pygame.draw.polygon(surf, ink, [P(0.60, 0.42), P(0.90, 0.50), P(0.62, 0.54)])        # tail
+                if up:
+                    wing = [P(0.32, 0.42), P(0.54, 0.40), P(0.64, 0.04), P(0.42, 0.10)]
+                else:
+                    wing = [P(0.32, 0.52), P(0.54, 0.50), P(0.64, 0.96), P(0.42, 0.90)]
+                pygame.draw.polygon(surf, ink, wing)
+        # the runner: a T-Rex built from blocks, the way the chrome one reads
         dr = self.dino_rect()
         sc = self.scale
         step = int(self.ground_off / (14 * sc)) % 2
+        W_, H_ = dr.width, dr.height
         if self.ducking:
-            pygame.draw.rect(surf, ink, dr)
-            pygame.draw.rect(surf, bg, (dr.x + int(dr.width * 0.55), dr.y + int(dr.height * 0.2),
+            # crouched: long body, head thrust forward, tail trailing, short legs
+            body = pygame.Rect(dr.x + int(W_ * 0.14), dr.y + int(H_ * 0.26), int(W_ * 0.62), int(H_ * 0.46))
+            head = pygame.Rect(dr.x + int(W_ * 0.62), dr.y + int(H_ * 0.10), int(W_ * 0.38), int(H_ * 0.40))
+            neck = pygame.Rect(dr.x + int(W_ * 0.54), dr.y + int(H_ * 0.26), int(W_ * 0.20), int(H_ * 0.26))
+            tail = pygame.Rect(dr.x - int(W_ * 0.10), dr.y + int(H_ * 0.34), int(W_ * 0.28), int(H_ * 0.16))
+            for part in (tail, body, neck, head):
+                pygame.draw.rect(surf, ink, part)
+            pygame.draw.rect(surf, bg, (head.right - int(W_ * 0.16), head.y + int(H_ * 0.24),
+                                        int(W_ * 0.16), int(H_ * 0.09)))
+            pygame.draw.rect(surf, bg, (head.x + int(W_ * 0.26), head.y + int(H_ * 0.08),
                                         max(2, int(5 * sc)), max(2, int(5 * sc))))
+            leg = max(3, int(7 * sc))
+            pygame.draw.rect(surf, ink, (dr.x + int(W_ * 0.26), body.bottom, leg, leg + (0 if step else int(4 * sc))))
+            pygame.draw.rect(surf, ink, (dr.x + int(W_ * 0.58), body.bottom, leg, leg + (int(4 * sc) if step else 0)))
         else:
-            W_, H_ = dr.width, dr.height
             head = pygame.Rect(dr.x + int(W_ * 0.42), dr.y, int(W_ * 0.58), int(H_ * 0.30))
             neck = pygame.Rect(dr.x + int(W_ * 0.40), dr.y + int(H_ * 0.22), int(W_ * 0.28), int(H_ * 0.22))
             body = pygame.Rect(dr.x + int(W_ * 0.10), dr.y + int(H_ * 0.36), int(W_ * 0.62), int(H_ * 0.34))
@@ -303,12 +396,10 @@ class Dino:
             arm = pygame.Rect(dr.x + int(W_ * 0.50), dr.y + int(H_ * 0.62), int(W_ * 0.20), int(H_ * 0.07))
             for part in (tail, body, neck, head, arm):
                 pygame.draw.rect(surf, ink, part)
-            # jaw notch and eye
             pygame.draw.rect(surf, bg, (head.right - int(W_ * 0.20), head.y + int(H_ * 0.20),
                                         int(W_ * 0.20), int(H_ * 0.08)))
             pygame.draw.rect(surf, bg, (head.x + int(W_ * 0.34), head.y + int(H_ * 0.06),
                                         max(2, int(5 * sc)), max(2, int(5 * sc))))
-            # legs alternate with the ground so it looks like it is running
             leg = max(3, int(8 * sc))
             pygame.draw.rect(surf, ink, (dr.x + int(W_ * 0.22), body.bottom, leg, leg + (0 if step else int(6 * sc))))
             pygame.draw.rect(surf, ink, (dr.x + int(W_ * 0.55), body.bottom, leg, leg + (int(6 * sc) if step else 0)))
@@ -319,11 +410,12 @@ class Dino:
             pygame.draw.rect(surf, (120, 255, 160), (0, 0, self.W, self.H), 6)
         if self.chaos_t > 0:
             pygame.draw.rect(surf, (255, 60, 160), (0, 0, self.W, self.H), 6)
-        # score
-        s = self.f_num.render("{:,}".format(int(self.score)), True, ink)
-        surf.blit(s, (self.W - s.get_width() - int(30 * self.scale), int(24 * self.scale)))
+        # score, big and up top where it reads from far away
+        s_txt = "{:,}".format(int(self.score))
+        s = self.f_num.render(s_txt, True, ink)
+        surf.blit(s, ((self.W - s.get_width()) // 2, int(self.H * 0.035)))
         b = self.f_sm.render("HI {:,}".format(max(self.best, int(self.score))), True, ink)
-        surf.blit(b, (self.W - b.get_width() - int(30 * self.scale), int(24 * self.scale) + s.get_height()))
+        surf.blit(b, ((self.W - b.get_width()) // 2, int(self.H * 0.035) + s.get_height() - int(self.H * 0.01)))
         if self.over:
             msg = self.f_num.render("GAME OVER", True, (255, 60, 160))
             surf.blit(msg, ((self.W - msg.get_width()) // 2, self.H // 2 - 40))
