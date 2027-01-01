@@ -21,7 +21,7 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-24.04
-    timeout-minutes: 355
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
 
@@ -67,8 +67,11 @@ jobs:
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
           XO_BOARD: "0"
         run: |
+          # 5h42 of streaming: the 6h job cap also has to cover the install and the guard
+          # wait, so this is the longest run that still ends cleanly before the cap
           SECS="${{ github.event.client_payload.seconds }}"
-          if [ -z "$SECS" ]; then SECS=19500; fi
+          if [ -z "$SECS" ]; then SECS=20520; fi
+          if [ "$SECS" -lt 20520 ] 2>/dev/null; then SECS=20520; fi
           echo "streaming for ${SECS}s"
           bash stream/run.sh "$SECS"
 
