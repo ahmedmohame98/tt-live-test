@@ -1,8 +1,8 @@
 {
  "run_id": "53141030426",
- "updated": "2027-01-01T13:03:12Z",
- "room": "",
- "chat_room": "",
+ "updated": "2027-01-01T13:33:13Z",
+ "room": "1561867881989013596",
+ "chat_room": "1561867881989013596",
  "joins": 0,
  "comments": 0,
  "gifts": 0,
@@ -10,20 +10,58 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "2027-01-01T13:03:12+00:00 JOB START max=20520s host=ip-10-0-131-37"
+  "bank neutral: 43 clips",
+  "bank cta: 21 clips",
+  "bank greet: 30 clips",
+  "bank ask: 8 clips",
+  "bank compl: 8 clips",
+  "bank joke: 7 clips",
+  "bank who: 6 clips",
+  "bank generic: 6 clips",
+  "RUNNING",
+  "CHAT ROOM 1561867881989013596",
+  "CHAT connected 1561867881989013596",
+  "CHAT connected 1561867881989013596"
  ],
- "chat_tail": [],
+ "chat_tail": [
+  "2027-01-01T13:07:20 | WARNING could not resolve the tiktok room id for stream 1561867881989013596",
+  "2027-01-01T13:07:20 | chat room 1561867881989013596 (stream id 1561867881989013596)",
+  "2027-01-01T13:07:22 | status: connected 1561867881989013596",
+  "2027-01-01T13:22:03 | reconnect in 30s (connected_before=True)",
+  "2027-01-01T13:22:36 | status: connected 1561867881989013596"
+ ],
  "events_tail": [],
  "joins_tail": [],
  "clips_tail": [],
  "viewers": "",
  "likes": 0,
  "events": 0,
- "chat_lines": 0,
- "metrics": {},
- "audio": {},
+ "chat_lines": 5,
+ "metrics": {
+  "room": "1561867881989013596",
+  "game": "tetris",
+  "started": "2027-01-01T13:03:15",
+  "entries": 0,
+  "peak": 0,
+  "comments": 0,
+  "gifts": 0,
+  "likes": 0,
+  "follows": 0,
+  "updated": "2027-01-01T13:33:03Z"
+ },
+ "audio": {
+  "ts": 1798810392.5261142,
+  "rms_db": -22.2,
+  "peak_db": -14.5,
+  "silent_s": 0.0,
+  "last_loud": 1798810392.5261147,
+  "recoveries": 0,
+  "fatal": 0,
+  "updated": "2027-01-01T13:33:12Z"
+ },
  "audio_broadcast": {
-  "skipped": "no room yet"
+  "lufs": -15.1,
+  "updated": "2027-01-01T13:33:23Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
