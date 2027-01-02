@@ -23,9 +23,10 @@ if not tok:
 # no dates/times in the title; a different line each room keeps it looking current
 # games that can run the stream; the room picks the next one in the rotation and the
 # title follows it, so every room is a different game
-# the owner wants the dinosaur on air, not a rotation: every new room runs it
-# until he says otherwise
+# one game for a whole day, not one per room: every room inside the same 24 hours runs the
+# same game, and the next game takes over when the day is up
 GAMES = ["dinohack"]
+GAME_DAY = 24 * 3600
 # every room needs a different line: Streamlabs suffixes the start time when the new title
 # repeats the previous room's, and a date in the title is exactly what we do not want
 GAME_TITLES = {"tetris": ["ألعاب — تتريس", "تحدي تتريس — ألعاب", "ألعاب مباشرة — تتريس"],
@@ -72,34 +73,37 @@ def pick_category():
     return ""
 
 
-def remote_game():
-    """stream/logs does not survive the job, so the room that is on air now is read from
-    the status.json the last heartbeat pushed. Without it the rotation never moves."""
+def remote_state():
+    """stream/logs does not survive the job, so the game that is on air and the moment its
+    day started are read from the status.json the last heartbeat pushed."""
     try:
         url = "https://raw.githubusercontent.com/%s/main/status.json" % os.environ.get(
             "GITHUB_REPOSITORY", "ahmedmohame98/tt-live-test")
         with urllib.request.urlopen(url, timeout=10) as r:
-            return str(json.loads(r.read().decode("utf-8")).get("game") or "")
+            d = json.loads(r.read().decode("utf-8"))
+        return str(d.get("game") or ""), int(d.get("game_since") or 0)
     except Exception as e:
         print("remote game: %r" % (e,), file=sys.stderr)
-        return ""
+        return "", 0
+
+
+def remote_game():
+    return remote_state()[0]
 
 
 def next_game():
-    """Pick the game for this room: the next one in the rotation, so every room
-    is a different game and it is decided per room, not by a fixed setting."""
-    path = os.path.join(BASE, "logs", "last_game")
-    try:
-        last = open(path, encoding="utf-8").read().strip()
-    except Exception:
-        last = ""
-    if last not in GAMES:
-        last = remote_game() or last
-    i = (GAMES.index(last) + 1) % len(GAMES) if last in GAMES else 0
-    g = GAMES[i]
+    """The game for this room: the same one all day, and the next one when its day is up."""
+    cur, since = remote_state()
+    now = int(time.time())
+    if cur in GAMES and since and (now - since) < GAME_DAY:
+        g, since = cur, since
+    else:
+        i = (GAMES.index(cur) + 1) % len(GAMES) if cur in GAMES else 0
+        g, since = GAMES[i], now
     try:
         os.makedirs(os.path.join(BASE, "logs"), exist_ok=True)
-        open(path, "w", encoding="utf-8").write(g)
+        open(os.path.join(BASE, "logs", "last_game"), "w", encoding="utf-8").write(g)
+        open(os.path.join(BASE, "logs", "game_since"), "w", encoding="utf-8").write(str(since))
     except Exception:
         pass
     return g

@@ -63,6 +63,16 @@ def rooms_opened():
     return {"rooms": starts, "newroom_failures": fails, "newroom_rate_limited": waits}
 
 
+def game_since():
+    """When the game on air started its day, so the next room knows whether it is still
+    inside the same 24 hours or a new game is due."""
+    try:
+        with open(os.path.join(LOGS, "game_since"), encoding="utf-8") as f:
+            return int(float(f.read().strip()))
+    except Exception:
+        return 0
+
+
 def job_span():
     """When this round started and when it is due to end, so the record shows whether the
     round actually lasted its five and a half hours."""
@@ -172,6 +182,16 @@ def rooms_opened():
     fails = sum(1 for l in lines if "NEWROOM FAILED" in l)
     waits = sum(1 for l in lines if "NEWROOM wait" in l)
     return {"rooms": starts, "newroom_failures": fails, "newroom_rate_limited": waits}
+
+
+def game_since():
+    """When the game on air started its day, so the next room knows whether it is still
+    inside the same 24 hours or a new game is due."""
+    try:
+        with open(os.path.join(LOGS, "game_since"), encoding="utf-8") as f:
+            return int(float(f.read().strip()))
+    except Exception:
+        return 0
 
 
 def job_span():
@@ -393,6 +413,7 @@ def push():
         "gift_state": gift_state(),
         "best_score": best_score(),
         "game": current_game(),
+        "game_since": game_since(),
         "viewers_marks": viewers_marks(),
         "job": job_span(),
         "rooms": rooms_opened(),
