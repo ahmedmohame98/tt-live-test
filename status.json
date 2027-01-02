@@ -1,22 +1,22 @@
 {
  "run_id": "53209317602",
- "updated": "2027-01-02T02:59:39Z",
+ "updated": "2027-01-02T03:29:49Z",
  "room": "1561870161492312156",
  "chat_room": "7725969700663855892",
- "joins": 229,
+ "joins": 242,
  "comments": 0,
  "gifts": 3,
- "clips": 97,
+ "clips": 104,
  "replies": 0,
  "restarts": 1,
  "supervisor_tail": [
-  "RUNNING",
   "CHAT ROOM 7725969700663855892",
   "CHAT connected 7725969700663855892",
   "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
   "CHAT connected 7725969700663855892",
+  "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
@@ -35,66 +35,66 @@
   "2027-01-02T00:13:34 | status: connected 7725969700663855892"
  ],
  "events_tail": [
-  "2027-01-02T02:33:49 | join | user=qhua Tsaav | uid=7060469369520784411 |",
-  "2027-01-02T02:51:38 | join | user=Mohamed Gomaa | uid=7498797636180067335 |",
-  "2027-01-02T02:52:28 | join | user=Gennaro1951 | uid=7084762262431597574 |",
-  "2027-01-02T02:55:03 | join | user=MRC | uid=7450665189651186694 |",
-  "2027-01-02T02:55:15 | join | user=Carlos José Morán | uid=7581700988768502792 |",
-  "2027-01-02T02:58:12 | join | user=𝓐𝓱𝓶𝓮𝓭 𝓔𝓵𝓓𝓮𝓮𝓫 👑 | uid=7294809628792620037 |",
-  "2027-01-02T02:58:23 | like | user=صاحبنا | uid= |",
-  "2027-01-02T02:58:25 | like | user=صاحبنا | uid= |",
-  "2027-01-02T02:58:27 | like | user=صاحبنا | uid= |",
-  "2027-01-02T02:58:42 | like | user=صاحبنا | uid= |"
+  "2027-01-02T03:12:50 | join | user=sami sami | uid=7028591184697443334 |",
+  "2027-01-02T03:17:14 | join | user=chuvioylos | uid=7571241783235019788 |",
+  "2027-01-02T03:18:45 | join | user=simoneginnetti352 | uid=6863125553122984966 |",
+  "2027-01-02T03:21:07 | join | user=chuvioylos | uid=7571241783235019788 |",
+  "2027-01-02T03:24:39 | join | user=محمد فاضل | uid=6932519120899097605 |",
+  "2027-01-02T03:24:56 | join | user=roberto | uid=7521839085327123464 |",
+  "2027-01-02T03:27:13 | join | user=Ahmed Mahboub | uid=6840502776994776069 |",
+  "2027-01-02T03:27:35 | join | user=Harry Nguyen | uid=7012192375276602370 |",
+  "2027-01-02T03:29:40 | join | user=Luis mox 😡😡 | uid=7154774606624080902 |",
+  "2027-01-02T03:29:41 | join | user=@waseem1980 | uid=7359291479929701408 |"
  ],
  "joins_tail": [
-  "2027-01-02T02:19:53 | khanh nguyen120 | 6925017574749848577",
-  "2027-01-02T02:28:45 | sh a dy🐺 | 6878059770877068294",
-  "2027-01-02T02:29:39 | リブゴン | 7311313138858214402",
-  "2027-01-02T02:33:39 | 🌳🌵D. ZEVALLOS🌲🌴 | 7121983650955183109",
-  "2027-01-02T02:33:49 | qhua Tsaav | 7060469369520784411",
-  "2027-01-02T02:51:38 | Mohamed Gomaa | 7498797636180067335",
-  "2027-01-02T02:52:28 | Gennaro1951 | 7084762262431597574",
-  "2027-01-02T02:55:03 | MRC | 7450665189651186694",
-  "2027-01-02T02:55:15 | Carlos José Morán | 7581700988768502792",
-  "2027-01-02T02:58:12 | 𝓐𝓱𝓶𝓮𝓭 𝓔𝓵𝓓𝓮𝓮𝓫 👑 | 7294809628792620037"
+  "2027-01-02T03:12:50 | sami sami | 7028591184697443334",
+  "2027-01-02T03:17:14 | chuvioylos | 7571241783235019788",
+  "2027-01-02T03:18:45 | simoneginnetti352 | 6863125553122984966",
+  "2027-01-02T03:21:07 | chuvioylos | 7571241783235019788",
+  "2027-01-02T03:24:39 | محمد فاضل | 6932519120899097605",
+  "2027-01-02T03:24:56 | roberto | 7521839085327123464",
+  "2027-01-02T03:27:13 | Ahmed Mahboub | 6840502776994776069",
+  "2027-01-02T03:27:35 | Harry Nguyen | 7012192375276602370",
+  "2027-01-02T03:29:40 | Luis mox 😡😡 | 7154774606624080902",
+  "2027-01-02T03:29:41 | @waseem1980 | 7359291479929701408"
  ],
  "clips_tail": [
-  "2027-01-02T02:11:39 | g14 | greet | join:chuvioylos",
-  "2027-01-02T02:12:45 | g19 | greet | join:yazterry5",
-  "2027-01-02T02:19:53 | g18 | greet | join:khanh nguyen120",
-  "2027-01-02T02:28:45 | g11 | greet | join:sh a dy🐺",
-  "2027-01-02T02:29:39 | g25 | greet | join:リブゴン",
-  "2027-01-02T02:33:39 | g02 | greet | join:🌳🌵D. ZEVALLOS🌲🌴",
-  "2027-01-02T02:52:28 | g08 | greet | join:Gennaro1951",
   "2027-01-02T02:55:03 | g30 | greet | join:MRC",
   "2027-01-02T02:58:12 | g22 | greet | join:𝓐𝓱𝓶𝓮𝓭 𝓔𝓵𝓓𝓮𝓮𝓫 👑",
-  "2027-01-02T02:58:27 | co08 | compl | like"
+  "2027-01-02T02:58:27 | co08 | compl | like",
+  "2027-01-02T03:03:27 | g16 | greet | join:Markko",
+  "2027-01-02T03:12:29 | g05 | greet | join:Roberto.badjio",
+  "2027-01-02T03:17:14 | g27 | greet | join:chuvioylos",
+  "2027-01-02T03:18:45 | g21 | greet | join:simoneginnetti352",
+  "2027-01-02T03:24:56 | g28 | greet | join:roberto",
+  "2027-01-02T03:27:13 | g11 | greet | join:Ahmed Mahboub",
+  "2027-01-02T03:29:40 | g19 | greet | join:Luis mox 😡😡"
  ],
- "viewers": "1 total=229 anon=0",
+ "viewers": "0 total=242 anon=0",
  "likes": 6,
- "events": 238,
+ "events": 251,
  "chat_lines": 9,
  "metrics": {
   "room": "1561870161492312156",
   "game": "dinohack",
   "started": "2027-01-01T22:29:26",
-  "entries": 229,
+  "entries": 242,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
   "likes": 6,
   "follows": 0,
-  "updated": "2027-01-02T02:59:30Z"
+  "updated": "2027-01-02T03:29:47Z"
  },
  "gift_state": {},
- "best_score": 5358,
+ "best_score": 6042,
  "game": "dinohack",
  "viewers_marks": {
-  "minutes": 487,
+  "minutes": 530,
   "at_3min": 1,
   "at_10min": 1,
   "peak": 4,
-  "last": 1
+  "last": 0
  },
  "job": {
   "started": 1798842496,
@@ -102,18 +102,18 @@
   "ends_expected": 1798862296
  },
  "audio": {
-  "ts": 1798858775.3639052,
-  "rms_db": -28.2,
-  "peak_db": -23.1,
+  "ts": 1798860588.4958618,
+  "rms_db": -30.0,
+  "peak_db": -22.9,
   "silent_s": 0.0,
-  "last_loud": 1798858775.3639061,
+  "last_loud": 1798860588.4958625,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T02:59:35Z"
+  "updated": "2027-01-02T03:29:48Z"
  },
  "audio_broadcast": {
-  "lufs": -17.7,
-  "updated": "2027-01-02T02:59:48Z"
+  "lufs": -16.5,
+  "updated": "2027-01-02T03:29:58Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
