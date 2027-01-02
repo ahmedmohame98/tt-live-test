@@ -516,7 +516,7 @@ class Starfighter:
         return ev
 
     def _ship_y(self):
-        return self.Hu * 0.82
+        return self.Hu * 0.85
 
     def _threat(self):
         """The soonest bomb that will come down through the ship's lane."""
@@ -627,22 +627,26 @@ class Starfighter:
             sp = self._cache.get(key)
             if sp is None:
                 sp = pygame.Surface((w, h), pygame.SRCALPHA)
-                rad = max(4, w // 9)
-                a = int(40 + 90 * frac)
-                pygame.draw.rect(sp, (40, 170, 240, int(a * 0.30)), (0, 0, w, h), border_radius=rad)
-                step = max(5, h // 7)
-                for yy in range(step, h - 4, step):
-                    pygame.draw.line(sp, (120, 225, 255, a), (5, yy), (w - 6, yy), 2)
-                rim = (225, 252, 255, 255) if hot else (130, 230, 255, 225)
-                pygame.draw.rect(sp, rim, (0, 0, w, h), 3, border_radius=rad)
-                if frac < 0.8:                      # the holes where it has been eaten away
+                a = int(50 + 90 * frac)
+                # a dome of light: faint inside, brighter as it nears the skin
+                for i in range(9):
+                    f = i / 8.0
+                    pygame.draw.ellipse(sp, (50 + 60 * f, 170 + 60 * f, 240, int(a * 0.10)),
+                                        (int(w * 0.5 * f), int(h * 0.5 * f), int(w * (1 - f)), int(h * (1 - f))))
+                for k in range(1, 4):               # the mesh inside the field
+                    pygame.draw.ellipse(sp, (130, 220, 255, int(a * 0.35)),
+                                        (k * w // 10, k * h // 10, w - 2 * k * w // 10, h - 2 * k * h // 10), 1)
+                rim = (240, 253, 255, 255) if hot else (140, 232, 255, 235)
+                pygame.draw.ellipse(sp, rim, (0, 0, w, h), 3)
+                if hot:                              # the whole skin lights up for a moment
+                    pygame.draw.ellipse(sp, (255, 255, 255, 90), (0, 0, w, h))
+                if frac < 0.85:                      # it is eaten from the rim, never the middle
                     rr = random.Random(int(s["x"]) * 7 + 3)
-                    for _ in range(int((1.0 - frac) * 10)):
-                        pygame.draw.circle(sp, (0, 0, 0, 0),
-                                           (rr.randrange(4, max(5, w - 12)), rr.randrange(4, max(5, h - 12))),
-                                           rr.randrange(3, 8))
-                if hot:
-                    pygame.draw.rect(sp, (255, 255, 255, 210), (0, 0, w, h), 5, border_radius=rad)
+                    for _ in range(int((1.0 - frac) * 12)):
+                        side = rr.choice((-1, 1))
+                        ex = 2 if side < 0 else max(2, w - 2)
+                        ey = rr.randrange(0, max(1, h))
+                        pygame.draw.circle(sp, (0, 0, 0, 0), (ex, ey), rr.randrange(4, 10))
                 self._cache[key] = sp
             surf.blit(sp, (self._px(s["x"]) - w // 2, self._px(s["y"]) - h // 2))
 
@@ -692,7 +696,7 @@ class Starfighter:
         lv = self.ship_level()
         x = self._px(self.ship["x"])
         y = self._px(self._ship_y())
-        w = self._px(760.0 * 0.20 + 760.0 * 0.006 * lv)
+        w = self._px(760.0 * 0.125 + 760.0 * 0.005 * lv)
         h = int(w * 3.1)
         sp = self._img("player.png", w, h)
         if sp is None:
@@ -784,10 +788,10 @@ class Starfighter:
         y0 = self._px(20)
         lab = self.f_label.render("SCORE", True, (226, 232, 248))
         surf.blit(lab, (m, y0))
-        fv = self.f_big if self.pulse > 0.5 else self.f_label
-        self._glow_text(surf, "{:,}".format(self.score), fv, GREEN, m, y0 + lab.get_height() + self._px(12))
+        col = (150, 255, 190) if self.pulse > 0.5 else GREEN
+        self._glow_text(surf, "{:,}".format(self.score), self.f_big, col, m, y0 + lab.get_height() + self._px(30))
         best = self.f_small.render("BEST {:,}".format(self.best), True, (140, 200, 150))
-        surf.blit(best, (m, y0 + lab.get_height() + self._px(22) + self.f_big.get_height()))
+        surf.blit(best, (m, y0 + lab.get_height() + self._px(58) + self.f_big.get_height()))
         lab2 = self.f_label.render("WAVE", True, (226, 232, 248))
         surf.blit(lab2, (self.W - m - lab2.get_width(), y0))
         wv = str(self.wave)
