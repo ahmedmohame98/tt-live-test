@@ -1,16 +1,15 @@
 {
  "run_id": "53288094085",
- "updated": "2027-01-02T14:18:17Z",
+ "updated": "2027-01-02T14:48:27Z",
  "room": "1561873254123044956",
  "chat_room": "7726167545446779649",
- "joins": 116,
- "comments": 0,
+ "joins": 120,
+ "comments": 1,
  "gifts": 2,
- "clips": 51,
- "replies": 0,
+ "clips": 54,
+ "replies": 2,
  "restarts": 0,
  "supervisor_tail": [
-  "bank rc: 3 clips",
   "bank en: 3 clips",
   "bank su: 3 clips",
   "RUNNING",
@@ -18,6 +17,7 @@
   "CHAT connected 7726167545446779649",
   "heartbeat 200",
   "CHAT connected 7726167545446779649",
+  "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
@@ -31,63 +31,63 @@
   "2027-01-02T11:50:45 | status: connected 7726167545446779649"
  ],
  "events_tail": [
-  "2027-01-02T13:43:44 | join | user=thư ng | uid=7233251012256007174 |",
-  "2027-01-02T13:45:22 | join | user=Hoài ng | uid=7482207051721458689 |",
-  "2027-01-02T13:47:11 | join | user=Gianni Di Lucia | uid=7054585679011873798 |",
-  "2027-01-02T13:48:05 | join | user=le R 🫀🇩🇿 | uid=6935576363597333505 |",
-  "2027-01-02T13:50:00 | join | user=Komang Ageng | uid=7553575955769213953 |",
-  "2027-01-02T13:52:51 | join | user=00:00 | uid=7190565128772043781 |",
   "2027-01-02T14:01:48 | join | user=黒ちゃん | uid=6631356497308549122 |",
   "2027-01-02T14:02:06 | like | user=صاحبنا | uid= |",
   "2027-01-02T14:06:05 | join | user=Grace Iguo | uid=7408249215887459334 |",
-  "2027-01-02T14:06:40 | join | user=15 | uid=7429675258171638817 |"
+  "2027-01-02T14:06:40 | join | user=15 | uid=7429675258171638817 |",
+  "2027-01-02T14:21:01 | like | user=صاحبنا | uid= |",
+  "2027-01-02T14:21:16 | join | user=Ga Bi | uid=7710399921442915380 |",
+  "2027-01-02T14:23:36 | chat | user=Ahmed | uid=6995960261975819270 | اهلا بيك نورت",
+  "2027-01-02T14:27:34 | join | user=Ayad Abd | uid=6764788096372212742 |",
+  "2027-01-02T14:28:56 | join | user=Roby 79 | uid=6807788748093506566 |",
+  "2027-01-02T14:33:03 | join | user=panagio | uid=7162514880351732742 |"
  ],
  "joins_tail": [
-  "2027-01-02T13:42:57 | HeartofaLion | 6786359085823443974",
-  "2027-01-02T13:43:44 | thư ng | 7233251012256007174",
-  "2027-01-02T13:45:22 | Hoài ng | 7482207051721458689",
-  "2027-01-02T13:47:11 | Gianni Di Lucia | 7054585679011873798",
   "2027-01-02T13:48:05 | le R 🫀🇩🇿 | 6935576363597333505",
   "2027-01-02T13:50:00 | Komang Ageng | 7553575955769213953",
   "2027-01-02T13:52:51 | 00:00 | 7190565128772043781",
   "2027-01-02T14:01:48 | 黒ちゃん | 6631356497308549122",
   "2027-01-02T14:06:05 | Grace Iguo | 7408249215887459334",
-  "2027-01-02T14:06:40 | 15 | 7429675258171638817"
+  "2027-01-02T14:06:40 | 15 | 7429675258171638817",
+  "2027-01-02T14:21:16 | Ga Bi | 7710399921442915380",
+  "2027-01-02T14:27:34 | Ayad Abd | 6764788096372212742",
+  "2027-01-02T14:28:56 | Roby 79 | 6807788748093506566",
+  "2027-01-02T14:33:03 | panagio | 7162514880351732742"
  ],
  "clips_tail": [
-  "2027-01-02T13:42:57 | g05 | greet | join:HeartofaLion",
-  "2027-01-02T13:43:44 | g21 | greet | join:thư ng",
-  "2027-01-02T13:45:22 | g14 | greet | join:Hoài ng",
   "2027-01-02T13:47:11 | g09 | greet | join:Gianni Di Lucia",
   "2027-01-02T13:48:05 | g28 | greet | join:le R 🫀🇩🇿",
   "2027-01-02T13:50:00 | g25 | greet | join:Komang Ageng",
   "2027-01-02T13:52:51 | g15 | greet | join:00:00",
   "2027-01-02T14:01:48 | g29 | greet | join:黒ちゃん",
   "2027-01-02T14:02:06 | co04 | compl | like",
-  "2027-01-02T14:06:05 | g07 | greet | join:Grace Iguo"
+  "2027-01-02T14:06:05 | g07 | greet | join:Grace Iguo",
+  "2027-01-02T14:21:16 | g30 | greet | join:Ga Bi",
+  "2027-01-02T14:28:56 | g01 | greet | join:Roby 79",
+  "2027-01-02T14:33:03 | g08 | greet | join:panagio"
  ],
- "viewers": "0 total=124 anon=0",
- "likes": 5,
- "events": 123,
+ "viewers": "0 total=128 anon=0",
+ "likes": 6,
+ "events": 129,
  "chat_lines": 5,
  "metrics": {
   "room": "1561873254123044956",
   "game": "dinohack",
   "started": "2027-01-02T11:17:28",
-  "entries": 124,
+  "entries": 128,
   "peak": 4,
-  "comments": 0,
+  "comments": 1,
   "gifts": 0,
-  "likes": 5,
+  "likes": 6,
   "follows": 0,
-  "updated": "2027-01-02T14:18:11Z"
+  "updated": "2027-01-02T14:48:13Z"
  },
  "gift_state": {},
  "best_score": 5814,
  "game": "dinohack",
  "game_since": 1798868776,
  "viewers_marks": {
-  "minutes": 303,
+  "minutes": 329,
   "at_3min": 1,
   "at_10min": 2,
   "peak": 4,
@@ -109,23 +109,23 @@
   "gap_s": 3
  },
  "audio": {
-  "ts": 1798899497.0470648,
-  "rms_db": -30.0,
-  "peak_db": -23.1,
+  "ts": 1798901303.1786594,
+  "rms_db": -28.3,
+  "peak_db": -21.3,
   "silent_s": 0.0,
-  "last_loud": 1798899497.0470653,
+  "last_loud": 1798901303.17866,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T14:18:17Z"
+  "updated": "2027-01-02T14:48:23Z"
  },
  "audio_broadcast": {
-  "lufs": -17.6,
-  "updated": "2027-01-02T14:18:26Z"
+  "lufs": -16.7,
+  "updated": "2027-01-02T14:48:36Z"
  },
  "tiktok": {
   "room_id": "7726167545446779649",
   "status": 2,
-  "enter_count": 114,
+  "enter_count": 118,
   "user_count": 1
  }
 }
