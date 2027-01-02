@@ -1,6 +1,6 @@
 {
- "run_id": "53254246308",
- "updated": "2027-01-02T05:29:43Z",
+ "run_id": "53255468905",
+ "updated": "2027-01-02T05:41:50Z",
  "room": "",
  "chat_room": "",
  "joins": 0,
@@ -10,7 +10,7 @@
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "2027-01-02T05:29:43+00:00 JOB START max=19800s host=runnervmdxvd2"
+  "2027-01-02T05:41:50+00:00 JOB START max=19800s host=runnervmdxvd2"
  ],
  "chat_tail": [],
  "events_tail": [],
@@ -24,12 +24,12 @@
  "gift_state": {},
  "best_score": 0,
  "game": "dinohack",
- "game_since": 1798867784,
+ "game_since": 0,
  "viewers_marks": {},
  "job": {
-  "started": 1798867783,
+  "started": 1798868510,
   "max_s": 19800,
-  "ends_expected": 1798887583
+  "ends_expected": 1798888310
  },
  "rooms": {
   "rooms": 0,
