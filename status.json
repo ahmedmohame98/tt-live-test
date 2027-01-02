@@ -1,16 +1,15 @@
 {
  "run_id": "53255866259",
- "updated": "2027-01-02T08:16:55Z",
+ "updated": "2027-01-02T08:47:05Z",
  "room": "1561871920621158492",
  "chat_room": "7726082295560063765",
- "joins": 247,
+ "joins": 268,
  "comments": 0,
  "gifts": 2,
- "clips": 94,
+ "clips": 107,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank compl: 8 clips",
   "bank joke: 7 clips",
   "bank who: 6 clips",
   "bank generic: 6 clips",
@@ -21,7 +20,8 @@
   "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
-  "CHAT connected 7726082295560063765"
+  "CHAT connected 7726082295560063765",
+  "heartbeat 200"
  ],
  "chat_tail": [
   "2027-01-02T05:46:59 | chat room 7726082295560063765 (stream id 1561871920621158492)",
@@ -31,67 +31,67 @@
   "2027-01-02T08:11:07 | status: connected 7726082295560063765"
  ],
  "events_tail": [
-  "2027-01-02T08:05:21 | join | user=ദ്ദി ˉ͈̀꒳ˉ͈́ )✧ժũӀiêണ | uid=7111271546693551105 |",
-  "2027-01-02T08:11:07 | liveIntro | user=Ahmed | action=",
-  "2027-01-02T08:11:28 | join | user=Dzharetmari/자렛마리 | uid=7532113471368266760 |",
-  "2027-01-02T08:11:43 | join | user=Mohamed Bibi | uid=7242074363335050245 |",
-  "2027-01-02T08:11:57 | join | user=Habiba Dhaou | uid=7405724394424157189 |",
-  "2027-01-02T08:13:10 | join | user=Habiba Dhaou | uid=7405724394424157189 |",
-  "2027-01-02T08:14:53 | join | user=Grace Iguo | uid=7408249215887459334 |",
-  "2027-01-02T08:15:02 | join | user=Grace Iguo | uid=7408249215887459334 |",
-  "2027-01-02T08:15:13 | join | user=يعقوب القوني رزي رزي | uid=7622241240255906838 |",
-  "2027-01-02T08:15:22 | join | user=Le M27 | uid=6929433668973790214 |"
+  "2027-01-02T08:30:09 | join | user=Luciano | uid=7585627550689788950 |",
+  "2027-01-02T08:33:04 | join | user=سعد سعد | uid=7613039035355022356 |",
+  "2027-01-02T08:35:57 | join | user=Markos Kanellis | uid=7601608787992396822 |",
+  "2027-01-02T08:37:34 | join | user=ابو عمر | uid=7519521023764513808 |",
+  "2027-01-02T08:37:34 | join | user=Ramata Kido | uid=7667270263256499217 |",
+  "2027-01-02T08:40:41 | join | user=OPS2065 | uid=6865730519725884421 |",
+  "2027-01-02T08:41:53 | join | user=Utente_sconosciuto💋💘🏴 | uid=6723528234095625222 |",
+  "2027-01-02T08:42:05 | join | user=user76611354737972 | uid=7421080169048441889 |",
+  "2027-01-02T08:46:03 | join | user=Mohanad Khresha | uid=7209478631311131653 |",
+  "2027-01-02T08:46:31 | join | user=salvatore76 | uid=7038304273964254214 |"
  ],
  "joins_tail": [
-  "2027-01-02T08:04:36 | dhawr San | 7095614172134818821",
-  "2027-01-02T08:05:21 | ദ്ദി ˉ͈̀꒳ˉ͈́ )✧ժũӀiêണ | 7111271546693551105",
-  "2027-01-02T08:11:28 | Dzharetmari/자렛마리 | 7532113471368266760",
-  "2027-01-02T08:11:43 | Mohamed Bibi | 7242074363335050245",
-  "2027-01-02T08:11:57 | Habiba Dhaou | 7405724394424157189",
-  "2027-01-02T08:13:10 | Habiba Dhaou | 7405724394424157189",
-  "2027-01-02T08:14:53 | Grace Iguo | 7408249215887459334",
-  "2027-01-02T08:15:02 | Grace Iguo | 7408249215887459334",
-  "2027-01-02T08:15:13 | يعقوب القوني رزي رزي | 7622241240255906838",
-  "2027-01-02T08:15:22 | Le M27 | 6929433668973790214"
+  "2027-01-02T08:30:09 | Luciano | 7585627550689788950",
+  "2027-01-02T08:33:04 | سعد سعد | 7613039035355022356",
+  "2027-01-02T08:35:57 | Markos Kanellis | 7601608787992396822",
+  "2027-01-02T08:37:34 | ابو عمر | 7519521023764513808",
+  "2027-01-02T08:37:34 | Ramata Kido | 7667270263256499217",
+  "2027-01-02T08:40:41 | OPS2065 | 6865730519725884421",
+  "2027-01-02T08:41:53 | Utente_sconosciuto💋💘🏴 | 6723528234095625222",
+  "2027-01-02T08:42:05 | user76611354737972 | 7421080169048441889",
+  "2027-01-02T08:46:03 | Mohanad Khresha | 7209478631311131653",
+  "2027-01-02T08:46:31 | salvatore76 | 7038304273964254214"
  ],
  "clips_tail": [
-  "2027-01-02T07:51:02 | g26 | greet | join:user5865869674268",
-  "2027-01-02T07:52:18 | g25 | greet | join:Валентин Прищепа685",
-  "2027-01-02T07:53:46 | g20 | greet | join:Ma krem",
-  "2027-01-02T07:56:26 | g27 | greet | join:hadirmohamed",
-  "2027-01-02T07:58:44 | g15 | greet | join:Ratan Miah",
-  "2027-01-02T08:02:13 | g11 | greet | join:εεεεεεεεε",
-  "2027-01-02T08:03:23 | g17 | greet | join:fooyre diallo7116",
-  "2027-01-02T08:04:36 | g05 | greet | join:dhawr San",
-  "2027-01-02T08:11:28 | g03 | greet | join:Dzharetmari/자렛마리",
-  "2027-01-02T08:14:53 | g13 | greet | join:Grace Iguo"
+  "2027-01-02T08:25:57 | g07 | greet | join:Taha Brahim",
+  "2027-01-02T08:28:18 | g16 | greet | join:cabdiwali haaji cabdulahi",
+  "2027-01-02T08:29:22 | g12 | greet | join:달마ㅇ",
+  "2027-01-02T08:30:09 | co02 | compl | like",
+  "2027-01-02T08:33:04 | g18 | greet | join:سعد سعد",
+  "2027-01-02T08:35:57 | g30 | greet | join:Markos Kanellis",
+  "2027-01-02T08:37:34 | g23 | greet | join:ابو عمر",
+  "2027-01-02T08:40:41 | g29 | greet | join:OPS2065",
+  "2027-01-02T08:41:53 | g19 | greet | join:Utente_sconosciuto💋💘🏴",
+  "2027-01-02T08:46:03 | g14 | greet | join:Mohanad Khresha"
  ],
- "viewers": "3 total=263 anon=0",
- "likes": 0,
- "events": 249,
+ "viewers": "1 total=286 anon=0",
+ "likes": 3,
+ "events": 273,
  "chat_lines": 5,
  "metrics": {
   "room": "1561871920621158492",
   "game": "dinohack",
   "started": "2027-01-02T05:46:19",
-  "entries": 263,
+  "entries": 286,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
-  "likes": 0,
+  "likes": 3,
   "follows": 0,
-  "updated": "2027-01-02T08:16:45Z"
+  "updated": "2027-01-02T08:47:02Z"
  },
  "gift_state": {},
  "best_score": 4218,
  "game": "dinohack",
  "game_since": 1798868776,
  "viewers_marks": {
-  "minutes": 413,
+  "minutes": 464,
   "at_3min": 1,
   "at_10min": 0,
   "peak": 4,
-  "last": 3
+  "last": 1
  },
  "job": {
   "started": 1798868776,
@@ -109,18 +109,18 @@
   "gap_s": 2
  },
  "audio": {
-  "ts": 1798877812.963377,
-  "rms_db": -30.0,
-  "peak_db": -21.8,
+  "ts": 1798879624.3949194,
+  "rms_db": -28.9,
+  "peak_db": -21.9,
   "silent_s": 0.0,
-  "last_loud": 1798877812.9633777,
+  "last_loud": 1798879624.3949199,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T08:16:52Z"
+  "updated": "2027-01-02T08:47:04Z"
  },
  "audio_broadcast": {
-  "lufs": -17.9,
-  "updated": "2027-01-02T08:17:04Z"
+  "lufs": -18.3,
+  "updated": "2027-01-02T08:47:14Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
