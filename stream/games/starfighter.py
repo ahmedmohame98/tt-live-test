@@ -319,7 +319,7 @@ class Starfighter:
 
     def alien_size(self, row):
         kind = self.enemy_kind(row)
-        w = {"tie": 0.085, "saucer": 0.075, "ufo": 0.115}[kind]
+        w = {"tie": 0.095, "saucer": 0.088, "ufo": 0.125}[kind]
         return 760.0 * w
 
     def alien_box(self, row, col):
@@ -614,14 +614,16 @@ class Starfighter:
                 py = self._px(y)
                 pw = self._px(w)
                 ph = max(2, self._px(h))
-                key = (name, pw, ph, r)
+                base = self._img(name, pw)          # width only: the ship keeps its own shape
+                key = (name, pw, r)
                 sp = self._tint_cache.get(key)
                 if sp is None:
-                    base = self._img(name, pw, ph)
                     if base is not None:
                         sp = base.copy()
                         sp.fill(tint, special_flags=pygame.BLEND_RGB_MULT)
                     self._tint_cache[key] = sp
+                if sp is not None:
+                    py = py + (ph - sp.get_height()) // 2
                 if sp is not None:
                     g = self._bloom(sp, (px, py), 0.8)
                     if g is not None:
