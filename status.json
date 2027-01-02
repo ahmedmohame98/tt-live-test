@@ -1,16 +1,15 @@
 {
  "run_id": "53243668446",
- "updated": "2027-01-02T04:28:28Z",
+ "updated": "2027-01-02T04:58:39Z",
  "room": "2138332255488573544",
  "chat_room": "7726055587553348370",
- "joins": 89,
+ "joins": 120,
  "comments": 0,
  "gifts": 2,
- "clips": 14,
+ "clips": 28,
  "replies": 0,
  "restarts": 1,
  "supervisor_tail": [
-  "bank question: 60 clips",
   "bank neutral: 43 clips",
   "bank cta: 21 clips",
   "bank greet: 30 clips",
@@ -21,7 +20,8 @@
   "bank generic: 6 clips",
   "RUNNING",
   "CHAT ROOM 7726055587553348370",
-  "CHAT connected 7726055587553348370"
+  "CHAT connected 7726055587553348370",
+  "heartbeat 200"
  ],
  "chat_tail": [
   "2027-01-02T03:58:52 | chat room 7726054437122673428 (stream id 1561871486545035368)",
@@ -31,62 +31,62 @@
   "2027-01-02T04:03:16 | status: connected 7726055587553348370"
  ],
  "events_tail": [
-  "2027-01-02T04:10:53 | join | user=Antonio passione Piante | uid=7348799437263504416 |",
-  "2027-01-02T04:11:06 | join | user=Mohsen Kw | uid=7588661713311482902 |",
-  "2027-01-02T04:11:32 | join | user=hilmerx | uid=6938351298551153669 |",
-  "2027-01-02T04:12:01 | join | user=Las reglas ocultas del amor. | uid=6948764888731190277 |",
-  "2027-01-02T04:12:19 | join | user=...... 🇵🇭 | uid=7111325048342381594 |",
-  "2027-01-02T04:15:12 | join | user=يحي اسحاق شطة | uid=7613691742910596118 |",
-  "2027-01-02T04:20:45 | join | user=بريمة 🏆🇸🇩🎖 | uid=7477694543564620806 |",
-  "2027-01-02T04:22:23 | join | user=Florin Gavrilă128 | uid=7059700542214046725 |",
-  "2027-01-02T04:23:05 | join | user=G Murshad G | uid=7600295136463995926 |",
-  "2027-01-02T04:26:45 | join | user=التخصصيه ابوبكر نادرifdugpi | uid=7470494865894245392 |"
+  "2027-01-02T04:43:26 | join | user=Wise man | uid=7662747494703957014 |",
+  "2027-01-02T04:43:59 | join | user=كستوري | uid=7648387796869006353 |",
+  "2027-01-02T04:44:41 | join | user=Samir khennous | uid=7013474027033871366 |",
+  "2027-01-02T04:48:58 | join | user=zafarullah Khan | uid=6648247828743798789 |",
+  "2027-01-02T04:50:29 | join | user=عبدناصر عيسى | uid=7679461256546731030 |",
+  "2027-01-02T04:52:19 | join | user=Respect T.k🏴‍☠️🏴‍☠️ | uid=7607042956713739284 |",
+  "2027-01-02T04:53:21 | join | user=Davout 🇨🇵 | uid=7413786071107044384 |",
+  "2027-01-02T04:54:12 | join | user=Biya Biya391 | uid=6661247872213090309 |",
+  "2027-01-02T04:54:54 | join | user=الحمدلله | uid=6775028121806160897 |",
+  "2027-01-02T04:58:00 | join | user=Dinocas | uid=7681695044272964615 |"
  ],
  "joins_tail": [
-  "2027-01-02T04:10:53 | Antonio passione Piante | 7348799437263504416",
-  "2027-01-02T04:11:06 | Mohsen Kw | 7588661713311482902",
-  "2027-01-02T04:11:32 | hilmerx | 6938351298551153669",
-  "2027-01-02T04:12:01 | Las reglas ocultas del amor. | 6948764888731190277",
-  "2027-01-02T04:12:19 | ...... 🇵🇭 | 7111325048342381594",
-  "2027-01-02T04:15:12 | يحي اسحاق شطة | 7613691742910596118",
-  "2027-01-02T04:20:45 | بريمة 🏆🇸🇩🎖 | 7477694543564620806",
-  "2027-01-02T04:22:23 | Florin Gavrilă128 | 7059700542214046725",
-  "2027-01-02T04:23:05 | G Murshad G | 7600295136463995926",
-  "2027-01-02T04:26:45 | التخصصيه ابوبكر نادرifdugpi | 7470494865894245392"
+  "2027-01-02T04:43:26 | Wise man | 7662747494703957014",
+  "2027-01-02T04:43:59 | كستوري | 7648387796869006353",
+  "2027-01-02T04:44:41 | Samir khennous | 7013474027033871366",
+  "2027-01-02T04:48:58 | zafarullah Khan | 6648247828743798789",
+  "2027-01-02T04:50:29 | عبدناصر عيسى | 7679461256546731030",
+  "2027-01-02T04:52:19 | Respect T.k🏴‍☠️🏴‍☠️ | 7607042956713739284",
+  "2027-01-02T04:53:21 | Davout 🇨🇵 | 7413786071107044384",
+  "2027-01-02T04:54:12 | Biya Biya391 | 6661247872213090309",
+  "2027-01-02T04:54:54 | الحمدلله | 6775028121806160897",
+  "2027-01-02T04:58:00 | Dinocas | 7681695044272964615"
  ],
  "clips_tail": [
-  "2027-01-02T04:04:46 | g25 | greet | join:Paolo Simonetti",
-  "2027-01-02T04:05:32 | g21 | greet | join:STEVEN MICHAEL",
-  "2027-01-02T04:06:25 | g13 | greet | join:Harjinder Mahala",
-  "2027-01-02T04:07:20 | g12 | greet | join:Twinkle✨✨",
-  "2027-01-02T04:08:16 | g14 | greet | join:Lupsa Viorel540",
-  "2027-01-02T04:09:51 | g03 | greet | join:HAMZA HYSA",
-  "2027-01-02T04:10:48 | g02 | greet | join:V.P",
-  "2027-01-02T04:12:01 | g22 | greet | join:Las reglas ocultas del amor.",
-  "2027-01-02T04:22:23 | g16 | greet | join:Florin Gavrilă128",
-  "2027-01-02T04:26:45 | g19 | greet | join:التخصصيه ابوبكر نادرifdugpi"
+  "2027-01-02T04:37:18 | g21 | greet | join:Osama laden 🕷️",
+  "2027-01-02T04:38:14 | g26 | greet | join:tsarli",
+  "2027-01-02T04:40:09 | g18 | greet | join:HF",
+  "2027-01-02T04:41:59 | g29 | greet | join:علي عباس",
+  "2027-01-02T04:43:15 | g22 | greet | join:Zahir Zaouche",
+  "2027-01-02T04:44:41 | g06 | greet | join:Samir khennous",
+  "2027-01-02T04:48:58 | g09 | greet | join:zafarullah Khan",
+  "2027-01-02T04:50:29 | g14 | greet | join:عبدناصر عيسى",
+  "2027-01-02T04:52:19 | g30 | greet | join:Respect T.k🏴‍☠️🏴‍☠️",
+  "2027-01-02T04:54:54 | g13 | greet | join:الحمدلله"
  ],
- "viewers": "0 total=48 anon=0",
+ "viewers": "0 total=79 anon=0",
  "likes": 0,
- "events": 91,
+ "events": 122,
  "chat_lines": 5,
  "metrics": {
   "room": "2138332255488573544",
   "game": "dinohack",
   "started": "2027-01-02T04:02:38",
-  "entries": 48,
+  "entries": 79,
   "peak": 3,
   "comments": 0,
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-02T04:28:26Z"
+  "updated": "2027-01-02T04:58:28Z"
  },
  "gift_state": {},
  "best_score": 6042,
  "game": "dinohack",
  "viewers_marks": {
-  "minutes": 125,
+  "minutes": 185,
   "at_3min": 0,
   "at_10min": 1,
   "peak": 13,
@@ -110,18 +110,18 @@
   "last_runner_ran_s": 243
  },
  "audio": {
-  "ts": 1798864107.766202,
-  "rms_db": -31.8,
-  "peak_db": -24.1,
+  "ts": 1798865915.9637969,
+  "rms_db": -28.1,
+  "peak_db": -20.7,
   "silent_s": 0.0,
-  "last_loud": 1798864107.766203,
+  "last_loud": 1798865915.9637976,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T04:28:27Z"
+  "updated": "2027-01-02T04:58:35Z"
  },
  "audio_broadcast": {
-  "lufs": -17.3,
-  "updated": "2027-01-02T04:28:38Z"
+  "lufs": -17.2,
+  "updated": "2027-01-02T04:58:48Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
