@@ -1,16 +1,15 @@
 {
  "run_id": "53209317602",
- "updated": "2027-01-02T00:28:47Z",
+ "updated": "2027-01-02T00:58:57Z",
  "room": "1561870161492312156",
  "chat_room": "7725969700663855892",
- "joins": 185,
+ "joins": 199,
  "comments": 0,
  "gifts": 3,
- "clips": 65,
+ "clips": 72,
  "replies": 0,
  "restarts": 1,
  "supervisor_tail": [
-  "bank ask: 8 clips",
   "bank compl: 8 clips",
   "bank joke: 7 clips",
   "bank who: 6 clips",
@@ -21,7 +20,8 @@
   "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
-  "CHAT connected 7725969700663855892"
+  "CHAT connected 7725969700663855892",
+  "heartbeat 200"
  ],
  "chat_tail": [
   "2027-01-01T22:28:50 | chat room 7725969458535222024 (via the extractor)",
@@ -35,62 +35,62 @@
   "2027-01-02T00:13:34 | status: connected 7725969700663855892"
  ],
  "events_tail": [
-  "2027-01-02T00:13:34 | liveIntro | user=Ahmed | action=",
-  "2027-01-02T00:13:41 | join | user=roberto | uid=7521839085327123464 |",
-  "2027-01-02T00:15:45 | join | user=Rohaya Hamid | uid=7094782681238881282 |",
-  "2027-01-02T00:19:19 | join | user=. | uid=7406767344893592608 |",
-  "2027-01-02T00:20:06 | join | user=snukeluke | uid=7682766381783942166 |",
-  "2027-01-02T00:20:07 | join | user=user1651854874333 | uid=7501408807516931104 |",
-  "2027-01-02T00:20:48 | join | user=ﾑ𝐙i𝐙🫰🏼 | uid=7499430679177790486 |",
-  "2027-01-02T00:21:27 | join | user=ﾑ𝐙i𝐙🫰🏼 | uid=7499430679177790486 |",
-  "2027-01-02T00:25:10 | join | user=HendMar Teleguario | uid=6967073126748587013 |",
-  "2027-01-02T00:28:10 | join | user=장미 | uid=7486470765413942280 |"
+  "2027-01-02T00:34:40 | join | user=Bhagdev Chaudhary | uid=6862525278881088517 |",
+  "2027-01-02T00:35:12 | join | user=Some one | uid=7606312705460667393 |",
+  "2027-01-02T00:37:50 | join | user=ستار الكره | uid=7688464943595406356 |",
+  "2027-01-02T00:38:02 | join | user=ستار الكره | uid=7688464943595406356 |",
+  "2027-01-02T00:41:32 | join | user=たらぼ | uid=6583657404910010369 |",
+  "2027-01-02T00:43:01 | join | user=Ortiz | uid=6883240651510957062 |",
+  "2027-01-02T00:44:53 | join | user=lina | uid=7616501871658910741 |",
+  "2027-01-02T00:45:10 | join | user=jferreyros28 | uid=6997012936910029829 |",
+  "2027-01-02T00:45:34 | join | user=Tchanate Donner 01 | uid=7702961100937397270 |",
+  "2027-01-02T00:48:17 | join | user=foot dz | uid=6984996957300327429 |"
  ],
  "joins_tail": [
-  "2027-01-02T00:07:56 | mohamed | 7331008757961147398",
-  "2027-01-02T00:13:41 | roberto | 7521839085327123464",
-  "2027-01-02T00:15:45 | Rohaya Hamid | 7094782681238881282",
-  "2027-01-02T00:19:19 | . | 7406767344893592608",
-  "2027-01-02T00:20:06 | snukeluke | 7682766381783942166",
-  "2027-01-02T00:20:07 | user1651854874333 | 7501408807516931104",
-  "2027-01-02T00:20:48 | ﾑ𝐙i𝐙🫰🏼 | 7499430679177790486",
-  "2027-01-02T00:21:27 | ﾑ𝐙i𝐙🫰🏼 | 7499430679177790486",
-  "2027-01-02T00:25:10 | HendMar Teleguario | 6967073126748587013",
-  "2027-01-02T00:28:10 | 장미 | 7486470765413942280"
+  "2027-01-02T00:34:40 | Bhagdev Chaudhary | 6862525278881088517",
+  "2027-01-02T00:35:12 | Some one | 7606312705460667393",
+  "2027-01-02T00:37:50 | ستار الكره | 7688464943595406356",
+  "2027-01-02T00:38:02 | ستار الكره | 7688464943595406356",
+  "2027-01-02T00:41:32 | たらぼ | 6583657404910010369",
+  "2027-01-02T00:43:01 | Ortiz | 6883240651510957062",
+  "2027-01-02T00:44:53 | lina | 7616501871658910741",
+  "2027-01-02T00:45:10 | jferreyros28 | 6997012936910029829",
+  "2027-01-02T00:45:34 | Tchanate Donner 01 | 7702961100937397270",
+  "2027-01-02T00:48:17 | foot dz | 6984996957300327429"
  ],
  "clips_tail": [
-  "2027-01-01T23:52:57 | g21 | greet | join:Accessoire top line oran hamri",
-  "2027-01-01T23:54:41 | g29 | greet | join:Angy&Tony 💎🌹",
-  "2027-01-01T23:56:45 | g14 | greet | join:ڪــيــمــو🥇🇹🇷",
-  "2027-01-02T00:07:50 | g13 | greet | join:🖤",
-  "2027-01-02T00:13:41 | g18 | greet | join:roberto",
-  "2027-01-02T00:15:45 | g01 | greet | join:Rohaya Hamid",
-  "2027-01-02T00:19:19 | g27 | greet | join:.",
   "2027-01-02T00:20:06 | g22 | greet | join:snukeluke",
   "2027-01-02T00:25:10 | g15 | greet | join:HendMar Teleguario",
-  "2027-01-02T00:28:10 | g28 | greet | join:장미"
+  "2027-01-02T00:28:10 | g28 | greet | join:장미",
+  "2027-01-02T00:32:57 | g06 | greet | join:user1238876711834",
+  "2027-01-02T00:34:15 | g09 | greet | join:nuno sampaio",
+  "2027-01-02T00:37:50 | g23 | greet | join:ستار الكره",
+  "2027-01-02T00:41:32 | g25 | greet | join:たらぼ",
+  "2027-01-02T00:43:01 | g11 | greet | join:Ortiz",
+  "2027-01-02T00:44:53 | g19 | greet | join:lina",
+  "2027-01-02T00:48:17 | g26 | greet | join:foot dz"
  ],
- "viewers": "0 total=185 anon=0",
+ "viewers": "0 total=199 anon=0",
  "likes": 0,
- "events": 188,
+ "events": 202,
  "chat_lines": 9,
  "metrics": {
   "room": "1561870161492312156",
   "game": "dinohack",
   "started": "2027-01-01T22:29:26",
-  "entries": 185,
+  "entries": 199,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-02T00:28:35Z"
+  "updated": "2027-01-02T00:58:52Z"
  },
  "gift_state": {},
  "best_score": 5130,
  "game": "dinohack",
  "viewers_marks": {
-  "minutes": 303,
+  "minutes": 347,
   "at_3min": 1,
   "at_10min": 1,
   "peak": 4,
@@ -102,18 +102,18 @@
   "ends_expected": 1798862296
  },
  "audio": {
-  "ts": 1798849724.8723679,
-  "rms_db": -28.1,
-  "peak_db": -21.5,
+  "ts": 1798851533.0378225,
+  "rms_db": -30.2,
+  "peak_db": -22.9,
   "silent_s": 0.0,
-  "last_loud": 1798849724.8723686,
+  "last_loud": 1798851533.0378232,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T00:28:44Z"
+  "updated": "2027-01-02T00:58:53Z"
  },
  "audio_broadcast": {
-  "lufs": -17.7,
-  "updated": "2027-01-02T00:28:56Z"
+  "lufs": -17.1,
+  "updated": "2027-01-02T00:59:06Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
