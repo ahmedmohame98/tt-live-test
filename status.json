@@ -1,16 +1,15 @@
 {
  "run_id": "53255866259",
- "updated": "2027-01-02T09:47:24Z",
+ "updated": "2027-01-02T10:17:34Z",
  "room": "1561871920621158492",
  "chat_room": "7726082295560063765",
- "joins": 300,
+ "joins": 309,
  "comments": 0,
  "gifts": 2,
- "clips": 130,
+ "clips": 139,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank generic: 6 clips",
   "RUNNING",
   "CHAT ROOM 7726082295560063765",
   "CHAT connected 7726082295560063765",
@@ -19,6 +18,7 @@
   "heartbeat 200",
   "heartbeat 200",
   "CHAT connected 7726082295560063765",
+  "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200"
@@ -31,63 +31,63 @@
   "2027-01-02T08:11:07 | status: connected 7726082295560063765"
  ],
  "events_tail": [
-  "2027-01-02T09:19:51 | join | user=(/≧▽≦)/~┴┴ | uid=6623951093717532673 |",
-  "2027-01-02T09:20:42 | join | user=eneahoxha135 | uid=7105363634209293317 |",
-  "2027-01-02T09:23:01 | join | user=Hamo😎 | uid=6962190192263873542 |",
-  "2027-01-02T09:23:47 | join | user=user573458456 | uid=7477304375854023702 |",
-  "2027-01-02T09:23:51 | like | user=صاحبنا | uid= |",
-  "2027-01-02T09:24:11 | join | user=👑⚜𓆩DØN MØUSSA CØRLΞØNΞ𓆪⚜👑 | uid=7563747679789024278 |",
-  "2027-01-02T09:28:19 | join | user=MCH | uid=6878214920342930433 |",
-  "2027-01-02T09:35:10 | join | user=さとし | uid=7565155842938618881 |",
-  "2027-01-02T09:36:20 | join | user=Djamal Sebiaa | uid=7286856336146007046 |",
-  "2027-01-02T09:39:24 | join | user=ابو حمزه | uid=6991474849907868678 |"
+  "2027-01-02T09:39:24 | join | user=ابو حمزه | uid=6991474849907868678 |",
+  "2027-01-02T09:47:53 | join | user=Hacı | uid=6770661585268966405 |",
+  "2027-01-02T09:52:31 | join | user=mohamed elchhab | uid=7659914698393879570 |",
+  "2027-01-02T09:56:20 | join | user=Maradona Tudorache | uid=6885026407962592257 |",
+  "2027-01-02T09:58:59 | join | user=Martha | uid=7710605312157647895 |",
+  "2027-01-02T10:03:13 | join | user=Glanwill Van Staden | uid=7040120358297338886 |",
+  "2027-01-02T10:09:51 | join | user=iljiilji | uid=7255762370599945222 |",
+  "2027-01-02T10:11:17 | join | user=Renaud Manlonhan | uid=7260964973324321797 |",
+  "2027-01-02T10:12:05 | join | user=rotariion845 | uid=7584918655910855701 |",
+  "2027-01-02T10:13:49 | join | user=USER 370 | uid=6914157643268359173 |"
  ],
  "joins_tail": [
-  "2027-01-02T09:15:44 | Francesco Di Vona | 6545831838986802191",
-  "2027-01-02T09:19:51 | (/≧▽≦)/~┴┴ | 6623951093717532673",
-  "2027-01-02T09:20:42 | eneahoxha135 | 7105363634209293317",
-  "2027-01-02T09:23:01 | Hamo😎 | 6962190192263873542",
-  "2027-01-02T09:23:47 | user573458456 | 7477304375854023702",
-  "2027-01-02T09:24:11 | 👑⚜𓆩DØN MØUSSA CØRLΞØNΞ𓆪⚜👑 | 7563747679789024278",
-  "2027-01-02T09:28:19 | MCH | 6878214920342930433",
-  "2027-01-02T09:35:10 | さとし | 7565155842938618881",
-  "2027-01-02T09:36:20 | Djamal Sebiaa | 7286856336146007046",
-  "2027-01-02T09:39:24 | ابو حمزه | 6991474849907868678"
+  "2027-01-02T09:39:24 | ابو حمزه | 6991474849907868678",
+  "2027-01-02T09:47:53 | Hacı | 6770661585268966405",
+  "2027-01-02T09:52:31 | mohamed elchhab | 7659914698393879570",
+  "2027-01-02T09:56:20 | Maradona Tudorache | 6885026407962592257",
+  "2027-01-02T09:58:59 | Martha | 7710605312157647895",
+  "2027-01-02T10:03:13 | Glanwill Van Staden | 7040120358297338886",
+  "2027-01-02T10:09:51 | iljiilji | 7255762370599945222",
+  "2027-01-02T10:11:17 | Renaud Manlonhan | 7260964973324321797",
+  "2027-01-02T10:12:05 | rotariion845 | 7584918655910855701",
+  "2027-01-02T10:13:49 | USER 370 | 6914157643268359173"
  ],
  "clips_tail": [
-  "2027-01-02T09:14:59 | g01 | greet | join:@@꧁༺ คนปีขาล ༻꧂:",
-  "2027-01-02T09:15:44 | g10 | greet | join:Francesco Di Vona",
-  "2027-01-02T09:19:51 | g08 | greet | join:(/≧▽≦)/~┴┴",
-  "2027-01-02T09:20:42 | g24 | greet | join:eneahoxha135",
-  "2027-01-02T09:23:01 | g06 | greet | join:Hamo😎",
-  "2027-01-02T09:23:47 | g25 | greet | join:user573458456",
-  "2027-01-02T09:28:19 | g17 | greet | join:MCH",
-  "2027-01-02T09:35:10 | g04 | greet | join:さとし",
-  "2027-01-02T09:36:20 | g18 | greet | join:Djamal Sebiaa",
-  "2027-01-02T09:39:24 | g09 | greet | join:ابو حمزه"
+  "2027-01-02T09:39:24 | g09 | greet | join:ابو حمزه",
+  "2027-01-02T09:47:53 | g15 | greet | join:Hacı",
+  "2027-01-02T09:52:31 | g13 | greet | join:mohamed elchhab",
+  "2027-01-02T09:56:20 | g07 | greet | join:Maradona Tudorache",
+  "2027-01-02T09:58:59 | g21 | greet | join:Martha",
+  "2027-01-02T10:03:13 | g01 | greet | join:Glanwill Van Staden",
+  "2027-01-02T10:09:51 | g02 | greet | join:iljiilji",
+  "2027-01-02T10:11:17 | g22 | greet | join:Renaud Manlonhan",
+  "2027-01-02T10:12:05 | g11 | greet | join:rotariion845",
+  "2027-01-02T10:13:49 | g19 | greet | join:USER 370"
  ],
- "viewers": "1 total=321 anon=0",
+ "viewers": "1 total=331 anon=0",
  "likes": 4,
- "events": 306,
+ "events": 315,
  "chat_lines": 5,
  "metrics": {
   "room": "1561871920621158492",
   "game": "dinohack",
   "started": "2027-01-02T05:46:19",
-  "entries": 321,
+  "entries": 331,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
   "likes": 4,
   "follows": 0,
-  "updated": "2027-01-02T09:47:21Z"
+  "updated": "2027-01-02T10:17:23Z"
  },
  "gift_state": {},
  "best_score": 5814,
  "game": "dinohack",
  "game_since": 1798868776,
  "viewers_marks": {
-  "minutes": 560,
+  "minutes": 596,
   "at_3min": 1,
   "at_10min": 0,
   "peak": 4,
@@ -109,18 +109,18 @@
   "gap_s": 2
  },
  "audio": {
-  "ts": 1798883242.491501,
-  "rms_db": -30.2,
-  "peak_db": -22.7,
+  "ts": 1798885053.956645,
+  "rms_db": -28.1,
+  "peak_db": -21.6,
   "silent_s": 0.0,
-  "last_loud": 1798883242.4915016,
+  "last_loud": 1798885053.9566462,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T09:47:22Z"
+  "updated": "2027-01-02T10:17:33Z"
  },
  "audio_broadcast": {
-  "lufs": -18.3,
-  "updated": "2027-01-02T09:47:33Z"
+  "lufs": -17.1,
+  "updated": "2027-01-02T10:17:42Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
