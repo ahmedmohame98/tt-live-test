@@ -125,9 +125,9 @@ class Starfighter:
         self.layers = {}
         fl = lambda size: pygame.font.Font(L.F_LAT, max(12, int(size * self.k)))
         fa = lambda size, bold=False: pygame.font.Font(L.F_ARB if bold else L.F_AR, max(12, int(size * self.k)))
-        self.f_label = fl(21)
-        self.f_big = fl(50)
-        self.f_small = fl(17)
+        self.f_label = fl(26)
+        self.f_big = fl(58)
+        self.f_small = fl(21)
         self.f_over = fl(54)
         self.f_head = fa(30, True)
         self._build_bg()
@@ -146,6 +146,18 @@ class Starfighter:
             im = pygame.transform.smoothscale(im, (int(sw * scale), int(sh * scale)))
             dim = self.gfx.get("bg_dim", 0.72)
             im.fill((int(255 * dim), int(255 * dim), int(255 * dim)), special_flags=pygame.BLEND_RGB_MULT)
+            # a dark planet far behind the battle, so the eye has depth to rest on
+            try:
+                if self.gfx.get("planet", 1.0) > 0:
+                    cx, cy = int(self.W * 0.26), int(self.H * 0.46)
+                    R = int(self.W * 0.30)
+                    for i in range(48, 0, -1):
+                        f = i / 48.0
+                        pygame.draw.circle(self._bg_full, (int(16 + 18 * f), int(22 + 22 * f), int(38 + 30 * f)),
+                                           (cx, cy), max(1, int(R * f)))
+                    pygame.draw.circle(self._bg_full, (96, 126, 168), (cx, cy), R, max(2, int(R * 0.015)))
+            except Exception:
+                pass
             self._bg_full = im
         except Exception:
             self._bg_full = None
@@ -204,9 +216,9 @@ class Starfighter:
         self.base_speed = 20.0 + 7.0 * (self.wave - 1)
         self.bomb_speed = 135.0 + 11.0 * (self.wave - 1)
         self.bomb_rate = 1.15 - 0.05 * (self.wave - 1)
-        self.drop = 16.0 + 1.6 * (self.wave - 1)
+        self.drop = 10.0 + 1.2 * (self.wave - 1)
         self.hp_max = 1 if self.wave < 4 else (2 if self.wave < 7 else 3)
-        self.top = self.Hu * 0.20 + min(120.0, 10.0 * (self.wave - 1))
+        self.top = self.Hu * 0.28 + min(90.0, 8.0 * (self.wave - 1))
         self.form_x = self.W_units() * 0.10
         self.alive = [[True] * COLS for _ in range(ROWS)]
         self.hp = [[self.hp_max] * COLS for _ in range(ROWS)]
@@ -224,7 +236,7 @@ class Starfighter:
         self.shields = []
         for i in range(4):
             cx = 760.0 * (0.155 + 0.23 * i)
-            self.shields.append({"x": cx, "y": self.Hu * 0.735, "hp": 8})
+            self.shields.append({"x": cx, "y": self.Hu * 0.60, "hp": 8, "fx": 0.0})
 
     # ---------- best ----------
     def _load_best(self):
@@ -319,7 +331,7 @@ class Starfighter:
 
     def alien_size(self, row):
         kind = self.enemy_kind(row)
-        w = {"tie": 0.095, "saucer": 0.088, "ufo": 0.125}[kind]
+        w = {"tie": 0.105, "saucer": 0.100, "ufo": 0.105}[kind]
         return 760.0 * w
 
     def alien_box(self, row, col):
@@ -368,6 +380,9 @@ class Starfighter:
         for p in self.pops:
             p["t"] -= dt
         self.pops = [p for p in self.pops if p["t"] > 0]
+        for s2 in self.shields:
+            if s2.get("fx", 0.0) > 0:
+                s2["fx"] = max(0.0, s2["fx"] - dt)
         for r in range(ROWS):
             for c in range(COLS):
                 if self.hitfx[r][c] > 0:
@@ -501,7 +516,7 @@ class Starfighter:
         return ev
 
     def _ship_y(self):
-        return self.Hu * 0.87
+        return self.Hu * 0.82
 
     def _threat(self):
         """The soonest bomb that will come down through the ship's lane."""
@@ -534,9 +549,16 @@ class Starfighter:
         for s in self.shields:
             if s["hp"] <= 0:
                 continue
-            if abs(bomb["x"] - s["x"]) < 26 and abs(bomb["y"] - s["y"]) < 22:
+            if abs(bomb["x"] - s["x"]) < 34 and abs(bomb["y"] - s["y"]) < 26:
                 s["hp"] -= 1
+                s["fx"] = 0.35
                 self._boom(bomb["x"], bomb["y"], 0.4)
+                for _ in range(7):
+                    a = self.rng.uniform(0, math.tau)
+                    sp2 = self.rng.uniform(60, 220)
+                    self.parts.append({"x": bomb["x"], "y": bomb["y"],
+                                       "vx": math.cos(a) * sp2, "vy": math.sin(a) * sp2,
+                                       "t": 0.3, "life": 0.3, "c": (150, 235, 255)})
                 return True
         return False
 
@@ -592,14 +614,37 @@ class Starfighter:
             self._game_over(surf)
 
     def _draw_shields(self, surf):
+        """A field of light: a bright rim, faint scan lines, and it wears away as it is hit."""
         for s in self.shields:
             if s["hp"] <= 0:
                 continue
-            sp = self._img("shield.png", self._px(58), self._px(40))
-            x = self._px(s["x"])
-            y = self._px(s["y"])
-            if sp is not None:
-                surf.blit(sp, (x - sp.get_width() // 2, y - sp.get_height() // 2))
+            w = self._px(76)
+            h = self._px(48)
+            frac = max(0.0, min(1.0, s["hp"] / 8.0))
+            lvl = int(frac * 3.99)
+            hot = s.get("fx", 0.0) > 0
+            key = ("sh", w, h, lvl, hot)
+            sp = self._cache.get(key)
+            if sp is None:
+                sp = pygame.Surface((w, h), pygame.SRCALPHA)
+                rad = max(4, w // 9)
+                a = int(40 + 90 * frac)
+                pygame.draw.rect(sp, (40, 170, 240, int(a * 0.30)), (0, 0, w, h), border_radius=rad)
+                step = max(5, h // 7)
+                for yy in range(step, h - 4, step):
+                    pygame.draw.line(sp, (120, 225, 255, a), (5, yy), (w - 6, yy), 2)
+                rim = (225, 252, 255, 255) if hot else (130, 230, 255, 225)
+                pygame.draw.rect(sp, rim, (0, 0, w, h), 3, border_radius=rad)
+                if frac < 0.8:                      # the holes where it has been eaten away
+                    rr = random.Random(int(s["x"]) * 7 + 3)
+                    for _ in range(int((1.0 - frac) * 10)):
+                        pygame.draw.circle(sp, (0, 0, 0, 0),
+                                           (rr.randrange(4, max(5, w - 12)), rr.randrange(4, max(5, h - 12))),
+                                           rr.randrange(3, 8))
+                if hot:
+                    pygame.draw.rect(sp, (255, 255, 255, 210), (0, 0, w, h), 5, border_radius=rad)
+                self._cache[key] = sp
+            surf.blit(sp, (self._px(s["x"]) - w // 2, self._px(s["y"]) - h // 2))
 
     def _draw_enemies(self, surf):
         for r in range(ROWS):
@@ -647,7 +692,7 @@ class Starfighter:
         lv = self.ship_level()
         x = self._px(self.ship["x"])
         y = self._px(self._ship_y())
-        w = self._px(760.0 * 0.052 + 760.0 * 0.004 * lv)
+        w = self._px(760.0 * 0.20 + 760.0 * 0.006 * lv)
         h = int(w * 3.1)
         sp = self._img("player.png", w, h)
         if sp is None:
@@ -740,9 +785,9 @@ class Starfighter:
         lab = self.f_label.render("SCORE", True, (226, 232, 248))
         surf.blit(lab, (m, y0))
         fv = self.f_big if self.pulse > 0.5 else self.f_label
-        self._glow_text(surf, "{:,}".format(self.score), fv, GREEN, m, y0 + lab.get_height() + self._px(2))
+        self._glow_text(surf, "{:,}".format(self.score), fv, GREEN, m, y0 + lab.get_height() + self._px(12))
         best = self.f_small.render("BEST {:,}".format(self.best), True, (140, 200, 150))
-        surf.blit(best, (m, y0 + lab.get_height() + self._px(6) + self.f_big.get_height()))
+        surf.blit(best, (m, y0 + lab.get_height() + self._px(22) + self.f_big.get_height()))
         lab2 = self.f_label.render("WAVE", True, (226, 232, 248))
         surf.blit(lab2, (self.W - m - lab2.get_width(), y0))
         wv = str(self.wave)
