@@ -628,14 +628,14 @@ class Starfighter:
             if sp is None:
                 sp = pygame.Surface((w, h), pygame.SRCALPHA)
                 a = int(50 + 90 * frac)
-                # a dome of light: faint inside, brighter as it nears the skin
-                for i in range(9):
-                    f = i / 8.0
-                    pygame.draw.ellipse(sp, (50 + 60 * f, 170 + 60 * f, 240, int(a * 0.10)),
-                                        (int(w * 0.5 * f), int(h * 0.5 * f), int(w * (1 - f)), int(h * (1 - f))))
-                for k in range(1, 4):               # the mesh inside the field
-                    pygame.draw.ellipse(sp, (130, 220, 255, int(a * 0.35)),
-                                        (k * w // 10, k * h // 10, w - 2 * k * w // 10, h - 2 * k * h // 10), 1)
+                pulse = 0.85 + 0.15 * math.sin(self.t * 3.0 + s["x"])
+                # a sheet of light, not an outline: filled, brightest at the skin
+                pygame.draw.ellipse(sp, (46, 150, 225, int((70 + 55 * frac) * pulse)), (0, 0, w, h))
+                pygame.draw.ellipse(sp, (70, 180, 240, int((45 + 40 * frac) * pulse)),
+                                    (max(1, w // 12), max(1, h // 12), w - w // 6, h - h // 6))
+                for k in range(1, 4):               # faint rings inside the field
+                    pygame.draw.ellipse(sp, (140, 225, 255, int(a * 0.30)),
+                                        (k * w // 9, k * h // 9, w - 2 * k * w // 9, h - 2 * k * h // 9), 1)
                 rim = (240, 253, 255, 255) if hot else (140, 232, 255, 235)
                 pygame.draw.ellipse(sp, rim, (0, 0, w, h), 3)
                 if hot:                              # the whole skin lights up for a moment
