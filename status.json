@@ -1,17 +1,15 @@
 {
  "run_id": "53255866259",
- "updated": "2027-01-02T07:46:45Z",
+ "updated": "2027-01-02T08:16:55Z",
  "room": "1561871920621158492",
  "chat_room": "7726082295560063765",
- "joins": 224,
+ "joins": 247,
  "comments": 0,
- "gifts": 1,
- "clips": 82,
+ "gifts": 2,
+ "clips": 94,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank greet: 30 clips",
-  "bank ask: 8 clips",
   "bank compl: 8 clips",
   "bank joke: 7 clips",
   "bank who: 6 clips",
@@ -21,74 +19,79 @@
   "CHAT connected 7726082295560063765",
   "heartbeat 200",
   "heartbeat 200",
-  "heartbeat 200"
+  "heartbeat 200",
+  "heartbeat 200",
+  "CHAT connected 7726082295560063765"
  ],
  "chat_tail": [
   "2027-01-02T05:46:59 | chat room 7726082295560063765 (stream id 1561871920621158492)",
-  "2027-01-02T05:47:02 | status: connected 7726082295560063765"
+  "2027-01-02T05:47:02 | status: connected 7726082295560063765",
+  "2027-01-02T08:10:34 | no events for 300s on 7726082295560063765, reconnecting",
+  "2027-01-02T08:10:34 | reconnect in 30s (connected_before=True)",
+  "2027-01-02T08:11:07 | status: connected 7726082295560063765"
  ],
  "events_tail": [
-  "2027-01-02T07:40:42 | join | user=مشاعر ام علي | uid=7506558113790854177 |",
-  "2027-01-02T07:41:42 | join | user=Galin Arnaydov | uid=7498629371357070368 |",
-  "2027-01-02T07:42:14 | join | user=Amine | uid=7236823913140585499 |",
-  "2027-01-02T07:43:07 | join | user=Claudio Lazio | uid=7552247325625320470 |",
-  "2027-01-02T07:43:19 | join | user=جلي وتلميع كافة الرخام | uid=7178913710415856646 |",
-  "2027-01-02T07:44:05 | join | user=Ben Jakkaphan | uid=6568017800680865793 |",
-  "2027-01-02T07:45:04 | join | user=Samuel Kgomo23 | uid=7361464133655774213 |",
-  "2027-01-02T07:45:57 | join | user=Averroès | uid=7619016345661064214 |",
-  "2027-01-02T07:46:15 | join | user=حكمة اليوم | uid=7671982247458161686 |",
-  "2027-01-02T07:46:22 | join | user=Ezio Santilli | uid=7447182035263980566 |"
+  "2027-01-02T08:05:21 | join | user=ദ്ദി ˉ͈̀꒳ˉ͈́ )✧ժũӀiêണ | uid=7111271546693551105 |",
+  "2027-01-02T08:11:07 | liveIntro | user=Ahmed | action=",
+  "2027-01-02T08:11:28 | join | user=Dzharetmari/자렛마리 | uid=7532113471368266760 |",
+  "2027-01-02T08:11:43 | join | user=Mohamed Bibi | uid=7242074363335050245 |",
+  "2027-01-02T08:11:57 | join | user=Habiba Dhaou | uid=7405724394424157189 |",
+  "2027-01-02T08:13:10 | join | user=Habiba Dhaou | uid=7405724394424157189 |",
+  "2027-01-02T08:14:53 | join | user=Grace Iguo | uid=7408249215887459334 |",
+  "2027-01-02T08:15:02 | join | user=Grace Iguo | uid=7408249215887459334 |",
+  "2027-01-02T08:15:13 | join | user=يعقوب القوني رزي رزي | uid=7622241240255906838 |",
+  "2027-01-02T08:15:22 | join | user=Le M27 | uid=6929433668973790214 |"
  ],
  "joins_tail": [
-  "2027-01-02T07:40:42 | مشاعر ام علي | 7506558113790854177",
-  "2027-01-02T07:41:42 | Galin Arnaydov | 7498629371357070368",
-  "2027-01-02T07:42:14 | Amine | 7236823913140585499",
-  "2027-01-02T07:43:07 | Claudio Lazio | 7552247325625320470",
-  "2027-01-02T07:43:19 | جلي وتلميع كافة الرخام | 7178913710415856646",
-  "2027-01-02T07:44:05 | Ben Jakkaphan | 6568017800680865793",
-  "2027-01-02T07:45:04 | Samuel Kgomo23 | 7361464133655774213",
-  "2027-01-02T07:45:57 | Averroès | 7619016345661064214",
-  "2027-01-02T07:46:15 | حكمة اليوم | 7671982247458161686",
-  "2027-01-02T07:46:22 | Ezio Santilli | 7447182035263980566"
+  "2027-01-02T08:04:36 | dhawr San | 7095614172134818821",
+  "2027-01-02T08:05:21 | ദ്ദി ˉ͈̀꒳ˉ͈́ )✧ժũӀiêണ | 7111271546693551105",
+  "2027-01-02T08:11:28 | Dzharetmari/자렛마리 | 7532113471368266760",
+  "2027-01-02T08:11:43 | Mohamed Bibi | 7242074363335050245",
+  "2027-01-02T08:11:57 | Habiba Dhaou | 7405724394424157189",
+  "2027-01-02T08:13:10 | Habiba Dhaou | 7405724394424157189",
+  "2027-01-02T08:14:53 | Grace Iguo | 7408249215887459334",
+  "2027-01-02T08:15:02 | Grace Iguo | 7408249215887459334",
+  "2027-01-02T08:15:13 | يعقوب القوني رزي رزي | 7622241240255906838",
+  "2027-01-02T08:15:22 | Le M27 | 6929433668973790214"
  ],
  "clips_tail": [
-  "2027-01-02T07:32:41 | g12 | greet | join:بيع الفخار بالجملة",
-  "2027-01-02T07:33:28 | g15 | greet | join:بعلي الشريف محمد الصادق",
-  "2027-01-02T07:35:12 | g27 | greet | join:chaibi hamza ndr",
-  "2027-01-02T07:38:34 | g04 | greet | join:Ramsis",
-  "2027-01-02T07:39:30 | g21 | greet | join:مشاعر ام علي",
-  "2027-01-02T07:41:42 | g13 | greet | join:Galin Arnaydov",
-  "2027-01-02T07:43:07 | g08 | greet | join:Claudio Lazio",
-  "2027-01-02T07:44:05 | g09 | greet | join:Ben Jakkaphan",
-  "2027-01-02T07:45:04 | g03 | greet | join:Samuel Kgomo23",
-  "2027-01-02T07:45:57 | g19 | greet | join:Averroès"
+  "2027-01-02T07:51:02 | g26 | greet | join:user5865869674268",
+  "2027-01-02T07:52:18 | g25 | greet | join:Валентин Прищепа685",
+  "2027-01-02T07:53:46 | g20 | greet | join:Ma krem",
+  "2027-01-02T07:56:26 | g27 | greet | join:hadirmohamed",
+  "2027-01-02T07:58:44 | g15 | greet | join:Ratan Miah",
+  "2027-01-02T08:02:13 | g11 | greet | join:εεεεεεεεε",
+  "2027-01-02T08:03:23 | g17 | greet | join:fooyre diallo7116",
+  "2027-01-02T08:04:36 | g05 | greet | join:dhawr San",
+  "2027-01-02T08:11:28 | g03 | greet | join:Dzharetmari/자렛마리",
+  "2027-01-02T08:14:53 | g13 | greet | join:Grace Iguo"
  ],
- "viewers": "2 total=239 anon=0",
+ "viewers": "3 total=263 anon=0",
  "likes": 0,
- "events": 225,
- "chat_lines": 2,
+ "events": 249,
+ "chat_lines": 5,
  "metrics": {
   "room": "1561871920621158492",
   "game": "dinohack",
   "started": "2027-01-02T05:46:19",
-  "entries": 239,
-  "peak": 3,
+  "entries": 263,
+  "peak": 4,
   "comments": 0,
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-02T07:46:43Z"
+  "updated": "2027-01-02T08:16:45Z"
  },
  "gift_state": {},
  "best_score": 4218,
  "game": "dinohack",
  "game_since": 1798868776,
  "viewers_marks": {
-  "minutes": 365,
+  "minutes": 413,
   "at_3min": 1,
   "at_10min": 0,
-  "peak": 3,
-  "last": 2
+  "peak": 4,
+  "last": 3
  },
  "job": {
   "started": 1798868776,
@@ -106,18 +109,18 @@
   "gap_s": 2
  },
  "audio": {
-  "ts": 1798876001.4650998,
-  "rms_db": -28.8,
-  "peak_db": -21.6,
+  "ts": 1798877812.963377,
+  "rms_db": -30.0,
+  "peak_db": -21.8,
   "silent_s": 0.0,
-  "last_loud": 1798876001.4651005,
+  "last_loud": 1798877812.9633777,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T07:46:41Z"
+  "updated": "2027-01-02T08:16:52Z"
  },
  "audio_broadcast": {
-  "lufs": -17.8,
-  "updated": "2027-01-02T07:46:54Z"
+  "lufs": -17.9,
+  "updated": "2027-01-02T08:17:04Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
