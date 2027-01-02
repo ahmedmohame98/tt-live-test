@@ -1,16 +1,15 @@
 {
  "run_id": "53255866259",
- "updated": "2027-01-02T06:16:17Z",
+ "updated": "2027-01-02T06:46:27Z",
  "room": "1561871920621158492",
  "chat_room": "7726082295560063765",
- "joins": 71,
+ "joins": 145,
  "comments": 0,
  "gifts": 1,
- "clips": 21,
+ "clips": 40,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank question: 60 clips",
   "bank neutral: 43 clips",
   "bank cta: 21 clips",
   "bank greet: 30 clips",
@@ -21,70 +20,71 @@
   "bank generic: 6 clips",
   "RUNNING",
   "CHAT ROOM 7726082295560063765",
-  "CHAT connected 7726082295560063765"
+  "CHAT connected 7726082295560063765",
+  "heartbeat 200"
  ],
  "chat_tail": [
   "2027-01-02T05:46:59 | chat room 7726082295560063765 (stream id 1561871920621158492)",
   "2027-01-02T05:47:02 | status: connected 7726082295560063765"
  ],
  "events_tail": [
-  "2027-01-02T06:13:55 | join | user=Iliass Ben | uid=6778260216606835717 |",
-  "2027-01-02T06:14:07 | join | user=kiker | uid=7454165350814876705 |",
-  "2027-01-02T06:14:19 | join | user=Younes | uid=6927609529178850310 |",
-  "2027-01-02T06:14:27 | join | user=Aline Gilbert | uid=7358174051212313633 |",
-  "2027-01-02T06:14:48 | join | user=El. KASSMI www | uid=7155074498089698310 |",
-  "2027-01-02T06:14:49 | join | user=187sorcier187 | uid=7167789639414973445 |",
-  "2027-01-02T06:15:02 | join | user=ป้า เงิน | uid=7609147895132226567 |",
-  "2027-01-02T06:15:02 | join | user=Billal Mallaoui | uid=6636734123111268358 |",
-  "2027-01-02T06:15:05 | join | user=Marian Horvat | uid=7501263250718426144 |",
-  "2027-01-02T06:16:15 | join | user=배광식 | uid=7441860403266847800 |"
+  "2027-01-02T06:41:01 | join | user=alpha | uid=7564819397430494215 |",
+  "2027-01-02T06:41:28 | join | user=Fatem A | uid=7247915616089867270 |",
+  "2027-01-02T06:41:43 | join | user=윈스타 | uid=7457046461504422918 |",
+  "2027-01-02T06:42:02 | join | user=fazalbacha6652 | uid=7158911839048762395 |",
+  "2027-01-02T06:42:07 | join | user=Ceyhun Əhmədov | uid=7204501133091456005 |",
+  "2027-01-02T06:42:07 | join | user=maroc | uid=7506615462307071009 |",
+  "2027-01-02T06:44:30 | join | user=✨макош✨ | uid=7663196883972948993 |",
+  "2027-01-02T06:44:54 | join | user=Anis Lamine | uid=6691194887575438341 |",
+  "2027-01-02T06:45:02 | join | user=balance | uid=6654602119566835717 |",
+  "2027-01-02T06:45:42 | join | user=dy3y1zgqpgt5 | uid=7001195913201681414 |"
  ],
  "joins_tail": [
-  "2027-01-02T06:13:55 | Iliass Ben | 6778260216606835717",
-  "2027-01-02T06:14:07 | kiker | 7454165350814876705",
-  "2027-01-02T06:14:19 | Younes | 6927609529178850310",
-  "2027-01-02T06:14:27 | Aline Gilbert | 7358174051212313633",
-  "2027-01-02T06:14:48 | El. KASSMI www | 7155074498089698310",
-  "2027-01-02T06:14:49 | 187sorcier187 | 7167789639414973445",
-  "2027-01-02T06:15:02 | ป้า เงิน | 7609147895132226567",
-  "2027-01-02T06:15:02 | Billal Mallaoui | 6636734123111268358",
-  "2027-01-02T06:15:05 | Marian Horvat | 7501263250718426144",
-  "2027-01-02T06:16:15 | 배광식 | 7441860403266847800"
+  "2027-01-02T06:41:01 | alpha | 7564819397430494215",
+  "2027-01-02T06:41:28 | Fatem A | 7247915616089867270",
+  "2027-01-02T06:41:43 | 윈스타 | 7457046461504422918",
+  "2027-01-02T06:42:02 | fazalbacha6652 | 7158911839048762395",
+  "2027-01-02T06:42:07 | Ceyhun Əhmədov | 7204501133091456005",
+  "2027-01-02T06:42:07 | maroc | 7506615462307071009",
+  "2027-01-02T06:44:30 | ✨макош✨ | 7663196883972948993",
+  "2027-01-02T06:44:54 | Anis Lamine | 6691194887575438341",
+  "2027-01-02T06:45:02 | balance | 6654602119566835717",
+  "2027-01-02T06:45:42 | dy3y1zgqpgt5 | 7001195913201681414"
  ],
  "clips_tail": [
-  "2027-01-02T06:02:37 | g19 | greet | join:user8321205008687",
-  "2027-01-02T06:03:24 | g21 | greet | join:Dinocas",
-  "2027-01-02T06:04:38 | g03 | greet | join:ابــو مـــلاك",
-  "2027-01-02T06:05:55 | g02 | greet | join:Diaa Bader",
-  "2027-01-02T06:09:02 | g11 | greet | join:Angel 👑",
-  "2027-01-02T06:09:50 | g01 | greet | join:Zakari Zakari",
-  "2027-01-02T06:13:27 | g20 | greet | join:Boudjemaa Hamdi",
-  "2027-01-02T06:14:19 | g12 | greet | join:Younes",
-  "2027-01-02T06:15:05 | g26 | greet | join:Marian Horvat",
-  "2027-01-02T06:16:15 | g17 | greet | join:배광식"
+  "2027-01-02T06:28:49 | g14 | greet | join:Mondli July Jnr",
+  "2027-01-02T06:30:30 | g19 | greet | join:OUZEYROU MAIGA",
+  "2027-01-02T06:31:34 | g21 | greet | join:โต๊ะมะ",
+  "2027-01-02T06:32:24 | g20 | greet | join:heshamibrahim635",
+  "2027-01-02T06:34:32 | g26 | greet | join:gebesz",
+  "2027-01-02T06:38:17 | g18 | greet | join:Naimo Mohamed",
+  "2027-01-02T06:39:38 | g01 | greet | join:Amine bhd",
+  "2027-01-02T06:41:28 | g06 | greet | join:Fatem A",
+  "2027-01-02T06:44:30 | g23 | greet | join:✨макош✨",
+  "2027-01-02T06:45:42 | g05 | greet | join:dy3y1zgqpgt5"
  ],
- "viewers": "1 total=74 anon=0",
+ "viewers": "1 total=155 anon=0",
  "likes": 0,
- "events": 72,
+ "events": 146,
  "chat_lines": 2,
  "metrics": {
   "room": "1561871920621158492",
   "game": "dinohack",
   "started": "2027-01-02T05:46:19",
-  "entries": 73,
+  "entries": 155,
   "peak": 3,
   "comments": 0,
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-02T06:16:06Z"
+  "updated": "2027-01-02T06:46:23Z"
  },
  "gift_state": {},
  "best_score": 4218,
  "game": "dinohack",
  "game_since": 1798868776,
  "viewers_marks": {
-  "minutes": 107,
+  "minutes": 228,
   "at_3min": 1,
   "at_10min": 0,
   "peak": 3,
@@ -106,18 +106,18 @@
   "gap_s": 2
  },
  "audio": {
-  "ts": 1798870577.1702976,
-  "rms_db": -29.4,
-  "peak_db": -14.9,
+  "ts": 1798872383.6355624,
+  "rms_db": -29.8,
+  "peak_db": -22.7,
   "silent_s": 0.0,
-  "last_loud": 1798870577.170298,
+  "last_loud": 1798872383.635564,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T06:16:17Z"
+  "updated": "2027-01-02T06:46:23Z"
  },
  "audio_broadcast": {
-  "lufs": -17.9,
-  "updated": "2027-01-02T06:16:26Z"
+  "lufs": -17.8,
+  "updated": "2027-01-02T06:46:35Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
