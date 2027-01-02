@@ -64,6 +64,7 @@ def _load_json(path, default):
 
 
 class Starfighter:
+    GAME_VOICE = True          # this game's events may speak (see live_run.GAME_CLIP)
     name = "starfighter"
     title = "حرب النجوم"
 

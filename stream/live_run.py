@@ -1269,9 +1269,10 @@ def main():
                 int(now // 3600) + 1, sc.real_viewers, stats["joins"], stats["comments"], stats["gifts"], stats["clips"]))
         if game is not None:
             try:
+                game_speaks = bool(getattr(game, "GAME_VOICE", False))
                 for ev in game.update(1.0 / FPS):
                     sfxmix.push(sfx.get(ev))
-                    cat = GAME_CLIP.get(ev)
+                    cat = GAME_CLIP.get(ev) if game_speaks else None
                     if cat and ((sc.real_viewers or 0) >= 1 or sc.has_chat(now)):
                         if now - last_game_clip < GAME_CLIP_GAP:
                             if ev in GAME_GIFTS:
