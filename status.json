@@ -1,16 +1,15 @@
 {
  "run_id": "53209317602",
- "updated": "2027-01-02T00:58:57Z",
+ "updated": "2027-01-02T01:29:07Z",
  "room": "1561870161492312156",
  "chat_room": "7725969700663855892",
- "joins": 199,
+ "joins": 204,
  "comments": 0,
  "gifts": 3,
- "clips": 72,
+ "clips": 77,
  "replies": 0,
  "restarts": 1,
  "supervisor_tail": [
-  "bank compl: 8 clips",
   "bank joke: 7 clips",
   "bank who: 6 clips",
   "bank generic: 6 clips",
@@ -21,6 +20,7 @@
   "heartbeat 200",
   "heartbeat 200",
   "CHAT connected 7725969700663855892",
+  "heartbeat 200",
   "heartbeat 200"
  ],
  "chat_tail": [
@@ -35,62 +35,62 @@
   "2027-01-02T00:13:34 | status: connected 7725969700663855892"
  ],
  "events_tail": [
-  "2027-01-02T00:34:40 | join | user=Bhagdev Chaudhary | uid=6862525278881088517 |",
-  "2027-01-02T00:35:12 | join | user=Some one | uid=7606312705460667393 |",
-  "2027-01-02T00:37:50 | join | user=ستار الكره | uid=7688464943595406356 |",
-  "2027-01-02T00:38:02 | join | user=ستار الكره | uid=7688464943595406356 |",
-  "2027-01-02T00:41:32 | join | user=たらぼ | uid=6583657404910010369 |",
-  "2027-01-02T00:43:01 | join | user=Ortiz | uid=6883240651510957062 |",
   "2027-01-02T00:44:53 | join | user=lina | uid=7616501871658910741 |",
   "2027-01-02T00:45:10 | join | user=jferreyros28 | uid=6997012936910029829 |",
   "2027-01-02T00:45:34 | join | user=Tchanate Donner 01 | uid=7702961100937397270 |",
-  "2027-01-02T00:48:17 | join | user=foot dz | uid=6984996957300327429 |"
+  "2027-01-02T00:48:17 | join | user=foot dz | uid=6984996957300327429 |",
+  "2027-01-02T01:12:22 | like | user=صاحبنا | uid= |",
+  "2027-01-02T01:13:58 | join | user=Hossame Hossame | uid=7656615047104037904 |",
+  "2027-01-02T01:15:53 | join | user=donizeteleal65 | uid=7358872693083407366 |",
+  "2027-01-02T01:20:04 | join | user=Ericka Umaña | uid=7550853936920593413 |",
+  "2027-01-02T01:23:53 | join | user=👑 الدشاش 👑 | uid=7718092292611834881 |",
+  "2027-01-02T01:25:26 | join | user=alwin | uid=7487835046277186577 |"
  ],
  "joins_tail": [
-  "2027-01-02T00:34:40 | Bhagdev Chaudhary | 6862525278881088517",
-  "2027-01-02T00:35:12 | Some one | 7606312705460667393",
-  "2027-01-02T00:37:50 | ستار الكره | 7688464943595406356",
-  "2027-01-02T00:38:02 | ستار الكره | 7688464943595406356",
-  "2027-01-02T00:41:32 | たらぼ | 6583657404910010369",
   "2027-01-02T00:43:01 | Ortiz | 6883240651510957062",
   "2027-01-02T00:44:53 | lina | 7616501871658910741",
   "2027-01-02T00:45:10 | jferreyros28 | 6997012936910029829",
   "2027-01-02T00:45:34 | Tchanate Donner 01 | 7702961100937397270",
-  "2027-01-02T00:48:17 | foot dz | 6984996957300327429"
+  "2027-01-02T00:48:17 | foot dz | 6984996957300327429",
+  "2027-01-02T01:13:58 | Hossame Hossame | 7656615047104037904",
+  "2027-01-02T01:15:53 | donizeteleal65 | 7358872693083407366",
+  "2027-01-02T01:20:04 | Ericka Umaña | 7550853936920593413",
+  "2027-01-02T01:23:53 | 👑 الدشاش 👑 | 7718092292611834881",
+  "2027-01-02T01:25:26 | alwin | 7487835046277186577"
  ],
  "clips_tail": [
-  "2027-01-02T00:20:06 | g22 | greet | join:snukeluke",
-  "2027-01-02T00:25:10 | g15 | greet | join:HendMar Teleguario",
-  "2027-01-02T00:28:10 | g28 | greet | join:장미",
-  "2027-01-02T00:32:57 | g06 | greet | join:user1238876711834",
-  "2027-01-02T00:34:15 | g09 | greet | join:nuno sampaio",
   "2027-01-02T00:37:50 | g23 | greet | join:ستار الكره",
   "2027-01-02T00:41:32 | g25 | greet | join:たらぼ",
   "2027-01-02T00:43:01 | g11 | greet | join:Ortiz",
   "2027-01-02T00:44:53 | g19 | greet | join:lina",
-  "2027-01-02T00:48:17 | g26 | greet | join:foot dz"
+  "2027-01-02T00:48:17 | g26 | greet | join:foot dz",
+  "2027-01-02T01:13:58 | g04 | greet | join:Hossame Hossame",
+  "2027-01-02T01:15:53 | g08 | greet | join:donizeteleal65",
+  "2027-01-02T01:20:04 | g12 | greet | join:Ericka Umaña",
+  "2027-01-02T01:23:53 | g10 | greet | join:👑 الدشاش 👑",
+  "2027-01-02T01:25:26 | g13 | greet | join:alwin"
  ],
- "viewers": "0 total=199 anon=0",
- "likes": 0,
- "events": 202,
+ "viewers": "0 total=204 anon=0",
+ "likes": 1,
+ "events": 208,
  "chat_lines": 9,
  "metrics": {
   "room": "1561870161492312156",
   "game": "dinohack",
   "started": "2027-01-01T22:29:26",
-  "entries": 199,
+  "entries": 204,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
-  "likes": 0,
+  "likes": 1,
   "follows": 0,
-  "updated": "2027-01-02T00:58:52Z"
+  "updated": "2027-01-02T01:28:54Z"
  },
  "gift_state": {},
  "best_score": 5130,
  "game": "dinohack",
  "viewers_marks": {
-  "minutes": 347,
+  "minutes": 376,
   "at_3min": 1,
   "at_10min": 1,
   "peak": 4,
@@ -102,18 +102,18 @@
   "ends_expected": 1798862296
  },
  "audio": {
-  "ts": 1798851533.0378225,
-  "rms_db": -30.2,
-  "peak_db": -22.9,
+  "ts": 1798853346.1066442,
+  "rms_db": -30.4,
+  "peak_db": -22.5,
   "silent_s": 0.0,
-  "last_loud": 1798851533.0378232,
+  "last_loud": 1798853346.1066453,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T00:58:53Z"
+  "updated": "2027-01-02T01:29:06Z"
  },
  "audio_broadcast": {
-  "lufs": -17.1,
-  "updated": "2027-01-02T00:59:06Z"
+  "lufs": -17.9,
+  "updated": "2027-01-02T01:29:17Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
