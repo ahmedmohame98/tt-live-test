@@ -1,17 +1,15 @@
 {
  "run_id": "53288094085",
- "updated": "2027-01-02T11:47:25Z",
+ "updated": "2027-01-02T12:17:37Z",
  "room": "1561873254123044956",
  "chat_room": "7726167545446779649",
- "joins": 70,
+ "joins": 78,
  "comments": 0,
- "gifts": 1,
- "clips": 18,
+ "gifts": 2,
+ "clips": 22,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank generic: 6 clips",
-  "bank gp: 3 clips",
   "bank gs: 3 clips",
   "bank gn: 3 clips",
   "bank lv: 3 clips",
@@ -21,71 +19,75 @@
   "bank su: 3 clips",
   "RUNNING",
   "CHAT ROOM 7726167545446779649",
+  "CHAT connected 7726167545446779649",
+  "heartbeat 200",
   "CHAT connected 7726167545446779649"
  ],
  "chat_tail": [
   "2027-01-02T11:17:57 | chat room 7726167545446779649 (via the extractor)",
   "2027-01-02T11:17:57 | chat room 7726167545446779649 (stream id 1561873254123044956)",
-  "2027-01-02T11:18:01 | status: connected 7726167545446779649"
+  "2027-01-02T11:18:01 | status: connected 7726167545446779649",
+  "2027-01-02T11:50:12 | reconnect in 30s (connected_before=True)",
+  "2027-01-02T11:50:45 | status: connected 7726167545446779649"
  ],
  "events_tail": [
-  "2027-01-02T11:32:33 | join | user=KIZITO-DA-1st OMULONDE | uid=7361694501197710342 |",
-  "2027-01-02T11:34:12 | join | user=آلَقُنِآصّ | uid=7708909613999096838 |",
-  "2027-01-02T11:34:19 | join | user=Asmaareda17 | uid=6856364858682770437 |",
-  "2027-01-02T11:36:15 | join | user=Alex Tituaña | uid=6893809557992686597 |",
-  "2027-01-02T11:36:17 | join | user=Khắc Đỗ | uid=7671509669582111764 |",
-  "2027-01-02T11:37:16 | join | user=Doaa Hussein | uid=7019597462223848453 |",
-  "2027-01-02T11:39:32 | join | user=ALUSINE | uid=7648008323371058197 |",
-  "2027-01-02T11:43:45 | join | user=Lieu Liêu | uid=7347872653430768645 |",
-  "2027-01-02T11:43:55 | join | user=Koenana87 | uid=6812284296934491141 |",
-  "2027-01-02T11:46:48 | join | user=stuff | uid=7717660583524516897 |"
+  "2027-01-02T11:50:46 | liveIntro | user=Ahmed | action=",
+  "2027-01-02T11:56:58 | join | user=_thái trần_81 | uid=7483890631061423121 |",
+  "2027-01-02T12:00:46 | join | user=ABODIY | uid=7015288654466630661 |",
+  "2027-01-02T12:00:49 | join | user=ชางกลอตสาหกรรม แหลมส | uid=6932328527799878657 |",
+  "2027-01-02T12:02:13 | join | user=Zolani Goqwana | uid=7615273839564325906 |",
+  "2027-01-02T12:07:38 | like | user=صاحبنا | uid= |",
+  "2027-01-02T12:08:37 | join | user=Cik Midah | uid=7375854308228989957 |",
+  "2027-01-02T12:09:10 | like | user=صاحبنا | uid= |",
+  "2027-01-02T12:11:16 | join | user=حبيبة الرحمن | uid=7047919968415564801 |",
+  "2027-01-02T12:16:00 | join | user=İslam Ağayev | uid=7450172109929022481 |"
  ],
  "joins_tail": [
-  "2027-01-02T11:32:33 | KIZITO-DA-1st OMULONDE | 7361694501197710342",
-  "2027-01-02T11:34:12 | آلَقُنِآصّ | 7708909613999096838",
-  "2027-01-02T11:34:19 | Asmaareda17 | 6856364858682770437",
-  "2027-01-02T11:36:15 | Alex Tituaña | 6893809557992686597",
-  "2027-01-02T11:36:17 | Khắc Đỗ | 7671509669582111764",
-  "2027-01-02T11:37:16 | Doaa Hussein | 7019597462223848453",
-  "2027-01-02T11:39:32 | ALUSINE | 7648008323371058197",
-  "2027-01-02T11:43:45 | Lieu Liêu | 7347872653430768645",
   "2027-01-02T11:43:55 | Koenana87 | 6812284296934491141",
-  "2027-01-02T11:46:48 | stuff | 7717660583524516897"
+  "2027-01-02T11:46:48 | stuff | 7717660583524516897",
+  "2027-01-02T11:48:36 | Gülü | 7046410584576984069",
+  "2027-01-02T11:56:58 | _thái trần_81 | 7483890631061423121",
+  "2027-01-02T12:00:46 | ABODIY | 7015288654466630661",
+  "2027-01-02T12:00:49 | ชางกลอตสาหกรรม แหลมส | 6932328527799878657",
+  "2027-01-02T12:02:13 | Zolani Goqwana | 7615273839564325906",
+  "2027-01-02T12:08:37 | Cik Midah | 7375854308228989957",
+  "2027-01-02T12:11:16 | حبيبة الرحمن | 7047919968415564801",
+  "2027-01-02T12:16:00 | İslam Ağayev | 7450172109929022481"
  ],
  "clips_tail": [
-  "2027-01-02T11:26:36 | g18 | greet | join:jorgeserranoferna",
-  "2027-01-02T11:28:31 | g02 | greet | join:امباركة فال",
-  "2027-01-02T11:29:37 | g27 | greet | join:zanele spele zaza",
-  "2027-01-02T11:31:07 | g08 | greet | join:Abed Madani",
   "2027-01-02T11:32:33 | g14 | greet | join:KIZITO-DA-1st OMULONDE",
   "2027-01-02T11:34:19 | g25 | greet | join:Asmaareda17",
   "2027-01-02T11:37:16 | g04 | greet | join:Doaa Hussein",
   "2027-01-02T11:39:32 | g13 | greet | join:ALUSINE",
   "2027-01-02T11:43:45 | g22 | greet | join:Lieu Liêu",
-  "2027-01-02T11:46:48 | g05 | greet | join:stuff"
+  "2027-01-02T11:46:48 | g05 | greet | join:stuff",
+  "2027-01-02T12:00:46 | g24 | greet | join:ABODIY",
+  "2027-01-02T12:02:13 | g19 | greet | join:Zolani Goqwana",
+  "2027-01-02T12:08:37 | g17 | greet | join:Cik Midah",
+  "2027-01-02T12:16:00 | g16 | greet | join:İslam Ağayev"
  ],
- "viewers": "0 total=75 anon=0",
- "likes": 0,
- "events": 71,
- "chat_lines": 3,
+ "viewers": "0 total=83 anon=0",
+ "likes": 2,
+ "events": 82,
+ "chat_lines": 5,
  "metrics": {
   "room": "1561873254123044956",
   "game": "dinohack",
   "started": "2027-01-02T11:17:28",
-  "entries": 75,
+  "entries": 83,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
-  "likes": 0,
+  "likes": 2,
   "follows": 0,
-  "updated": "2027-01-02T11:47:15Z"
+  "updated": "2027-01-02T12:17:32Z"
  },
  "gift_state": {},
  "best_score": 5814,
  "game": "dinohack",
  "game_since": 1798868776,
  "viewers_marks": {
-  "minutes": 116,
+  "minutes": 147,
   "at_3min": 1,
   "at_10min": 2,
   "peak": 4,
@@ -107,23 +109,23 @@
   "gap_s": 3
  },
  "audio": {
-  "ts": 1798890445.7890258,
-  "rms_db": -31.1,
-  "peak_db": -23.2,
+  "ts": 1798892252.1543853,
+  "rms_db": -30.7,
+  "peak_db": -22.9,
   "silent_s": 0.0,
-  "last_loud": 1798890445.7890263,
+  "last_loud": 1798892252.1543863,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T11:47:25Z"
+  "updated": "2027-01-02T12:17:32Z"
  },
  "audio_broadcast": {
-  "lufs": -18.0,
-  "updated": "2027-01-02T11:47:35Z"
+  "lufs": -16.6,
+  "updated": "2027-01-02T12:17:46Z"
  },
  "tiktok": {
   "room_id": "7726167545446779649",
   "status": 2,
-  "enter_count": 68,
+  "enter_count": 77,
   "user_count": 1
  }
 }
