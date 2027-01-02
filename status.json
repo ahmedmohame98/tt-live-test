@@ -1,127 +1,45 @@
 {
- "run_id": "53243668446",
- "updated": "2027-01-02T04:58:39Z",
- "room": "2138332255488573544",
- "chat_room": "7726055587553348370",
- "joins": 120,
+ "run_id": "53254246308",
+ "updated": "2027-01-02T05:29:43Z",
+ "room": "",
+ "chat_room": "",
+ "joins": 0,
  "comments": 0,
- "gifts": 2,
- "clips": 28,
+ "gifts": 0,
+ "clips": 0,
  "replies": 0,
- "restarts": 1,
+ "restarts": 0,
  "supervisor_tail": [
-  "bank neutral: 43 clips",
-  "bank cta: 21 clips",
-  "bank greet: 30 clips",
-  "bank ask: 8 clips",
-  "bank compl: 8 clips",
-  "bank joke: 7 clips",
-  "bank who: 6 clips",
-  "bank generic: 6 clips",
-  "RUNNING",
-  "CHAT ROOM 7726055587553348370",
-  "CHAT connected 7726055587553348370",
-  "heartbeat 200"
+  "2027-01-02T05:29:43+00:00 JOB START max=19800s host=runnervmdxvd2"
  ],
- "chat_tail": [
-  "2027-01-02T03:58:52 | chat room 7726054437122673428 (stream id 1561871486545035368)",
-  "2027-01-02T03:58:55 | status: connected 7726054437122673428",
-  "2027-01-02T04:03:11 | chat room 7726055587553348370 (via the extractor)",
-  "2027-01-02T04:03:11 | chat room 7726055587553348370 (stream id 2138332255488573544)",
-  "2027-01-02T04:03:16 | status: connected 7726055587553348370"
- ],
- "events_tail": [
-  "2027-01-02T04:43:26 | join | user=Wise man | uid=7662747494703957014 |",
-  "2027-01-02T04:43:59 | join | user=كستوري | uid=7648387796869006353 |",
-  "2027-01-02T04:44:41 | join | user=Samir khennous | uid=7013474027033871366 |",
-  "2027-01-02T04:48:58 | join | user=zafarullah Khan | uid=6648247828743798789 |",
-  "2027-01-02T04:50:29 | join | user=عبدناصر عيسى | uid=7679461256546731030 |",
-  "2027-01-02T04:52:19 | join | user=Respect T.k🏴‍☠️🏴‍☠️ | uid=7607042956713739284 |",
-  "2027-01-02T04:53:21 | join | user=Davout 🇨🇵 | uid=7413786071107044384 |",
-  "2027-01-02T04:54:12 | join | user=Biya Biya391 | uid=6661247872213090309 |",
-  "2027-01-02T04:54:54 | join | user=الحمدلله | uid=6775028121806160897 |",
-  "2027-01-02T04:58:00 | join | user=Dinocas | uid=7681695044272964615 |"
- ],
- "joins_tail": [
-  "2027-01-02T04:43:26 | Wise man | 7662747494703957014",
-  "2027-01-02T04:43:59 | كستوري | 7648387796869006353",
-  "2027-01-02T04:44:41 | Samir khennous | 7013474027033871366",
-  "2027-01-02T04:48:58 | zafarullah Khan | 6648247828743798789",
-  "2027-01-02T04:50:29 | عبدناصر عيسى | 7679461256546731030",
-  "2027-01-02T04:52:19 | Respect T.k🏴‍☠️🏴‍☠️ | 7607042956713739284",
-  "2027-01-02T04:53:21 | Davout 🇨🇵 | 7413786071107044384",
-  "2027-01-02T04:54:12 | Biya Biya391 | 6661247872213090309",
-  "2027-01-02T04:54:54 | الحمدلله | 6775028121806160897",
-  "2027-01-02T04:58:00 | Dinocas | 7681695044272964615"
- ],
- "clips_tail": [
-  "2027-01-02T04:37:18 | g21 | greet | join:Osama laden 🕷️",
-  "2027-01-02T04:38:14 | g26 | greet | join:tsarli",
-  "2027-01-02T04:40:09 | g18 | greet | join:HF",
-  "2027-01-02T04:41:59 | g29 | greet | join:علي عباس",
-  "2027-01-02T04:43:15 | g22 | greet | join:Zahir Zaouche",
-  "2027-01-02T04:44:41 | g06 | greet | join:Samir khennous",
-  "2027-01-02T04:48:58 | g09 | greet | join:zafarullah Khan",
-  "2027-01-02T04:50:29 | g14 | greet | join:عبدناصر عيسى",
-  "2027-01-02T04:52:19 | g30 | greet | join:Respect T.k🏴‍☠️🏴‍☠️",
-  "2027-01-02T04:54:54 | g13 | greet | join:الحمدلله"
- ],
- "viewers": "0 total=79 anon=0",
+ "chat_tail": [],
+ "events_tail": [],
+ "joins_tail": [],
+ "clips_tail": [],
+ "viewers": "",
  "likes": 0,
- "events": 122,
- "chat_lines": 5,
- "metrics": {
-  "room": "2138332255488573544",
-  "game": "dinohack",
-  "started": "2027-01-02T04:02:38",
-  "entries": 79,
-  "peak": 3,
-  "comments": 0,
-  "gifts": 0,
-  "likes": 0,
-  "follows": 0,
-  "updated": "2027-01-02T04:58:28Z"
- },
+ "events": 0,
+ "chat_lines": 0,
+ "metrics": {},
  "gift_state": {},
- "best_score": 6042,
+ "best_score": 0,
  "game": "dinohack",
- "viewers_marks": {
-  "minutes": 185,
-  "at_3min": 0,
-  "at_10min": 1,
-  "peak": 13,
-  "last": 0
- },
+ "game_since": 1798867784,
+ "viewers_marks": {},
  "job": {
-  "started": 1798862306,
+  "started": 1798867783,
   "max_s": 19800,
-  "ends_expected": 1798882106
+  "ends_expected": 1798887583
  },
  "rooms": {
-  "rooms": 2,
+  "rooms": 0,
   "newroom_failures": 0,
   "newroom_rate_limited": 0
  },
- "gap": {
-  "room_opened_at": "2027-01-02T04:02:37+00:00",
-  "room_id": "2138332255488573544",
-  "gap_s": 5,
-  "last_runner_exit_at": "2027-01-02T04:02:32+00:00",
-  "last_runner_ran_s": 243
- },
- "audio": {
-  "ts": 1798865915.9637969,
-  "rms_db": -28.1,
-  "peak_db": -20.7,
-  "silent_s": 0.0,
-  "last_loud": 1798865915.9637976,
-  "recoveries": 0,
-  "fatal": 0,
-  "updated": "2027-01-02T04:58:35Z"
- },
+ "gap": {},
+ "audio": {},
  "audio_broadcast": {
-  "lufs": -17.2,
-  "updated": "2027-01-02T04:58:48Z"
+  "skipped": "no room yet"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
