@@ -1,17 +1,15 @@
 {
  "run_id": "53209317602",
- "updated": "2027-01-01T23:58:37Z",
+ "updated": "2027-01-02T00:28:47Z",
  "room": "1561870161492312156",
  "chat_room": "7725969700663855892",
- "joins": 171,
+ "joins": 185,
  "comments": 0,
- "gifts": 2,
- "clips": 58,
+ "gifts": 3,
+ "clips": 65,
  "replies": 0,
  "restarts": 1,
  "supervisor_tail": [
-  "bank cta: 21 clips",
-  "bank greet: 30 clips",
   "bank ask: 8 clips",
   "bank compl: 8 clips",
   "bank joke: 7 clips",
@@ -21,7 +19,9 @@
   "CHAT ROOM 7725969700663855892",
   "CHAT connected 7725969700663855892",
   "heartbeat 200",
-  "heartbeat 200"
+  "heartbeat 200",
+  "heartbeat 200",
+  "CHAT connected 7725969700663855892"
  ],
  "chat_tail": [
   "2027-01-01T22:28:50 | chat room 7725969458535222024 (via the extractor)",
@@ -29,69 +29,72 @@
   "2027-01-01T22:28:56 | status: connected 7725969458535222024",
   "2027-01-01T22:29:57 | chat room 7725969700663855892 (via the extractor)",
   "2027-01-01T22:29:57 | chat room 7725969700663855892 (stream id 1561870161492312156)",
-  "2027-01-01T22:30:01 | status: connected 7725969700663855892"
+  "2027-01-01T22:30:01 | status: connected 7725969700663855892",
+  "2027-01-02T00:12:59 | no events for 300s on 7725969700663855892, reconnecting",
+  "2027-01-02T00:12:59 | reconnect in 30s (connected_before=True)",
+  "2027-01-02T00:13:34 | status: connected 7725969700663855892"
  ],
  "events_tail": [
-  "2027-01-01T23:45:46 | join | user=marco | uid=6640780769910915078 |",
-  "2027-01-01T23:46:18 | join | user=صمت الرجولة🫡 | uid=7669986918063506439 |",
-  "2027-01-01T23:46:35 | join | user=Chinoisdeni | uid=7052433841856070662 |",
-  "2027-01-01T23:46:39 | join | user=هيا هيا | uid=7670721724618736658 |",
-  "2027-01-01T23:46:43 | join | user=Stephane | uid=7212325908584383493 |",
-  "2027-01-01T23:51:54 | join | user=장재규 | uid=7520405846438921234 |",
-  "2027-01-01T23:52:57 | join | user=Accessoire top line oran hamri | uid=7456374043576566806 |",
-  "2027-01-01T23:54:41 | join | user=Angy&Tony 💎🌹 | uid=6777148917831713798 |",
-  "2027-01-01T23:56:45 | join | user=ڪــيــمــو🥇🇹🇷 | uid=6908079924297516037 |",
-  "2027-01-01T23:58:29 | join | user=d.dalma79 | uid=7708548517706351636 |"
+  "2027-01-02T00:13:34 | liveIntro | user=Ahmed | action=",
+  "2027-01-02T00:13:41 | join | user=roberto | uid=7521839085327123464 |",
+  "2027-01-02T00:15:45 | join | user=Rohaya Hamid | uid=7094782681238881282 |",
+  "2027-01-02T00:19:19 | join | user=. | uid=7406767344893592608 |",
+  "2027-01-02T00:20:06 | join | user=snukeluke | uid=7682766381783942166 |",
+  "2027-01-02T00:20:07 | join | user=user1651854874333 | uid=7501408807516931104 |",
+  "2027-01-02T00:20:48 | join | user=ﾑ𝐙i𝐙🫰🏼 | uid=7499430679177790486 |",
+  "2027-01-02T00:21:27 | join | user=ﾑ𝐙i𝐙🫰🏼 | uid=7499430679177790486 |",
+  "2027-01-02T00:25:10 | join | user=HendMar Teleguario | uid=6967073126748587013 |",
+  "2027-01-02T00:28:10 | join | user=장미 | uid=7486470765413942280 |"
  ],
  "joins_tail": [
-  "2027-01-01T23:45:46 | marco | 6640780769910915078",
-  "2027-01-01T23:46:18 | صمت الرجولة🫡 | 7669986918063506439",
-  "2027-01-01T23:46:35 | Chinoisdeni | 7052433841856070662",
-  "2027-01-01T23:46:39 | هيا هيا | 7670721724618736658",
-  "2027-01-01T23:46:43 | Stephane | 7212325908584383493",
-  "2027-01-01T23:51:54 | 장재규 | 7520405846438921234",
-  "2027-01-01T23:52:57 | Accessoire top line oran hamri | 7456374043576566806",
-  "2027-01-01T23:54:41 | Angy&Tony 💎🌹 | 6777148917831713798",
-  "2027-01-01T23:56:45 | ڪــيــمــو🥇🇹🇷 | 6908079924297516037",
-  "2027-01-01T23:58:29 | d.dalma79 | 7708548517706351636"
+  "2027-01-02T00:07:56 | mohamed | 7331008757961147398",
+  "2027-01-02T00:13:41 | roberto | 7521839085327123464",
+  "2027-01-02T00:15:45 | Rohaya Hamid | 7094782681238881282",
+  "2027-01-02T00:19:19 | . | 7406767344893592608",
+  "2027-01-02T00:20:06 | snukeluke | 7682766381783942166",
+  "2027-01-02T00:20:07 | user1651854874333 | 7501408807516931104",
+  "2027-01-02T00:20:48 | ﾑ𝐙i𝐙🫰🏼 | 7499430679177790486",
+  "2027-01-02T00:21:27 | ﾑ𝐙i𝐙🫰🏼 | 7499430679177790486",
+  "2027-01-02T00:25:10 | HendMar Teleguario | 6967073126748587013",
+  "2027-01-02T00:28:10 | 장미 | 7486470765413942280"
  ],
  "clips_tail": [
-  "2027-01-01T23:33:46 | g17 | greet | join:Hằng Huơng",
-  "2027-01-01T23:36:52 | g24 | greet | join:TiTo",
-  "2027-01-01T23:39:48 | g27 | greet | join:Jose Manuel",
-  "2027-01-01T23:41:05 | g26 | greet | join:HaVanDinh",
-  "2027-01-01T23:43:56 | g11 | greet | join:jamaly",
-  "2027-01-01T23:46:35 | g08 | greet | join:Chinoisdeni",
-  "2027-01-01T23:51:54 | g05 | greet | join:장재규",
   "2027-01-01T23:52:57 | g21 | greet | join:Accessoire top line oran hamri",
   "2027-01-01T23:54:41 | g29 | greet | join:Angy&Tony 💎🌹",
-  "2027-01-01T23:56:45 | g14 | greet | join:ڪــيــمــو🥇🇹🇷"
+  "2027-01-01T23:56:45 | g14 | greet | join:ڪــيــمــو🥇🇹🇷",
+  "2027-01-02T00:07:50 | g13 | greet | join:🖤",
+  "2027-01-02T00:13:41 | g18 | greet | join:roberto",
+  "2027-01-02T00:15:45 | g01 | greet | join:Rohaya Hamid",
+  "2027-01-02T00:19:19 | g27 | greet | join:.",
+  "2027-01-02T00:20:06 | g22 | greet | join:snukeluke",
+  "2027-01-02T00:25:10 | g15 | greet | join:HendMar Teleguario",
+  "2027-01-02T00:28:10 | g28 | greet | join:장미"
  ],
- "viewers": "1 total=171 anon=0",
+ "viewers": "0 total=185 anon=0",
  "likes": 0,
- "events": 173,
- "chat_lines": 6,
+ "events": 188,
+ "chat_lines": 9,
  "metrics": {
   "room": "1561870161492312156",
   "game": "dinohack",
   "started": "2027-01-01T22:29:26",
-  "entries": 171,
+  "entries": 185,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
   "likes": 0,
   "follows": 0,
-  "updated": "2027-01-01T23:58:33Z"
+  "updated": "2027-01-02T00:28:35Z"
  },
  "gift_state": {},
  "best_score": 5130,
  "game": "dinohack",
  "viewers_marks": {
-  "minutes": 270,
+  "minutes": 303,
   "at_3min": 1,
   "at_10min": 1,
   "peak": 4,
-  "last": 1
+  "last": 0
  },
  "job": {
   "started": 1798842496,
@@ -99,18 +102,18 @@
   "ends_expected": 1798862296
  },
  "audio": {
-  "ts": 1798847916.8424551,
-  "rms_db": -30.7,
-  "peak_db": -22.5,
+  "ts": 1798849724.8723679,
+  "rms_db": -28.1,
+  "peak_db": -21.5,
   "silent_s": 0.0,
-  "last_loud": 1798847916.8424559,
+  "last_loud": 1798849724.8723686,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-01T23:58:36Z"
+  "updated": "2027-01-02T00:28:44Z"
  },
  "audio_broadcast": {
-  "lufs": -18.2,
-  "updated": "2027-01-01T23:58:46Z"
+  "lufs": -17.7,
+  "updated": "2027-01-02T00:28:56Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
