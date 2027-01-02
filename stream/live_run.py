@@ -78,6 +78,15 @@ CATS = {
     "joke": ["jo%02d" % i for i in range(1, 8)],
     "who": ["wh%02d" % i for i in range(1, 7)],
     "generic": ["ge%02d" % i for i in range(1, 7)],
+    # ---- the game's own lines: only a real game event plays them ----
+    "gp": ["gp%02d" % i for i in range(1, 4)],      # a gift lit the cannon
+    "gs": ["gs%02d" % i for i in range(1, 4)],      # a gift put a shield up
+    "gn": ["gn%02d" % i for i in range(1, 4)],      # a gift fired the nova
+    "lv": ["lv%02d" % i for i in range(1, 4)],      # a new wave
+    "dv": ["dv%02d" % i for i in range(1, 4)],      # the ship was lost
+    "rc": ["rc%02d" % i for i in range(1, 4)],      # a new record
+    "en": ["en%02d" % i for i in range(1, 4)],      # someone came in
+    "su": ["su%02d" % i for i in range(1, 4)],      # the ship evolved
 }
 
 # stories are the backbone; every story is separated by a question or a hook so two
