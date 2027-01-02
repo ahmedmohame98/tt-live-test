@@ -703,8 +703,9 @@ def main():
         from games import tetris as _tetris
         from games import dino as _dino
         from games import dinohack as _dinohack
+        from games import falcon as _falcon
         GAMES = {"tetris": _tetris.Tetris, "dino": _dino.Dino,
-                 "dinohack": _dinohack.DinoHack}
+                 "dinohack": _dinohack.DinoHack, "falcon": _falcon.Falcon}
         cls = GAMES.get(a.game)
         if cls is None:
             print("unknown game %r, falling back to stories" % a.game, flush=True)
