@@ -1,16 +1,15 @@
 {
  "run_id": "53209317602",
- "updated": "2027-01-02T01:29:07Z",
+ "updated": "2027-01-02T01:59:18Z",
  "room": "1561870161492312156",
  "chat_room": "7725969700663855892",
- "joins": 204,
+ "joins": 215,
  "comments": 0,
  "gifts": 3,
- "clips": 77,
+ "clips": 85,
  "replies": 0,
  "restarts": 1,
  "supervisor_tail": [
-  "bank joke: 7 clips",
   "bank who: 6 clips",
   "bank generic: 6 clips",
   "RUNNING",
@@ -20,6 +19,7 @@
   "heartbeat 200",
   "heartbeat 200",
   "CHAT connected 7725969700663855892",
+  "heartbeat 200",
   "heartbeat 200",
   "heartbeat 200"
  ],
@@ -35,62 +35,62 @@
   "2027-01-02T00:13:34 | status: connected 7725969700663855892"
  ],
  "events_tail": [
-  "2027-01-02T00:44:53 | join | user=lina | uid=7616501871658910741 |",
-  "2027-01-02T00:45:10 | join | user=jferreyros28 | uid=6997012936910029829 |",
-  "2027-01-02T00:45:34 | join | user=Tchanate Donner 01 | uid=7702961100937397270 |",
-  "2027-01-02T00:48:17 | join | user=foot dz | uid=6984996957300327429 |",
-  "2027-01-02T01:12:22 | like | user=صاحبنا | uid= |",
-  "2027-01-02T01:13:58 | join | user=Hossame Hossame | uid=7656615047104037904 |",
-  "2027-01-02T01:15:53 | join | user=donizeteleal65 | uid=7358872693083407366 |",
-  "2027-01-02T01:20:04 | join | user=Ericka Umaña | uid=7550853936920593413 |",
-  "2027-01-02T01:23:53 | join | user=👑 الدشاش 👑 | uid=7718092292611834881 |",
-  "2027-01-02T01:25:26 | join | user=alwin | uid=7487835046277186577 |"
+  "2027-01-02T01:32:27 | join | user=محمد البصري | uid=7061946602211214341 |",
+  "2027-01-02T01:36:43 | join | user=Geraldo C. Silva | uid=7297092474836108293 |",
+  "2027-01-02T01:42:39 | join | user=Putra ERWIN | uid=7499474436241310728 |",
+  "2027-01-02T01:45:01 | join | user=Gennaro1951 | uid=7084762262431597574 |",
+  "2027-01-02T01:46:06 | join | user=alwin | uid=7487835046277186577 |",
+  "2027-01-02T01:46:47 | join | user=nuno sampaio | uid=7432115589189469216 |",
+  "2027-01-02T01:53:56 | join | user=paulo | uid=7362691005794518022 |",
+  "2027-01-02T01:54:50 | join | user=Eleazar martinez | uid=7549212696522146824 |",
+  "2027-01-02T01:56:56 | join | user=chuvioylos | uid=7571241783235019788 |",
+  "2027-01-02T01:57:05 | join | user=chuvioylos | uid=7571241783235019788 |"
  ],
  "joins_tail": [
-  "2027-01-02T00:43:01 | Ortiz | 6883240651510957062",
-  "2027-01-02T00:44:53 | lina | 7616501871658910741",
-  "2027-01-02T00:45:10 | jferreyros28 | 6997012936910029829",
-  "2027-01-02T00:45:34 | Tchanate Donner 01 | 7702961100937397270",
-  "2027-01-02T00:48:17 | foot dz | 6984996957300327429",
-  "2027-01-02T01:13:58 | Hossame Hossame | 7656615047104037904",
-  "2027-01-02T01:15:53 | donizeteleal65 | 7358872693083407366",
-  "2027-01-02T01:20:04 | Ericka Umaña | 7550853936920593413",
-  "2027-01-02T01:23:53 | 👑 الدشاش 👑 | 7718092292611834881",
-  "2027-01-02T01:25:26 | alwin | 7487835046277186577"
+  "2027-01-02T01:32:27 | محمد البصري | 7061946602211214341",
+  "2027-01-02T01:36:43 | Geraldo C. Silva | 7297092474836108293",
+  "2027-01-02T01:42:39 | Putra ERWIN | 7499474436241310728",
+  "2027-01-02T01:45:01 | Gennaro1951 | 7084762262431597574",
+  "2027-01-02T01:46:06 | alwin | 7487835046277186577",
+  "2027-01-02T01:46:47 | nuno sampaio | 7432115589189469216",
+  "2027-01-02T01:53:56 | paulo | 7362691005794518022",
+  "2027-01-02T01:54:50 | Eleazar martinez | 7549212696522146824",
+  "2027-01-02T01:56:56 | chuvioylos | 7571241783235019788",
+  "2027-01-02T01:57:05 | chuvioylos | 7571241783235019788"
  ],
  "clips_tail": [
-  "2027-01-02T00:37:50 | g23 | greet | join:ستار الكره",
-  "2027-01-02T00:41:32 | g25 | greet | join:たらぼ",
-  "2027-01-02T00:43:01 | g11 | greet | join:Ortiz",
-  "2027-01-02T00:44:53 | g19 | greet | join:lina",
-  "2027-01-02T00:48:17 | g26 | greet | join:foot dz",
-  "2027-01-02T01:13:58 | g04 | greet | join:Hossame Hossame",
-  "2027-01-02T01:15:53 | g08 | greet | join:donizeteleal65",
-  "2027-01-02T01:20:04 | g12 | greet | join:Ericka Umaña",
   "2027-01-02T01:23:53 | g10 | greet | join:👑 الدشاش 👑",
-  "2027-01-02T01:25:26 | g13 | greet | join:alwin"
+  "2027-01-02T01:25:26 | g13 | greet | join:alwin",
+  "2027-01-02T01:30:45 | g06 | greet | join:Carlos Javier Pastrano Hernand",
+  "2027-01-02T01:32:27 | g28 | greet | join:محمد البصري",
+  "2027-01-02T01:36:43 | g23 | greet | join:Geraldo C. Silva",
+  "2027-01-02T01:42:39 | g25 | greet | join:Putra ERWIN",
+  "2027-01-02T01:46:06 | g02 | greet | join:alwin",
+  "2027-01-02T01:53:56 | g22 | greet | join:paulo",
+  "2027-01-02T01:54:50 | g04 | greet | join:Eleazar martinez",
+  "2027-01-02T01:56:56 | g15 | greet | join:chuvioylos"
  ],
- "viewers": "0 total=204 anon=0",
+ "viewers": "0 total=215 anon=0",
  "likes": 1,
- "events": 208,
+ "events": 219,
  "chat_lines": 9,
  "metrics": {
   "room": "1561870161492312156",
   "game": "dinohack",
   "started": "2027-01-01T22:29:26",
-  "entries": 204,
+  "entries": 215,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
   "likes": 1,
   "follows": 0,
-  "updated": "2027-01-02T01:28:54Z"
+  "updated": "2027-01-02T01:59:11Z"
  },
  "gift_state": {},
  "best_score": 5130,
  "game": "dinohack",
  "viewers_marks": {
-  "minutes": 376,
+  "minutes": 413,
   "at_3min": 1,
   "at_10min": 1,
   "peak": 4,
@@ -102,18 +102,18 @@
   "ends_expected": 1798862296
  },
  "audio": {
-  "ts": 1798853346.1066442,
-  "rms_db": -30.4,
-  "peak_db": -22.5,
+  "ts": 1798855154.4011362,
+  "rms_db": -29.7,
+  "peak_db": -21.6,
   "silent_s": 0.0,
-  "last_loud": 1798853346.1066453,
+  "last_loud": 1798855154.401137,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T01:29:06Z"
+  "updated": "2027-01-02T01:59:14Z"
  },
  "audio_broadcast": {
-  "lufs": -17.9,
-  "updated": "2027-01-02T01:29:17Z"
+  "lufs": -16.7,
+  "updated": "2027-01-02T01:59:26Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
