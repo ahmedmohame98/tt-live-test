@@ -208,6 +208,8 @@ class Starfighter:
         self.dodge_dir = 0
         self.dodge_t = 0.0
         self.fire_cd = 0.0
+        self._said_record = False
+        self._ship_lv = 1
         self._new_wave(first=True)
 
     def _new_wave(self, first=False):
@@ -289,20 +291,21 @@ class Starfighter:
             self._nova()
         else:
             return False
-        self.events.append("hack")
+        self.events.append({1: "gp", 2: "gs", 3: "gn"}.get(n, "gp"))
         return True
 
     def gift_drop(self):
         self.rapid_t = max(self.rapid_t, 8.0)
-        self.events.append("tick")
+        self.events.append("gp")
 
     def gift_clear(self):
         self.shield = 1
         self._nova()
-        self.events.append("lvl")
+        self.events.append("gs")
 
     def chaos(self, seconds=30.0):
         self.rapid_t = max(self.rapid_t, min(10.0, seconds * 0.3))
+        self.events.append("gn")
 
     def _nova(self):
         self.flash = 0.5
@@ -318,6 +321,9 @@ class Starfighter:
 
     def _update_best(self):
         if self.score > self.best:
+            if not getattr(self, "_said_record", False):
+                self._said_record = True
+                self.events.append("rc")
             self.best = self.score
             if int(self.score) % 200 < 30:
                 self._save_best()
@@ -512,6 +518,10 @@ class Starfighter:
             ev.append("over")
             return ev
 
+        lv_now = self.ship_level()
+        if lv_now > getattr(self, "_ship_lv", 1):
+            self._ship_lv = lv_now
+            ev.append("su")
         self._update_best()
         return ev
 
