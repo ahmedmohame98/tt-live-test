@@ -99,7 +99,9 @@ QUIET_AFTER = 120.0      # no real event for two minutes: stay silent
 # the game's own voice: one line a minute at most, only while someone is really there,
 # and never two lines back to back (the gap is what guarantees that).
 GAME_CLIP_GAP = 60.0
+GAME_CLIP_HOLD = 60.0    # a paid gift waits its turn rather than being lost to a routine line
 GAME_CLIP = {"lvl": "lv", "over": "dv", "rc": "rc", "gp": "gp", "gs": "gs", "gn": "gn", "su": "su"}
+GAME_GIFTS = ("gp", "gs", "gn")
 # every 4th story slot plays the older stories, so the new 12 never loop back to back
 STORY_OLD_EVERY = 4
 REPLY_FALLBACK = ("reply", "generic", "compl", "filler")
@@ -937,6 +939,7 @@ def main():
     last_cta = 0.0
     last_greet = -999.0
     last_game_clip = -999.0
+    pending_gift = None
     last_was_story = False
     cyc_i = 0
     story_slot = [0]
@@ -1269,10 +1272,20 @@ def main():
                 for ev in game.update(1.0 / FPS):
                     sfxmix.push(sfx.get(ev))
                     cat = GAME_CLIP.get(ev)
-                    if (cat and now - last_game_clip >= GAME_CLIP_GAP
-                            and ((sc.real_viewers or 0) >= 1 or sc.has_chat(now))):
+                    if cat and ((sc.real_viewers or 0) >= 1 or sc.has_chat(now)):
+                        if now - last_game_clip < GAME_CLIP_GAP:
+                            if ev in GAME_GIFTS:
+                                pending_gift = (cat, ev, now)   # it keeps its place in the queue
+                            continue
                         if play_clip(mixer, bank, cat, now, "game:%s" % ev, stats):
                             last_game_clip = now
+                if (pending_gift is not None and now - last_game_clip >= GAME_CLIP_GAP
+                        and now - pending_gift[2] <= GAME_CLIP_HOLD):
+                    if play_clip(mixer, bank, pending_gift[0], now, "game:%s" % pending_gift[1], stats):
+                        last_game_clip = now
+                        pending_gift = None
+                elif pending_gift is not None and now - pending_gift[2] > GAME_CLIP_HOLD:
+                    pending_gift = None
                 want = sc.has_chat(now)
                 gh = H - GIFTBAR - (CHAT_BAND if want else 0)
                 if want != band_on or gh != gh_now:
