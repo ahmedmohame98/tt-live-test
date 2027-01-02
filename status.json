@@ -1,45 +1,123 @@
 {
  "run_id": "53255866259",
- "updated": "2027-01-02T05:46:16Z",
- "room": "",
- "chat_room": "",
- "joins": 0,
+ "updated": "2027-01-02T06:16:17Z",
+ "room": "1561871920621158492",
+ "chat_room": "7726082295560063765",
+ "joins": 71,
  "comments": 0,
- "gifts": 0,
- "clips": 0,
+ "gifts": 1,
+ "clips": 21,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "2027-01-02T05:46:16+00:00 JOB START max=19800s host=runnervmdxvd2"
+  "bank question: 60 clips",
+  "bank neutral: 43 clips",
+  "bank cta: 21 clips",
+  "bank greet: 30 clips",
+  "bank ask: 8 clips",
+  "bank compl: 8 clips",
+  "bank joke: 7 clips",
+  "bank who: 6 clips",
+  "bank generic: 6 clips",
+  "RUNNING",
+  "CHAT ROOM 7726082295560063765",
+  "CHAT connected 7726082295560063765"
  ],
- "chat_tail": [],
- "events_tail": [],
- "joins_tail": [],
- "clips_tail": [],
- "viewers": "",
+ "chat_tail": [
+  "2027-01-02T05:46:59 | chat room 7726082295560063765 (stream id 1561871920621158492)",
+  "2027-01-02T05:47:02 | status: connected 7726082295560063765"
+ ],
+ "events_tail": [
+  "2027-01-02T06:13:55 | join | user=Iliass Ben | uid=6778260216606835717 |",
+  "2027-01-02T06:14:07 | join | user=kiker | uid=7454165350814876705 |",
+  "2027-01-02T06:14:19 | join | user=Younes | uid=6927609529178850310 |",
+  "2027-01-02T06:14:27 | join | user=Aline Gilbert | uid=7358174051212313633 |",
+  "2027-01-02T06:14:48 | join | user=El. KASSMI www | uid=7155074498089698310 |",
+  "2027-01-02T06:14:49 | join | user=187sorcier187 | uid=7167789639414973445 |",
+  "2027-01-02T06:15:02 | join | user=ป้า เงิน | uid=7609147895132226567 |",
+  "2027-01-02T06:15:02 | join | user=Billal Mallaoui | uid=6636734123111268358 |",
+  "2027-01-02T06:15:05 | join | user=Marian Horvat | uid=7501263250718426144 |",
+  "2027-01-02T06:16:15 | join | user=배광식 | uid=7441860403266847800 |"
+ ],
+ "joins_tail": [
+  "2027-01-02T06:13:55 | Iliass Ben | 6778260216606835717",
+  "2027-01-02T06:14:07 | kiker | 7454165350814876705",
+  "2027-01-02T06:14:19 | Younes | 6927609529178850310",
+  "2027-01-02T06:14:27 | Aline Gilbert | 7358174051212313633",
+  "2027-01-02T06:14:48 | El. KASSMI www | 7155074498089698310",
+  "2027-01-02T06:14:49 | 187sorcier187 | 7167789639414973445",
+  "2027-01-02T06:15:02 | ป้า เงิน | 7609147895132226567",
+  "2027-01-02T06:15:02 | Billal Mallaoui | 6636734123111268358",
+  "2027-01-02T06:15:05 | Marian Horvat | 7501263250718426144",
+  "2027-01-02T06:16:15 | 배광식 | 7441860403266847800"
+ ],
+ "clips_tail": [
+  "2027-01-02T06:02:37 | g19 | greet | join:user8321205008687",
+  "2027-01-02T06:03:24 | g21 | greet | join:Dinocas",
+  "2027-01-02T06:04:38 | g03 | greet | join:ابــو مـــلاك",
+  "2027-01-02T06:05:55 | g02 | greet | join:Diaa Bader",
+  "2027-01-02T06:09:02 | g11 | greet | join:Angel 👑",
+  "2027-01-02T06:09:50 | g01 | greet | join:Zakari Zakari",
+  "2027-01-02T06:13:27 | g20 | greet | join:Boudjemaa Hamdi",
+  "2027-01-02T06:14:19 | g12 | greet | join:Younes",
+  "2027-01-02T06:15:05 | g26 | greet | join:Marian Horvat",
+  "2027-01-02T06:16:15 | g17 | greet | join:배광식"
+ ],
+ "viewers": "1 total=74 anon=0",
  "likes": 0,
- "events": 0,
- "chat_lines": 0,
- "metrics": {},
+ "events": 72,
+ "chat_lines": 2,
+ "metrics": {
+  "room": "1561871920621158492",
+  "game": "dinohack",
+  "started": "2027-01-02T05:46:19",
+  "entries": 73,
+  "peak": 3,
+  "comments": 0,
+  "gifts": 0,
+  "likes": 0,
+  "follows": 0,
+  "updated": "2027-01-02T06:16:06Z"
+ },
  "gift_state": {},
- "best_score": 0,
+ "best_score": 4218,
  "game": "dinohack",
  "game_since": 1798868776,
- "viewers_marks": {},
+ "viewers_marks": {
+  "minutes": 107,
+  "at_3min": 1,
+  "at_10min": 0,
+  "peak": 3,
+  "last": 1
+ },
  "job": {
   "started": 1798868776,
   "max_s": 19800,
   "ends_expected": 1798888576
  },
  "rooms": {
-  "rooms": 0,
+  "rooms": 1,
   "newroom_failures": 0,
   "newroom_rate_limited": 0
  },
- "gap": {},
- "audio": {},
+ "gap": {
+  "room_opened_at": "2027-01-02T05:46:18+00:00",
+  "room_id": "1561871920621158492",
+  "gap_s": 2
+ },
+ "audio": {
+  "ts": 1798870577.1702976,
+  "rms_db": -29.4,
+  "peak_db": -14.9,
+  "silent_s": 0.0,
+  "last_loud": 1798870577.170298,
+  "recoveries": 0,
+  "fatal": 0,
+  "updated": "2027-01-02T06:16:17Z"
+ },
  "audio_broadcast": {
-  "skipped": "no room yet"
+  "lufs": -17.9,
+  "updated": "2027-01-02T06:16:26Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
