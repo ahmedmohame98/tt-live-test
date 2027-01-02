@@ -1,16 +1,15 @@
 {
  "run_id": "53255866259",
- "updated": "2027-01-02T08:47:05Z",
+ "updated": "2027-01-02T09:17:15Z",
  "room": "1561871920621158492",
  "chat_room": "7726082295560063765",
- "joins": 268,
+ "joins": 291,
  "comments": 0,
  "gifts": 2,
- "clips": 107,
+ "clips": 122,
  "replies": 0,
  "restarts": 0,
  "supervisor_tail": [
-  "bank joke: 7 clips",
   "bank who: 6 clips",
   "bank generic: 6 clips",
   "RUNNING",
@@ -21,6 +20,7 @@
   "heartbeat 200",
   "heartbeat 200",
   "CHAT connected 7726082295560063765",
+  "heartbeat 200",
   "heartbeat 200"
  ],
  "chat_tail": [
@@ -31,63 +31,63 @@
   "2027-01-02T08:11:07 | status: connected 7726082295560063765"
  ],
  "events_tail": [
-  "2027-01-02T08:30:09 | join | user=Luciano | uid=7585627550689788950 |",
-  "2027-01-02T08:33:04 | join | user=سعد سعد | uid=7613039035355022356 |",
-  "2027-01-02T08:35:57 | join | user=Markos Kanellis | uid=7601608787992396822 |",
-  "2027-01-02T08:37:34 | join | user=ابو عمر | uid=7519521023764513808 |",
-  "2027-01-02T08:37:34 | join | user=Ramata Kido | uid=7667270263256499217 |",
-  "2027-01-02T08:40:41 | join | user=OPS2065 | uid=6865730519725884421 |",
-  "2027-01-02T08:41:53 | join | user=Utente_sconosciuto💋💘🏴 | uid=6723528234095625222 |",
-  "2027-01-02T08:42:05 | join | user=user76611354737972 | uid=7421080169048441889 |",
-  "2027-01-02T08:46:03 | join | user=Mohanad Khresha | uid=7209478631311131653 |",
-  "2027-01-02T08:46:31 | join | user=salvatore76 | uid=7038304273964254214 |"
+  "2027-01-02T09:03:41 | join | user=Maria Socorro | uid=7288392967689585670 |",
+  "2027-01-02T09:05:37 | join | user=user1613414920006 | uid=7184121659426554886 |",
+  "2027-01-02T09:07:17 | join | user=Ahmed Mohammed | uid=6875009058542257158 |",
+  "2027-01-02T09:08:37 | join | user=ALDY | uid=7556184445193307157 |",
+  "2027-01-02T09:10:30 | join | user=rayane peter | uid=6982696747597579269 |",
+  "2027-01-02T09:10:54 | join | user=Amidou Soumana | uid=7491421619870417938 |",
+  "2027-01-02T09:12:06 | join | user=ALDY | uid=7556184445193307157 |",
+  "2027-01-02T09:14:59 | join | user=@@꧁༺ คนปีขาล ༻꧂: | uid=7440976068364518401 |",
+  "2027-01-02T09:15:14 | join | user=dyono789 | uid=7636347478426043400 |",
+  "2027-01-02T09:15:44 | join | user=Francesco Di Vona | uid=6545831838986802191 |"
  ],
  "joins_tail": [
-  "2027-01-02T08:30:09 | Luciano | 7585627550689788950",
-  "2027-01-02T08:33:04 | سعد سعد | 7613039035355022356",
-  "2027-01-02T08:35:57 | Markos Kanellis | 7601608787992396822",
-  "2027-01-02T08:37:34 | ابو عمر | 7519521023764513808",
-  "2027-01-02T08:37:34 | Ramata Kido | 7667270263256499217",
-  "2027-01-02T08:40:41 | OPS2065 | 6865730519725884421",
-  "2027-01-02T08:41:53 | Utente_sconosciuto💋💘🏴 | 6723528234095625222",
-  "2027-01-02T08:42:05 | user76611354737972 | 7421080169048441889",
-  "2027-01-02T08:46:03 | Mohanad Khresha | 7209478631311131653",
-  "2027-01-02T08:46:31 | salvatore76 | 7038304273964254214"
+  "2027-01-02T09:03:41 | Maria Socorro | 7288392967689585670",
+  "2027-01-02T09:05:37 | user1613414920006 | 7184121659426554886",
+  "2027-01-02T09:07:17 | Ahmed Mohammed | 6875009058542257158",
+  "2027-01-02T09:08:37 | ALDY | 7556184445193307157",
+  "2027-01-02T09:10:30 | rayane peter | 6982696747597579269",
+  "2027-01-02T09:10:54 | Amidou Soumana | 7491421619870417938",
+  "2027-01-02T09:12:06 | ALDY | 7556184445193307157",
+  "2027-01-02T09:14:59 | @@꧁༺ คนปีขาล ༻꧂: | 7440976068364518401",
+  "2027-01-02T09:15:14 | dyono789 | 7636347478426043400",
+  "2027-01-02T09:15:44 | Francesco Di Vona | 6545831838986802191"
  ],
  "clips_tail": [
-  "2027-01-02T08:25:57 | g07 | greet | join:Taha Brahim",
-  "2027-01-02T08:28:18 | g16 | greet | join:cabdiwali haaji cabdulahi",
-  "2027-01-02T08:29:22 | g12 | greet | join:달마ㅇ",
-  "2027-01-02T08:30:09 | co02 | compl | like",
-  "2027-01-02T08:33:04 | g18 | greet | join:سعد سعد",
-  "2027-01-02T08:35:57 | g30 | greet | join:Markos Kanellis",
-  "2027-01-02T08:37:34 | g23 | greet | join:ابو عمر",
-  "2027-01-02T08:40:41 | g29 | greet | join:OPS2065",
-  "2027-01-02T08:41:53 | g19 | greet | join:Utente_sconosciuto💋💘🏴",
-  "2027-01-02T08:46:03 | g14 | greet | join:Mohanad Khresha"
+  "2027-01-02T08:57:52 | g25 | greet | join:k.s Italy 🇮🇹",
+  "2027-01-02T08:59:46 | g02 | greet | join:Natalia Pechova",
+  "2027-01-02T09:01:38 | g20 | greet | join:Iskander Hamdi",
+  "2027-01-02T09:03:41 | g18 | greet | join:Maria Socorro",
+  "2027-01-02T09:05:37 | g28 | greet | join:user1613414920006",
+  "2027-01-02T09:07:17 | g23 | greet | join:Ahmed Mohammed",
+  "2027-01-02T09:08:37 | g14 | greet | join:ALDY",
+  "2027-01-02T09:10:30 | g21 | greet | join:rayane peter",
+  "2027-01-02T09:14:59 | g01 | greet | join:@@꧁༺ คนปีขาล ༻꧂:",
+  "2027-01-02T09:15:44 | g10 | greet | join:Francesco Di Vona"
  ],
- "viewers": "1 total=286 anon=0",
+ "viewers": "1 total=312 anon=0",
  "likes": 3,
- "events": 273,
+ "events": 296,
  "chat_lines": 5,
  "metrics": {
   "room": "1561871920621158492",
   "game": "dinohack",
   "started": "2027-01-02T05:46:19",
-  "entries": 286,
+  "entries": 312,
   "peak": 4,
   "comments": 0,
   "gifts": 0,
   "likes": 3,
   "follows": 0,
-  "updated": "2027-01-02T08:47:02Z"
+  "updated": "2027-01-02T09:17:04Z"
  },
  "gift_state": {},
  "best_score": 4218,
  "game": "dinohack",
  "game_since": 1798868776,
  "viewers_marks": {
-  "minutes": 464,
+  "minutes": 526,
   "at_3min": 1,
   "at_10min": 0,
   "peak": 4,
@@ -109,18 +109,18 @@
   "gap_s": 2
  },
  "audio": {
-  "ts": 1798879624.3949194,
-  "rms_db": -28.9,
-  "peak_db": -21.9,
+  "ts": 1798881435.793237,
+  "rms_db": -28.7,
+  "peak_db": -21.2,
   "silent_s": 0.0,
-  "last_loud": 1798879624.3949199,
+  "last_loud": 1798881435.7932374,
   "recoveries": 0,
   "fatal": 0,
-  "updated": "2027-01-02T08:47:04Z"
+  "updated": "2027-01-02T09:17:15Z"
  },
  "audio_broadcast": {
-  "lufs": -18.3,
-  "updated": "2027-01-02T08:47:14Z"
+  "lufs": -17.3,
+  "updated": "2027-01-02T09:17:23Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
