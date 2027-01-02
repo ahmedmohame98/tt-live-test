@@ -1,44 +1,127 @@
 {
  "run_id": "53243668446",
- "updated": "2027-01-02T03:58:26Z",
- "room": "",
- "chat_room": "",
- "joins": 0,
+ "updated": "2027-01-02T04:28:28Z",
+ "room": "2138332255488573544",
+ "chat_room": "7726055587553348370",
+ "joins": 89,
  "comments": 0,
- "gifts": 0,
- "clips": 0,
+ "gifts": 2,
+ "clips": 14,
  "replies": 0,
- "restarts": 0,
+ "restarts": 1,
  "supervisor_tail": [
-  "2027-01-02T03:58:26+00:00 JOB START max=19800s host=runnervmdxvd2"
+  "bank question: 60 clips",
+  "bank neutral: 43 clips",
+  "bank cta: 21 clips",
+  "bank greet: 30 clips",
+  "bank ask: 8 clips",
+  "bank compl: 8 clips",
+  "bank joke: 7 clips",
+  "bank who: 6 clips",
+  "bank generic: 6 clips",
+  "RUNNING",
+  "CHAT ROOM 7726055587553348370",
+  "CHAT connected 7726055587553348370"
  ],
- "chat_tail": [],
- "events_tail": [],
- "joins_tail": [],
- "clips_tail": [],
- "viewers": "",
+ "chat_tail": [
+  "2027-01-02T03:58:52 | chat room 7726054437122673428 (stream id 1561871486545035368)",
+  "2027-01-02T03:58:55 | status: connected 7726054437122673428",
+  "2027-01-02T04:03:11 | chat room 7726055587553348370 (via the extractor)",
+  "2027-01-02T04:03:11 | chat room 7726055587553348370 (stream id 2138332255488573544)",
+  "2027-01-02T04:03:16 | status: connected 7726055587553348370"
+ ],
+ "events_tail": [
+  "2027-01-02T04:10:53 | join | user=Antonio passione Piante | uid=7348799437263504416 |",
+  "2027-01-02T04:11:06 | join | user=Mohsen Kw | uid=7588661713311482902 |",
+  "2027-01-02T04:11:32 | join | user=hilmerx | uid=6938351298551153669 |",
+  "2027-01-02T04:12:01 | join | user=Las reglas ocultas del amor. | uid=6948764888731190277 |",
+  "2027-01-02T04:12:19 | join | user=...... 🇵🇭 | uid=7111325048342381594 |",
+  "2027-01-02T04:15:12 | join | user=يحي اسحاق شطة | uid=7613691742910596118 |",
+  "2027-01-02T04:20:45 | join | user=بريمة 🏆🇸🇩🎖 | uid=7477694543564620806 |",
+  "2027-01-02T04:22:23 | join | user=Florin Gavrilă128 | uid=7059700542214046725 |",
+  "2027-01-02T04:23:05 | join | user=G Murshad G | uid=7600295136463995926 |",
+  "2027-01-02T04:26:45 | join | user=التخصصيه ابوبكر نادرifdugpi | uid=7470494865894245392 |"
+ ],
+ "joins_tail": [
+  "2027-01-02T04:10:53 | Antonio passione Piante | 7348799437263504416",
+  "2027-01-02T04:11:06 | Mohsen Kw | 7588661713311482902",
+  "2027-01-02T04:11:32 | hilmerx | 6938351298551153669",
+  "2027-01-02T04:12:01 | Las reglas ocultas del amor. | 6948764888731190277",
+  "2027-01-02T04:12:19 | ...... 🇵🇭 | 7111325048342381594",
+  "2027-01-02T04:15:12 | يحي اسحاق شطة | 7613691742910596118",
+  "2027-01-02T04:20:45 | بريمة 🏆🇸🇩🎖 | 7477694543564620806",
+  "2027-01-02T04:22:23 | Florin Gavrilă128 | 7059700542214046725",
+  "2027-01-02T04:23:05 | G Murshad G | 7600295136463995926",
+  "2027-01-02T04:26:45 | التخصصيه ابوبكر نادرifdugpi | 7470494865894245392"
+ ],
+ "clips_tail": [
+  "2027-01-02T04:04:46 | g25 | greet | join:Paolo Simonetti",
+  "2027-01-02T04:05:32 | g21 | greet | join:STEVEN MICHAEL",
+  "2027-01-02T04:06:25 | g13 | greet | join:Harjinder Mahala",
+  "2027-01-02T04:07:20 | g12 | greet | join:Twinkle✨✨",
+  "2027-01-02T04:08:16 | g14 | greet | join:Lupsa Viorel540",
+  "2027-01-02T04:09:51 | g03 | greet | join:HAMZA HYSA",
+  "2027-01-02T04:10:48 | g02 | greet | join:V.P",
+  "2027-01-02T04:12:01 | g22 | greet | join:Las reglas ocultas del amor.",
+  "2027-01-02T04:22:23 | g16 | greet | join:Florin Gavrilă128",
+  "2027-01-02T04:26:45 | g19 | greet | join:التخصصيه ابوبكر نادرifdugpi"
+ ],
+ "viewers": "0 total=48 anon=0",
  "likes": 0,
- "events": 0,
- "chat_lines": 0,
- "metrics": {},
+ "events": 91,
+ "chat_lines": 5,
+ "metrics": {
+  "room": "2138332255488573544",
+  "game": "dinohack",
+  "started": "2027-01-02T04:02:38",
+  "entries": 48,
+  "peak": 3,
+  "comments": 0,
+  "gifts": 0,
+  "likes": 0,
+  "follows": 0,
+  "updated": "2027-01-02T04:28:26Z"
+ },
  "gift_state": {},
- "best_score": 0,
+ "best_score": 6042,
  "game": "dinohack",
- "viewers_marks": {},
+ "viewers_marks": {
+  "minutes": 125,
+  "at_3min": 0,
+  "at_10min": 1,
+  "peak": 13,
+  "last": 0
+ },
  "job": {
   "started": 1798862306,
   "max_s": 19800,
   "ends_expected": 1798882106
  },
  "rooms": {
-  "rooms": 0,
+  "rooms": 2,
   "newroom_failures": 0,
   "newroom_rate_limited": 0
  },
- "gap": {},
- "audio": {},
+ "gap": {
+  "room_opened_at": "2027-01-02T04:02:37+00:00",
+  "room_id": "2138332255488573544",
+  "gap_s": 5,
+  "last_runner_exit_at": "2027-01-02T04:02:32+00:00",
+  "last_runner_ran_s": 243
+ },
+ "audio": {
+  "ts": 1798864107.766202,
+  "rms_db": -31.8,
+  "peak_db": -24.1,
+  "silent_s": 0.0,
+  "last_loud": 1798864107.766203,
+  "recoveries": 0,
+  "fatal": 0,
+  "updated": "2027-01-02T04:28:27Z"
+ },
  "audio_broadcast": {
-  "skipped": "no room yet"
+  "lufs": -17.3,
+  "updated": "2027-01-02T04:28:38Z"
  },
  "tiktok": {
   "error": "empty response (blocked or rate limited)"
