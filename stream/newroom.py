@@ -23,7 +23,9 @@ if not tok:
 # no dates/times in the title; a different line each room keeps it looking current
 # games that can run the stream; the room picks the next one in the rotation and the
 # title follows it, so every room is a different game
-GAMES = ["dinohack", "tetris"]
+# the owner wants the dinosaur on air, not a rotation: every new room runs it
+# until he says otherwise
+GAMES = ["dinohack"]
 # every room needs a different line: Streamlabs suffixes the start time when the new title
 # repeats the previous room's, and a date in the title is exactly what we do not want
 GAME_TITLES = {"tetris": ["ألعاب — تتريس", "تحدي تتريس — ألعاب", "ألعاب مباشرة — تتريس"],
