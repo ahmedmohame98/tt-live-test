@@ -61,11 +61,11 @@ def blit_r(surf, s, font, color, right_x, y, alpha=255):
     return su.get_width()
 
 
-BLESS = "صَلِّي عَلَى النَّبِيِّ مُحَمَّد ﷺ"
+BLESS = "صَلِّي عَلَى النَّبِيِّ مُحَمَّد"
 _bless_cache = {}
 
 
-def draw_bless(surf, y=14, size=36):
+def draw_bless(surf, y=14, size=44):
     """The line the owner asked for, on every frame of every game: صلّي على النبي محمد ﷺ.
     Still, quiet, top centre, clear of the score on the left and the wave on the right."""
     key = (surf.get_width(), y, size)
