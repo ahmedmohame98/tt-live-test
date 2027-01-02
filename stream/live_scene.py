@@ -61,6 +61,30 @@ def blit_r(surf, s, font, color, right_x, y, alpha=255):
     return su.get_width()
 
 
+BLESS = "صَلِّي عَلَى النَّبِيِّ مُحَمَّد ﷺ"
+_bless_cache = {}
+
+
+def draw_bless(surf, y=14, size=36):
+    """The line the owner asked for, on every frame of every game: صلّي على النبي محمد ﷺ.
+    Still, quiet, top centre, clear of the score on the left and the wave on the right."""
+    key = (surf.get_width(), y, size)
+    su = _bless_cache.get(key)
+    if su is None:
+        f = pygame.font.Font(F_AR, size)
+        main = text_surf(ar(BLESS), f, (246, 233, 196))
+        sh = text_surf(ar(BLESS), f, (0, 0, 0))
+        w, h = main.get_width(), main.get_height()
+        su = pygame.Surface((w + 8, h + 8), pygame.SRCALPHA)
+        sh = sh.copy()
+        sh.set_alpha(150)
+        su.blit(sh, (4, 4))
+        su.blit(main, (2, 2))
+        _bless_cache[key] = su
+    surf.blit(su, ((surf.get_width() - su.get_width()) // 2, y))
+    return su.get_width()
+
+
 def blit_c(surf, s, font, color, cx, y, alpha=255):
     su = text_surf(s, font, color)
     if alpha < 255:

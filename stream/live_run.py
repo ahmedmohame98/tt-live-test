@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 import pygame
-from live_scene import Scene, W, H, FPS, SR, parse_cell, tts_pcm
+from live_scene import Scene, W, H, FPS, SR, parse_cell, tts_pcm, draw_bless
 
 CHAT_BAND = 300          # bottom strip that holds the real chat and our reply
 # a gift below this does nothing on screen and says nothing: the owner's floor
@@ -1265,6 +1265,7 @@ def main():
                 sc.draw_giftbar(surf, now, gh, GIFTBAR)
                 if band_on:
                     sc.draw_chat_band(surf, now, H - CHAT_BAND, CHAT_BAND)
+                draw_bless(surf)
                 frame = surf
             except Exception as e:
                 print("GAME CRASHED (%s) -> stories" % e, flush=True)
@@ -1274,6 +1275,7 @@ def main():
             if frames % 60 == 0:
                 bank.refresh()
             frame = sc.frame(now)
+            draw_bless(frame)
         try:
             proc.stdin.write(pygame.image.tobytes(frame, "RGB"))
         except (BrokenPipeError, OSError):
