@@ -29,7 +29,8 @@ GAMES = ["dinohack"]
 GAME_DAY = 24 * 3600
 # every room needs a different line: Streamlabs suffixes the start time when the new title
 # repeats the previous room's, and a date in the title is exactly what we do not want
-GAME_TITLES = {"tetris": ["ألعاب — تتريس", "تحدي تتريس — ألعاب", "ألعاب مباشرة — تتريس"],
+GAME_TITLES = {"starfighter": ["ألعاب — سبيس إنفيدرز", "تحدي الفضاء — ألعاب", "ألعاب مباشرة — سبيس إنفيدرز"],
+               "tetris": ["ألعاب — تتريس", "تحدي تتريس — ألعاب", "ألعاب مباشرة — تتريس"],
                "dinohack": ["ألعاب — ديناصور", "تحدي الديناصور — ألعاب", "ألعاب مباشرة — ديناصور"]}
 TITLES = [
     "ألعاب مباشرة — تحديات",
